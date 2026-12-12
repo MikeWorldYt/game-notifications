@@ -10,6 +10,9 @@ import com.gamenotif.app.data.catalog.GameCatalog
 private val banners = mapOf(
     "blue archive" to R.drawable.banner_blue_archive,
     "wplace" to R.drawable.banner_wplace,
+    "genshin impact" to R.drawable.banner_genshin_impact,
+    "uma musume" to R.drawable.banner_uma_musume,
+    "arknights: endfield" to R.drawable.banner_arknights_endfield,
 )
 
 // Saturated enough to keep white titles readable in both themes.
