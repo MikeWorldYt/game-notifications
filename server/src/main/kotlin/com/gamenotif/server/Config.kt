@@ -12,12 +12,16 @@ data class Config(
 ) {
     companion object {
         private const val DEFAULT_PORT = 8080
+        private const val MIN_TOKEN_LENGTH = 32
         private val REQUIRED = listOf("DB_URL", "DB_USER", "DB_PASSWORD", "ACCESS_TOKEN")
 
         fun fromEnv(env: Map<String, String>): Config {
             val missing = REQUIRED.filter { env[it].isNullOrBlank() }
             if (missing.isNotEmpty()) {
                 throw ConfigException("Missing required environment variables: ${missing.joinToString()}")
+            }
+            if (env.getValue("ACCESS_TOKEN").length < MIN_TOKEN_LENGTH) {
+                throw ConfigException("ACCESS_TOKEN must be at least $MIN_TOKEN_LENGTH characters long")
             }
             val rawPort = env["PORT"]
             val port = if (rawPort.isNullOrBlank()) DEFAULT_PORT else rawPort.toIntOrNull()
