@@ -9,7 +9,7 @@
 
     <application
         android:name=".GameNotifApp"
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:label="GameNotif"
         android:theme="@style/Theme.GameNotif">
 
