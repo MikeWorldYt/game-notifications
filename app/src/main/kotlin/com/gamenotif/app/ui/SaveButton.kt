@@ -1,0 +1,31 @@
+// Top-bar Save action shared by the create and edit screens.
+package com.gamenotif.app.ui
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.gamenotif.app.data.NotificationPrefs
+import com.gamenotif.core.TaskParams
+import java.time.Instant
+
+@Composable
+fun SaveButton(
+    form: TaskForm,
+    notification: NotificationPrefs,
+    onSave: (String, String, TaskParams, NotificationPrefs) -> Unit,
+) {
+    Button(
+        modifier = Modifier.padding(end = 8.dp),
+        onClick = {
+            // Re-checked at tap time because a deadline can slip into the past while the form is open.
+            when (val result = form.check(Instant.now())) {
+                is FormCheck.Valid -> onSave(form.name.trim(), form.game.trim(), result.params, notification)
+                is FormCheck.Invalid -> Unit
+            }
+        },
+        enabled = form.check(Instant.now()) is FormCheck.Valid,
+    ) { Text("Save") }
+}

@@ -1,0 +1,141 @@
+// One task card: game banner fade, status accent, countdown as the hero, tap to edit, swipe or tap to delete.
+package com.gamenotif.app.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.gamenotif.core.Task
+import com.gamenotif.core.TaskParams
+import com.gamenotif.core.TaskState
+import com.gamenotif.core.TaskType
+import java.time.Instant
+
+private val ACCENT_WIDTH = 5.dp
+private const val HEADER_FRACTION = 0.62f
+
+@Composable
+fun TaskRow(
+    task: Task,
+    now: Instant,
+    onDelete: (Task) -> Unit,
+    onClaim: (Task) -> Unit,
+    onEdit: (Task) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val haptic = LocalHapticFeedback.current
+    val delete = {
+        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+        onDelete(task)
+    }
+    val claim = {
+        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+        onClaim(task)
+    }
+    val accent = statusColor(task.state)
+    val cardColor = MaterialTheme.colorScheme.surfaceContainerHigh
+    SwipeToDelete(onDelete = delete, modifier = modifier) {
+        Card(
+            onClick = { onEdit(task) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics { contentDescription = "Edit ${task.name}" },
+            colors = CardDefaults.cardColors(containerColor = cardColor),
+        ) {
+            Box {
+                TaskBannerBackdrop(task.game, cardColor)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .drawBehind { drawRect(accent, size = Size(ACCENT_WIDTH.toPx(), size.height)) }
+                        .padding(start = 20.dp, top = 12.dp, end = 4.dp, bottom = 16.dp),
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth(HEADER_FRACTION)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(
+                                task.game.trim(),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false),
+                            )
+                            if (task.state != TaskState.ACTIVE) StatusPill(task.state)
+                        }
+                        Text(task.name, style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            TaskType.of(task.params).label(),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        NextFireText(task, now)
+                    }
+                    (task.params as? TaskParams.Recharge)?.let {
+                        Spacer(Modifier.height(12.dp))
+                        Box(Modifier.padding(end = 16.dp)) { RechargeProgress(it, now) }
+                    }
+                }
+                Row(Modifier.align(Alignment.TopEnd)) {
+                    if (task.state != TaskState.COMPLETED) {
+                        IconButton(onClick = claim) {
+                            Icon(Icons.Outlined.CheckCircle, contentDescription = "Mark done", tint = Color.White)
+                        }
+                    }
+                    IconButton(onClick = delete) {
+                        Icon(Icons.Outlined.Delete, contentDescription = "Delete ${task.name}", tint = Color.White)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NextFireText(task: Task, now: Instant) {
+    val at = task.nextFireAt
+    if (at == null) {
+        Text(
+            if (task.state == TaskState.COMPLETED) "Done" else "Waiting",
+            style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        return
+    }
+    val overdue = !at.isAfter(now)
+    Text(
+        if (overdue) "Overdue" else relativeText(at, now),
+        style = MaterialTheme.typography.headlineMedium,
+        color = if (overdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+    )
+    Text(
+        absoluteText(at),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
