@@ -46,7 +46,7 @@ data class CatalogGame(
 )
 
 object GameCatalog {
-    val games: List<CatalogGame> = listOf(BLUE_ARCHIVE, WPLACE, GENSHIN_IMPACT, UMA_MUSUME, ARKNIGHTS_ENDFIELD)
+    val games: List<CatalogGame> = CATALOG_GAMES
 
     private val customTimer = GamePreset(
         id = "custom-timer",
