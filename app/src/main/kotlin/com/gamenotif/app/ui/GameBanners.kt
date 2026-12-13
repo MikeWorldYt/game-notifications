@@ -13,6 +13,9 @@ private val banners = mapOf(
     "genshin impact" to R.drawable.banner_genshin_impact,
     "uma musume" to R.drawable.banner_uma_musume,
     "arknights: endfield" to R.drawable.banner_arknights_endfield,
+    "zenless zone zero" to R.drawable.banner_zenless_zone_zero,
+    "limbus company" to R.drawable.banner_limbus_company,
+    "mudae" to R.drawable.banner_mudae,
 )
 
 // Saturated enough to keep white titles readable in both themes.
