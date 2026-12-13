@@ -20,7 +20,8 @@ val ARKNIGHTS_ENDFIELD = CatalogGame(
             verified = false,
         ),
         GamePreset(
-            "endfield-sanity", ReminderKind.RECHARGE, "Sanity", "1 per 7 min 12 s (sources say 6 min too), starting cap 135; set your cap",
+            "endfield-sanity", ReminderKind.RECHARGE, "Sanity",
+            "1 per 7 min 12 s (sources say 6 min too); cap depends on Authority Level, 135 is a starting estimate",
             verified = false, values = RechargeTo(cap = 135, secondsPerUnit = 432, targetPercent = 100),
         ),
         GamePreset("endfield-banner", ReminderKind.CUSTOM_TIMER, "Banner ends", "Last chance to pull on the headhunting banner", verified = true),

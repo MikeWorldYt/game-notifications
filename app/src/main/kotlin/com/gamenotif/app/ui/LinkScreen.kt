@@ -1,4 +1,4 @@
-// Optional HoYoLAB link: the user pastes their cookies so resin and battery reminders start from the real in-game value.
+// Optional account link (HoYoLAB, SKPORT): the user pastes a credential so recharge reminders start from the real in-game value.
 package com.gamenotif.app.ui
 
 import androidx.activity.compose.BackHandler
@@ -42,8 +42,9 @@ private val LAST_SYNC_FORMAT: DateTimeFormatter = DateTimeFormatter.ofLocalizedD
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HoyolabScreen(viewModel: HoyolabViewModel, onClose: () -> Unit, modifier: Modifier = Modifier) {
+fun LinkScreen(viewModel: LinkViewModel, onClose: () -> Unit, modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val texts = viewModel.texts
     // Deliberately not saveable: pasted credentials should not land in the saved instance state bundle.
     var paste by remember { mutableStateOf("") }
     var pasteError by remember { mutableStateOf(false) }
@@ -54,7 +55,7 @@ fun HoyolabScreen(viewModel: HoyolabViewModel, onClose: () -> Unit, modifier: Mo
     Column(modifier) {
         TopAppBar(
             windowInsets = WindowInsets(0),
-            title = { Text("HoYoLAB") },
+            title = { Text(texts.title) },
             navigationIcon = {
                 IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
             },
@@ -64,44 +65,35 @@ fun HoyolabScreen(viewModel: HoyolabViewModel, onClose: () -> Unit, modifier: Mo
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Read resin and Battery Charge from HoYoLAB", Modifier.weight(1f))
+                Text(texts.toggle, Modifier.weight(1f))
                 Switch(checked = state.enabled, onCheckedChange = viewModel::setEnabled)
             }
-            Text(
-                "Corrects Genshin Impact Original Resin and Zenless Zone Zero Battery Charge reminders when the app opens " +
-                    "or the connection returns. Read-only: only Real-Time Notes are read.",
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            Text(
-                "Your HoYoLAB cookies are account credentials. They are stored encrypted on this phone only and are never " +
-                    "synced or sent to the GameNotif server. HoYoverse does not officially endorse third-party tools; use at your own risk.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-            )
+            Text(texts.description, style = MaterialTheme.typography.bodyMedium)
+            Text(texts.notice, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             OutlinedTextField(
                 value = paste,
                 onValueChange = {
                     paste = it
                     pasteError = false
                 },
-                label = { Text(if (state.hasCookies) "Replace cookies (ltuid_v2, ltoken_v2)" else "Cookies (ltuid_v2, ltoken_v2)") },
+                label = { Text(if (state.hasSecret) texts.replaceLabel else texts.secretLabel) },
                 isError = pasteError,
-                supportingText = { if (pasteError) Text("Paste must contain ltuid_v2 and ltoken_v2") },
+                supportingText = { if (pasteError) Text(texts.pasteError) },
                 visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier.fillMaxWidth(),
             )
             Button(onClick = {
-                if (viewModel.saveCookies(paste)) paste = "" else pasteError = true
-            }, enabled = paste.isNotBlank()) { Text("Save cookies") }
+                if (viewModel.saveSecret(paste)) paste = "" else pasteError = true
+            }, enabled = paste.isNotBlank()) { Text(texts.save) }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = viewModel::testConnection, enabled = state.hasCookies && !state.busy) { Text("Test connection") }
-                OutlinedButton(onClick = { viewModel.syncNow() }, enabled = state.enabled && state.hasCookies && !state.busy) {
-                    Text("Sync from HoYoLAB")
+                OutlinedButton(onClick = viewModel::testConnection, enabled = state.hasSecret && !state.busy) { Text("Test connection") }
+                OutlinedButton(onClick = { viewModel.syncNow() }, enabled = state.enabled && state.hasSecret && !state.busy) {
+                    Text(texts.sync)
                 }
             }
-            OutlinedButton(onClick = viewModel::removeCookies, enabled = state.hasCookies) { Text("Remove cookies") }
-            Text(if (state.hasCookies) "Cookies saved on this phone" else "No cookies saved", style = MaterialTheme.typography.bodyMedium)
-            if (state.busy) Text("Contacting HoYoLAB...")
+            OutlinedButton(onClick = viewModel::removeSecret, enabled = state.hasSecret) { Text(texts.remove) }
+            Text(if (state.hasSecret) texts.stored else texts.none, style = MaterialTheme.typography.bodyMedium)
+            if (state.busy) Text(texts.busy)
             if (state.lastSyncAt > 0) Text("Last sync: ${formatLastSync(state.lastSyncAt)}")
             if (state.status.isNotEmpty()) Text(state.status)
         }

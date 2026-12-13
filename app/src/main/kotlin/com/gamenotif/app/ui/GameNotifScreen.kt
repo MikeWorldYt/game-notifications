@@ -1,16 +1,8 @@
-// Root composable: switches between list, create, edit and HoYoLAB screens and refreshes permissions and alarms on every resume.
+// Root composable: switches between list, create, edit and account-link screens and refreshes permissions and alarms on every resume.
 package com.gamenotif.app.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedContentTransitionScope
-import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -29,19 +21,25 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 
-private const val ENTER_MS = 280
-private const val EXIT_MS = 180
+private const val HOYOLAB = "hoyolab"
+private const val SKPORT = "skport"
 
 @Composable
-fun GameNotifScreen(viewModel: TasksViewModel, syncViewModel: SyncSettingsViewModel, hoyolabViewModel: HoyolabViewModel) {
+fun GameNotifScreen(
+    viewModel: TasksViewModel,
+    syncViewModel: SyncSettingsViewModel,
+    hoyolabViewModel: LinkViewModel,
+    skportViewModel: LinkViewModel,
+) {
     val context = LocalContext.current
     val tasks by viewModel.tasks.collectAsStateWithLifecycle()
     val images by viewModel.images.collectAsStateWithLifecycle()
     val syncStatus by syncViewModel.syncStatus.collectAsStateWithLifecycle()
     val hoyolabState by hoyolabViewModel.state.collectAsStateWithLifecycle()
+    val skportState by skportViewModel.state.collectAsStateWithLifecycle()
     var creating by rememberSaveable { mutableStateOf(false) }
     var editingTaskId by rememberSaveable { mutableStateOf<String?>(null) }
-    var showHoyolab by rememberSaveable { mutableStateOf(false) }
+    var openLink by rememberSaveable { mutableStateOf<String?>(null) }
     var showSync by rememberSaveable { mutableStateOf(false) }
     var showQuiet by rememberSaveable { mutableStateOf(false) }
     var permissions by remember { mutableStateOf(PermissionStatus.read(context)) }
@@ -52,10 +50,10 @@ fun GameNotifScreen(viewModel: TasksViewModel, syncViewModel: SyncSettingsViewMo
         permissions = PermissionStatus.read(context)
         viewModel.resync()
     }
-    BackHandler(enabled = creating || editingTaskId != null || showHoyolab) {
+    BackHandler(enabled = creating || editingTaskId != null || openLink != null) {
         creating = false
         editingTaskId = null
-        showHoyolab = false
+        openLink = null
     }
 
     if (showSync) {
@@ -69,12 +67,13 @@ fun GameNotifScreen(viewModel: TasksViewModel, syncViewModel: SyncSettingsViewMo
         )
     }
     if (showQuiet) QuietHoursDialog(onDismiss = { showQuiet = false })
-    val screen = Screen(creating, editingTaskId, showHoyolab)
+    val screen = Screen(creating, editingTaskId, openLink)
     AnimatedContent(targetState = screen, transitionSpec = { screenTransition() }, label = "screen") { shown ->
         val editingId = shown.editingId
-        if (shown.hoyolab) {
+        if (shown.link != null) {
+            val linkViewModel = if (shown.link == SKPORT) skportViewModel else hoyolabViewModel
             Scaffold { padding ->
-                HoyolabScreen(hoyolabViewModel, onClose = { showHoyolab = false }, modifier = Modifier.padding(padding))
+                LinkScreen(linkViewModel, onClose = { openLink = null }, modifier = Modifier.padding(padding))
             }
         } else if (shown.creating) {
             Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->
@@ -101,9 +100,7 @@ fun GameNotifScreen(viewModel: TasksViewModel, syncViewModel: SyncSettingsViewMo
                         editingTaskId = null
                     },
                     onClose = { if (editingTaskId == editingId) editingTaskId = null },
-                    canSyncHoyolab = hoyolabViewModel::canSync,
-                    onSyncHoyolab = hoyolabViewModel::syncNow,
-                    hoyolabStatus = if (hoyolabState.busy) "Contacting HoYoLAB..." else hoyolabState.status,
+                    links = listOf(hoyolabViewModel.editLink(hoyolabState), skportViewModel.editLink(skportState)),
                     stageImage = viewModel::stageImage,
                     discardImage = viewModel::discardStaged,
                     modifier = Modifier.padding(padding),
@@ -118,7 +115,8 @@ fun GameNotifScreen(viewModel: TasksViewModel, syncViewModel: SyncSettingsViewMo
                 onPermissionsChanged = { permissions = PermissionStatus.read(context) },
                 onOpenSync = { showSync = true },
                 onOpenQuietHours = { showQuiet = true },
-                onOpenHoyolab = { showHoyolab = true },
+                onOpenHoyolab = { openLink = HOYOLAB },
+                onOpenSkport = { openLink = SKPORT },
                 onCreate = { creating = true },
                 onDelete = { task ->
                     viewModel.delete(task.id)
@@ -141,16 +139,3 @@ fun GameNotifScreen(viewModel: TasksViewModel, syncViewModel: SyncSettingsViewMo
         }
     }
 }
-
-private data class Screen(val creating: Boolean, val editingId: String?, val hoyolab: Boolean) {
-    val isList: Boolean get() = !creating && editingId == null && !hoyolab
-}
-
-// The create and edit screens rise over the list and sink back on close, so they read as a sheet-like layer.
-private fun AnimatedContentTransitionScope<Screen>.screenTransition(): ContentTransform =
-    if (!targetState.isList) {
-        (fadeIn(tween(ENTER_MS)) + slideInVertically(tween(ENTER_MS)) { it / 8 }) togetherWith fadeOut(tween(EXIT_MS))
-    } else {
-        (fadeIn(tween(ENTER_MS)) togetherWith (fadeOut(tween(EXIT_MS)) + slideOutVertically(tween(EXIT_MS)) { it / 8 }))
-            .apply { targetContentZIndex = -1f }
-    }

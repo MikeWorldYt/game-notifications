@@ -1,6 +1,8 @@
 // User-facing HoYoLAB failures; messages carry no cookie or account data so they are safe to show and store.
 package com.gamenotif.app.hoyolab
 
+import com.gamenotif.app.link.LinkException
+
 enum class HoyolabError(val message: String) {
     NOT_LOGGED_IN("HoYoLAB cookies are invalid or expired. Copy them again from hoyolab.com."),
     NOTES_DISABLED("Real-Time Notes are off or the Battle Chronicle is private. Turn them on in HoYoLAB > Battle Chronicle > Settings."),
@@ -24,4 +26,4 @@ enum class HoyolabError(val message: String) {
 }
 
 class HoyolabException(val error: HoyolabError, detail: String? = null) :
-    Exception(if (detail == null) error.message else "${error.message} ($detail)")
+    LinkException(error.name, if (detail == null) error.message else "${error.message} ($detail)")

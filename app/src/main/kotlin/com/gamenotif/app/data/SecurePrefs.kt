@@ -1,4 +1,4 @@
-// Encrypted app-private prefs for secrets (sync token, HoYoLAB cookies) that must never sit in plain files.
+// Encrypted app-private prefs for secrets (sync token, HoYoLAB cookies, SKPORT token) that must never sit in plain files.
 package com.gamenotif.app.data
 
 import android.content.Context

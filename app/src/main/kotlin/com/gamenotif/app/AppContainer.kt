@@ -15,9 +15,11 @@ import com.gamenotif.app.data.QuietWindow
 import com.gamenotif.app.data.ReminderImageStore
 import com.gamenotif.app.data.TaskRepository
 import com.gamenotif.app.hoyolab.HoyolabApi
-import com.gamenotif.app.hoyolab.HoyolabAutoRefresh
-import com.gamenotif.app.hoyolab.HoyolabConfig
 import com.gamenotif.app.hoyolab.HoyolabSync
+import com.gamenotif.app.link.LinkAutoRefresh
+import com.gamenotif.app.link.LinkConfig
+import com.gamenotif.app.skport.SkportApi
+import com.gamenotif.app.skport.SkportSync
 import com.gamenotif.app.sync.SyncApi
 import com.gamenotif.app.sync.SyncConfig
 import com.gamenotif.app.sync.SyncEngine
@@ -36,9 +38,14 @@ class AppContainer(private val context: Context) {
     val images = ReminderImageStore(context)
     val syncConfig = SyncConfig(context)
     val syncEngine = SyncEngine(repository, syncConfig, SyncApi(syncConfig))
-    val hoyolabConfig = HoyolabConfig(context)
+    val hoyolabConfig = LinkConfig(context, "hoyolab", "hoyolab_secure", "cookies")
     val hoyolabSync = HoyolabSync(repository, hoyolabConfig, HoyolabApi(), onTasksChanged = { requestSync() })
-    val hoyolabAutoRefresh = HoyolabAutoRefresh(context, hoyolabConfig, hoyolabSync)
+    val skportConfig = LinkConfig(context, "skport", "skport_secure", "account_token")
+    val skportSync = SkportSync(repository, skportConfig, SkportApi { skportConfig.secret }, onTasksChanged = { requestSync() })
+    val linkAutoRefreshes = listOf(
+        LinkAutoRefresh(context, "HoYoLAB", { hoyolabConfig.isReady }) { hoyolabSync.sync() },
+        LinkAutoRefresh(context, "SKPORT", { skportConfig.isReady }) { skportSync.sync() },
+    )
     val alarmHandler = AlarmHandler(repository, notifier, quietHours)
     val notificationActions = NotificationActions(repository, scheduler, notifier, SnoozeStore(context), quietHours)
 

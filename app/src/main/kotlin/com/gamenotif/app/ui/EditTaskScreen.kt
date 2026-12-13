@@ -28,7 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.gamenotif.app.data.NotificationPrefs
-import com.gamenotif.core.Task
 import com.gamenotif.core.TaskParams
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -42,12 +41,10 @@ fun EditTaskScreen(
     stageImage: (uri: Uri, staged: String?, original: String?, onStaged: (String) -> Unit) -> Unit,
     discardImage: (staged: String?, original: String?) -> Unit,
     onClose: () -> Unit,
-    canSyncHoyolab: (Task) -> Boolean,
-    onSyncHoyolab: (onDone: () -> Unit) -> Unit,
-    hoyolabStatus: String,
+    links: List<EditLink>,
     modifier: Modifier = Modifier,
 ) {
-    var hoyolab by rememberSaveable { mutableStateOf(false) }
+    var linkIndex by rememberSaveable { mutableStateOf(-1) }
     val scope = rememberCoroutineScope()
     // Saved with the form so a rotation keeps the user's unsaved edits instead of reloading the stored row.
     var loaded by rememberSaveable { mutableStateOf(false) }
@@ -72,7 +69,7 @@ fun EditTaskScreen(
         notification = target.prefs
         originalImage = target.imagePath
         imagePath = target.imagePath
-        hoyolab = canSyncHoyolab(target.task)
+        linkIndex = links.indexOfFirst { it.canSync(target.task) }
         loaded = true
     }
     BackHandler(onBack = closeDiscarding)
@@ -92,18 +89,27 @@ fun EditTaskScreen(
                 }
             },
         )
-        if (loaded && hoyolab) {
+        val link = links.getOrNull(linkIndex)
+        if (loaded && link != null) {
             Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                // Only the current value is refreshed from the stored row, so other unsaved edits survive.
+                // Only the synced fields are refreshed from the stored row, so other unsaved edits survive.
                 TextButton(onClick = {
-                    onSyncHoyolab {
+                    link.sync {
                         scope.launch {
                             val synced = load(taskId)?.task?.toForm(Instant.now()) ?: return@launch
-                            form = form.copy(rechargeCurrent = synced.rechargeCurrent)
+                            form = if (link.texts.syncsCap) {
+                                form.copy(
+                                    rechargeCurrent = synced.rechargeCurrent,
+                                    rechargeCap = synced.rechargeCap,
+                                    rechargeTarget = synced.rechargeTarget,
+                                )
+                            } else {
+                                form.copy(rechargeCurrent = synced.rechargeCurrent)
+                            }
                         }
                     }
-                }) { Text("Sync from HoYoLAB") }
-                Text(hoyolabStatus, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                }) { Text(link.texts.sync) }
+                Text(link.status, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
             }
         }
         if (loaded) {

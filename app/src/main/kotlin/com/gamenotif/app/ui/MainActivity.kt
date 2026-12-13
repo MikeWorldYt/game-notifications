@@ -6,31 +6,37 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.lifecycle.ViewModelProvider
 import com.gamenotif.app.GameNotifApp
 import com.gamenotif.app.ui.theme.GameNotifTheme
 
 class MainActivity : ComponentActivity() {
     private val viewModel: TasksViewModel by viewModels { TasksViewModel.Factory }
     private val syncViewModel: SyncSettingsViewModel by viewModels { SyncSettingsViewModel.Factory }
-    private val hoyolabViewModel: HoyolabViewModel by viewModels { HoyolabViewModel.Factory }
+    // Both links share one class, so each needs its own key or the provider would hand back the same instance.
+    private val hoyolabViewModel by lazy { linkViewModel("hoyolab", LinkViewModel.HoyolabFactory) }
+    private val skportViewModel by lazy { linkViewModel("skport", LinkViewModel.SkportFactory) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             GameNotifTheme {
-                GameNotifScreen(viewModel, syncViewModel, hoyolabViewModel)
+                GameNotifScreen(viewModel, syncViewModel, hoyolabViewModel, skportViewModel)
             }
         }
     }
 
     override fun onStart() {
         super.onStart()
-        (application as GameNotifApp).container.hoyolabAutoRefresh.start()
+        (application as GameNotifApp).container.linkAutoRefreshes.forEach { it.start() }
     }
 
     override fun onStop() {
-        (application as GameNotifApp).container.hoyolabAutoRefresh.stop()
+        (application as GameNotifApp).container.linkAutoRefreshes.forEach { it.stop() }
         super.onStop()
     }
+
+    private fun linkViewModel(key: String, factory: ViewModelProvider.Factory): LinkViewModel =
+        ViewModelProvider(this, factory)[key, LinkViewModel::class.java]
 }
