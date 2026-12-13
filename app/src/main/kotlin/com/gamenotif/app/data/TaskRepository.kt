@@ -21,6 +21,12 @@ class TaskRepository(
 ) {
     fun observeTasks(): Flow<List<Task>> = dao.observeVisible().map { rows -> rows.map { it.toTask() } }
 
+    fun observeImages(): Flow<Map<String, String>> = dao.observeImages().map { rows -> rows.associate { it.id to it.imagePath } }
+
+    suspend fun imagePath(id: String): String? = dao.imagePath(id)
+
+    suspend fun setImagePath(id: String, path: String?) = dao.setImagePath(id, path)
+
     suspend fun get(id: String): Task? = dao.get(id)?.toTask()
 
     suspend fun activeTasks(): List<Task> = dao.active().map { it.toTask() }
@@ -61,7 +67,8 @@ class TaskRepository(
     // Tombstones from the UI or from sync both drop the local-only notification prefs.
     suspend fun save(task: Task) {
         rearm(task)
-        dao.upsert(task.toEntity())
+        // The domain Task has no image, so the stored path is carried over instead of being wiped by sync or edits.
+        dao.upsert(task.toEntity().copy(imagePath = dao.imagePath(task.id)))
         if (task.deleted) notificationPrefs.delete(task.id)
     }
 

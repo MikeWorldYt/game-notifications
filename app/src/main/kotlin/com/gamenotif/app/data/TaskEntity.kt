@@ -17,4 +17,5 @@ data class TaskEntity(
     @ColumnInfo(name = "last_completed_at") val lastCompletedAt: Long?,
     @ColumnInfo(name = "updated_at") val updatedAt: Long,
     val deleted: Boolean,
+    @ColumnInfo(name = "image_path") val imagePath: String? = null,
 )

@@ -15,14 +15,15 @@ import java.time.Instant
 fun SaveButton(
     form: TaskForm,
     notification: NotificationPrefs,
-    onSave: (String, String, TaskParams, NotificationPrefs) -> Unit,
+    imagePath: String?,
+    onSave: (String, String, TaskParams, NotificationPrefs, String?) -> Unit,
 ) {
     Button(
         modifier = Modifier.padding(end = 8.dp),
         onClick = {
             // Re-checked at tap time because a deadline can slip into the past while the form is open.
             when (val result = form.check(Instant.now())) {
-                is FormCheck.Valid -> onSave(form.name.trim(), form.game.trim(), result.params, notification)
+                is FormCheck.Valid -> onSave(form.name.trim(), form.game.trim(), result.params, notification, imagePath)
                 is FormCheck.Invalid -> Unit
             }
         },

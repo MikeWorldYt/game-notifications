@@ -12,6 +12,7 @@ import com.gamenotif.app.data.AppDatabase
 import com.gamenotif.app.data.NotificationPrefsRepository
 import com.gamenotif.app.data.QuietHours
 import com.gamenotif.app.data.QuietWindow
+import com.gamenotif.app.data.ReminderImageStore
 import com.gamenotif.app.data.TaskRepository
 import com.gamenotif.app.sync.SyncApi
 import com.gamenotif.app.sync.SyncConfig
@@ -28,6 +29,7 @@ class AppContainer(private val context: Context) {
     val notificationPrefs = NotificationPrefsRepository(database.notificationPrefsDao(), channels)
     val notifier = Notifier(context, channels, notificationPrefs)
     val repository = TaskRepository(database.taskDao(), scheduler, notificationPrefs)
+    val images = ReminderImageStore(context)
     val syncConfig = SyncConfig(context)
     val syncEngine = SyncEngine(repository, syncConfig, SyncApi(syncConfig))
     val alarmHandler = AlarmHandler(repository, notifier, quietHours)

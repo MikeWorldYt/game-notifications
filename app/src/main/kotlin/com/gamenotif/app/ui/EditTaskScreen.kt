@@ -1,6 +1,7 @@
 // Edit flow: the create form's last step, prefilled from the stored reminder, with game and type fixed.
 package com.gamenotif.app.ui
 
+import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -20,7 +21,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.gamenotif.app.data.NotificationPrefs
-import com.gamenotif.core.Task
 import com.gamenotif.core.TaskParams
 import java.time.Instant
 
@@ -28,8 +28,10 @@ import java.time.Instant
 @Composable
 fun EditTaskScreen(
     taskId: String,
-    load: suspend (String) -> Pair<Task, NotificationPrefs>?,
-    onSave: (name: String, params: TaskParams, notification: NotificationPrefs) -> Unit,
+    load: suspend (String) -> TasksViewModel.EditSnapshot?,
+    onSave: (name: String, params: TaskParams, notification: NotificationPrefs, image: TasksViewModel.ImageChange) -> Unit,
+    stageImage: (uri: Uri, staged: String?, original: String?, onStaged: (String) -> Unit) -> Unit,
+    discardImage: (staged: String?, original: String?) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -37,7 +39,13 @@ fun EditTaskScreen(
     var loaded by rememberSaveable { mutableStateOf(false) }
     var form by rememberSaveable(stateSaver = TaskFormSaver) { mutableStateOf(TaskForm()) }
     var notification by rememberSaveable(stateSaver = NotificationPrefsSaver) { mutableStateOf(NotificationPrefs()) }
+    var originalImage by rememberSaveable { mutableStateOf<String?>(null) }
+    var imagePath by rememberSaveable { mutableStateOf<String?>(null) }
     val close by rememberUpdatedState(onClose)
+    val closeDiscarding = {
+        discardImage(imagePath, originalImage)
+        onClose()
+    }
 
     LaunchedEffect(taskId) {
         if (loaded) return@LaunchedEffect
@@ -46,23 +54,27 @@ fun EditTaskScreen(
             close()
             return@LaunchedEffect
         }
-        form = target.first.toForm(Instant.now())
-        notification = target.second
+        form = target.task.toForm(Instant.now())
+        notification = target.prefs
+        originalImage = target.imagePath
+        imagePath = target.imagePath
         loaded = true
     }
-    BackHandler(onBack = onClose)
+    BackHandler(onBack = closeDiscarding)
 
     Column(modifier) {
         TopAppBar(
             windowInsets = WindowInsets(0),
             title = { Text("Edit reminder") },
             navigationIcon = {
-                IconButton(onClick = onClose) {
+                IconButton(onClick = closeDiscarding) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                 }
             },
             actions = {
-                if (loaded) SaveButton(form, notification) { name, _, params, prefs -> onSave(name, params, prefs) }
+                if (loaded) SaveButton(form, notification, imagePath) { name, _, params, prefs, image ->
+                    onSave(name, params, prefs, TasksViewModel.ImageChange(originalImage, image))
+                }
             },
         )
         if (loaded) {
@@ -72,6 +84,12 @@ fun EditTaskScreen(
                 form = form,
                 serverIndex = 0,
                 notification = notification,
+                imagePath = imagePath,
+                onImagePicked = { stageImage(it, imagePath, originalImage) { path -> imagePath = path } },
+                onImageRemoved = {
+                    discardImage(imagePath, originalImage)
+                    imagePath = null
+                },
                 onFormChange = { form = it },
                 onNotificationChange = { notification = it },
                 onServerChange = {},

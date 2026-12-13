@@ -36,6 +36,7 @@ private const val EXIT_MS = 180
 fun GameNotifScreen(viewModel: TasksViewModel, syncViewModel: SyncSettingsViewModel) {
     val context = LocalContext.current
     val tasks by viewModel.tasks.collectAsStateWithLifecycle()
+    val images by viewModel.images.collectAsStateWithLifecycle()
     val syncStatus by syncViewModel.syncStatus.collectAsStateWithLifecycle()
     var creating by rememberSaveable { mutableStateOf(false) }
     var editingTaskId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -71,11 +72,13 @@ fun GameNotifScreen(viewModel: TasksViewModel, syncViewModel: SyncSettingsViewMo
         if (shown.creating) {
             Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->
                 CreateTaskScreen(
-                    onSave = { name, game, params, notification ->
-                        viewModel.create(name, game, params, notification)
+                    onSave = { name, game, params, notification, imagePath ->
+                        viewModel.create(name, game, params, notification, imagePath)
                         creating = false
                     },
                     onCancel = { creating = false },
+                    stageImage = viewModel::stageImage,
+                    discardImage = viewModel::discardStaged,
                     modifier = Modifier.padding(padding),
                 )
             }
@@ -84,19 +87,22 @@ fun GameNotifScreen(viewModel: TasksViewModel, syncViewModel: SyncSettingsViewMo
                 EditTaskScreen(
                     taskId = editingId,
                     load = viewModel::loadForEdit,
-                    onSave = { name, params, notification ->
-                        viewModel.update(editingId, name, params, notification) {
+                    onSave = { name, params, notification, image ->
+                        viewModel.update(editingId, name, params, notification, image) {
                             scope.launch { snackbarHostState.showSnackbar("Changes saved") }
                         }
                         editingTaskId = null
                     },
                     onClose = { if (editingTaskId == editingId) editingTaskId = null },
+                    stageImage = viewModel::stageImage,
+                    discardImage = viewModel::discardStaged,
                     modifier = Modifier.padding(padding),
                 )
             }
         } else {
             HomeScreen(
                 tasks = tasks,
+                images = images,
                 permissions = permissions,
                 snackbarHostState = snackbarHostState,
                 onPermissionsChanged = { permissions = PermissionStatus.read(context) },
@@ -106,7 +112,7 @@ fun GameNotifScreen(viewModel: TasksViewModel, syncViewModel: SyncSettingsViewMo
                 onDelete = { task ->
                     viewModel.delete(task.id)
                     scope.launch {
-                        if (snackbarHostState.showUndo("Task deleted")) viewModel.restore(task)
+                        if (snackbarHostState.showUndo("Task deleted")) viewModel.restore(task) else viewModel.purgeImage(task.id)
                     }
                 },
                 onClaim = { task ->

@@ -1,6 +1,7 @@
 // Three-step create flow: game, reminder kind, then the prefilled form; saves through the same path as before.
 package com.gamenotif.app.ui
 
+import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentTransitionScope
@@ -40,7 +41,9 @@ enum class CreateStep { GAME, KIND, FORM }
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreateTaskScreen(
-    onSave: (name: String, game: String, params: TaskParams, notification: NotificationPrefs) -> Unit,
+    onSave: (name: String, game: String, params: TaskParams, notification: NotificationPrefs, imagePath: String?) -> Unit,
+    stageImage: (uri: Uri, staged: String?, original: String?, onStaged: (String) -> Unit) -> Unit,
+    discardImage: (staged: String?, original: String?) -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -51,12 +54,16 @@ fun CreateTaskScreen(
     var serverIndex by rememberSaveable { mutableIntStateOf(0) }
     var form by rememberSaveable(stateSaver = TaskFormSaver) { mutableStateOf(TaskForm()) }
     var notification by rememberSaveable(stateSaver = NotificationPrefsSaver) { mutableStateOf(NotificationPrefs()) }
+    var imagePath by rememberSaveable { mutableStateOf<String?>(null) }
     val game = GameCatalog.find(gameId)
     val preset = GameCatalog.presetsFor(game).firstOrNull { it.id == presetId }
 
     val back: () -> Unit = {
         when (step) {
-            CreateStep.GAME -> onCancel()
+            CreateStep.GAME -> {
+                discardImage(imagePath, null)
+                onCancel()
+            }
             CreateStep.KIND -> step = CreateStep.GAME
             CreateStep.FORM -> step = CreateStep.KIND
         }
@@ -76,7 +83,7 @@ fun CreateTaskScreen(
                     }
                 }
             },
-            actions = { if (step == CreateStep.FORM) SaveButton(form, notification, onSave) },
+            actions = { if (step == CreateStep.FORM) SaveButton(form, notification, imagePath, onSave) },
         )
         AnimatedContent(
             targetState = step,
@@ -108,6 +115,12 @@ fun CreateTaskScreen(
                         form = form,
                         serverIndex = serverIndex,
                         notification = notification,
+                        imagePath = imagePath,
+                        onImagePicked = { stageImage(it, imagePath, null) { path -> imagePath = path } },
+                        onImageRemoved = {
+                            discardImage(imagePath, null)
+                            imagePath = null
+                        },
                         onFormChange = { form = it },
                         onNotificationChange = { notification = it },
                         onServerChange = { index ->

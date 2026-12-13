@@ -1,6 +1,7 @@
 // Create step 3 and the edit screen: the editable form, with the type fixed; editing passes no preset and no game change.
 package com.gamenotif.app.ui
 
+import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -34,6 +35,9 @@ fun TaskFormStep(
     form: TaskForm,
     serverIndex: Int,
     notification: NotificationPrefs,
+    imagePath: String?,
+    onImagePicked: (Uri) -> Unit,
+    onImageRemoved: () -> Unit,
     onFormChange: (TaskForm) -> Unit,
     onNotificationChange: (NotificationPrefs) -> Unit,
     onServerChange: (Int) -> Unit,
@@ -65,6 +69,7 @@ fun TaskFormStep(
         val hints = preset?.nameHints.orEmpty()
         if (hints.isNotEmpty()) NameHints(hints) { onFormChange(form.copy(name = it)) }
         FormField("Name", form.name, required = true, imeAction = ImeAction.Done) { onFormChange(form.copy(name = it)) }
+        ImageSection(imagePath, onImagePicked, onImageRemoved)
         NotificationSection(notification, form.notificationSample(title, Instant.now()), onNotificationChange)
     }
 }

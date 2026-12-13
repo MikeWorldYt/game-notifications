@@ -10,6 +10,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.gamenotif.app.AppContainer
 import com.gamenotif.app.GameNotifApp
 import com.gamenotif.app.data.NotificationPrefs
+import android.net.Uri
 import com.gamenotif.core.Task
 import com.gamenotif.core.TaskParams
 import kotlinx.coroutines.CancellationException
@@ -24,21 +25,28 @@ class TasksViewModel(private val container: AppContainer) : ViewModel() {
     val tasks: StateFlow<List<Task>> = container.repository.observeTasks()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    val images: StateFlow<Map<String, String>> = container.repository.observeImages()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
     // Deleting drops the local notification prefs, so they are kept here for a later undo.
     private val deletedPrefs = mutableMapOf<String, NotificationPrefs>()
 
     // A fast Undo must not run before the delete or claim it reverts has finished writing.
     private val writes = Mutex()
 
-    fun create(name: String, game: String, params: TaskParams, prefs: NotificationPrefs) = launchLogged(TAG, "create task") {
-        val id = container.repository.create(name, game, params, Instant.now())
-        container.notificationPrefs.save(id, prefs)
-        container.requestSync()
-    }
+    fun create(name: String, game: String, params: TaskParams, prefs: NotificationPrefs, imagePath: String?) =
+        launchLogged(TAG, "create task") {
+            val id = container.repository.create(name, game, params, Instant.now())
+            if (imagePath != null) container.repository.setImagePath(id, imagePath)
+            container.notificationPrefs.save(id, prefs)
+            container.requestSync()
+        }
 
     // A missing or failed read returns null so the edit screen closes instead of saving over unknown prefs.
-    suspend fun loadForEdit(id: String): Pair<Task, NotificationPrefs>? = try {
-        container.repository.get(id)?.takeUnless { it.deleted }?.let { it to container.notificationPrefs.get(id) }
+    suspend fun loadForEdit(id: String): EditSnapshot? = try {
+        container.repository.get(id)?.takeUnless { it.deleted }?.let {
+            EditSnapshot(it, container.notificationPrefs.get(id), container.repository.imagePath(id))
+        }
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
@@ -46,11 +54,22 @@ class TasksViewModel(private val container: AppContainer) : ViewModel() {
         null
     }
 
-    fun update(id: String, name: String, params: TaskParams, prefs: NotificationPrefs, onSaved: () -> Unit) =
-        launchLogged(TAG, "update task") {
+    fun update(
+        id: String,
+        name: String,
+        params: TaskParams,
+        prefs: NotificationPrefs,
+        image: ImageChange,
+        onSaved: () -> Unit,
+    ) = launchLogged(TAG, "update task") {
             val saved = writes.withLock {
                 container.repository.update(id, name, params, Instant.now()).also { ok ->
-                    if (ok) container.notificationPrefs.save(id, prefs)
+                    if (!ok) return@also
+                    container.notificationPrefs.save(id, prefs)
+                    if (image.current != image.original) {
+                        container.repository.setImagePath(id, image.current)
+                        container.images.delete(image.original)
+                    }
                 }
             }
             if (!saved) return@launchLogged
@@ -64,6 +83,27 @@ class TasksViewModel(private val container: AppContainer) : ViewModel() {
             container.repository.delete(id, Instant.now())
         }
         container.requestSync()
+    }
+
+    // Copies the pick off the main thread; the replaced staged file is dropped, the stored original stays until saved.
+    fun stageImage(uri: Uri, staged: String?, original: String?, onStaged: (String) -> Unit) =
+        launchLogged(TAG, "import image") {
+            val path = container.images.import(uri)
+            if (staged != original) container.images.delete(staged)
+            onStaged(path)
+        }
+
+    fun discardStaged(staged: String?, original: String?) = launchLogged(TAG, "discard image") {
+        if (staged != original) container.images.delete(staged)
+    }
+
+    // Called once the undo window is gone; a task restored or re-synced meanwhile keeps its image.
+    fun purgeImage(id: String) = launchLogged(TAG, "purge image") {
+        writes.withLock {
+            if (container.repository.get(id)?.deleted != true) return@withLock
+            container.images.delete(container.repository.imagePath(id))
+            container.repository.setImagePath(id, null)
+        }
     }
 
     // Same path as the notification's Claimed action, so the shade entry and snooze are cleared too.
@@ -83,6 +123,10 @@ class TasksViewModel(private val container: AppContainer) : ViewModel() {
 
     // Exact alarms are dropped silently if the permission is revoked, so rebuild on each resume.
     fun resync() = launchLogged(TAG, "resync alarms") { container.alarmHandler.rescheduleAll(Instant.now()) }
+
+    class EditSnapshot(val task: Task, val prefs: NotificationPrefs, val imagePath: String?)
+
+    class ImageChange(val original: String?, val current: String?)
 
     companion object {
         private const val TAG = "TasksViewModel"

@@ -42,6 +42,7 @@ private const val HEADER_FRACTION = 0.62f
 @Composable
 fun TaskRow(
     task: Task,
+    imagePath: String?,
     now: Instant,
     onDelete: (Task) -> Unit,
     onClaim: (Task) -> Unit,
@@ -68,7 +69,7 @@ fun TaskRow(
             colors = CardDefaults.cardColors(containerColor = cardColor),
         ) {
             Box {
-                TaskBannerBackdrop(task.game, cardColor)
+                TaskBannerBackdrop(task.game, imagePath, cardColor)
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()

@@ -28,8 +28,9 @@ private const val CUT_BOTTOM_X = 0.40f
 private const val FADE_WIDTH = 0.14f
 
 @Composable
-fun BoxScope.TaskBannerBackdrop(game: String, cardColor: Color) {
+fun BoxScope.TaskBannerBackdrop(game: String, imagePath: String?, cardColor: Color) {
     val image = bannerFor(game)
+    val custom = rememberFileImage(imagePath)
     // matchParentSize: a plain fillMaxHeight would wrap the image's intrinsic height inside a wrapping parent.
     Box(Modifier.matchParentSize()) {
         Box(
@@ -60,7 +61,15 @@ fun BoxScope.TaskBannerBackdrop(game: String, cardColor: Color) {
                     )
                 },
         ) {
-            if (image != null) {
+            if (custom != null) {
+                Image(
+                    bitmap = custom,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    alignment = Alignment.CenterEnd,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            } else if (image != null) {
                 Image(
                     painter = painterResource(image),
                     contentDescription = null,

@@ -20,6 +20,15 @@ interface TaskDao {
     @Query("SELECT * FROM tasks WHERE updated_at > :since")
     suspend fun changedSince(since: Long): List<TaskEntity>
 
+    @Query("SELECT image_path FROM tasks WHERE id = :id")
+    suspend fun imagePath(id: String): String?
+
+    @Query("UPDATE tasks SET image_path = :path WHERE id = :id")
+    suspend fun setImagePath(id: String, path: String?)
+
+    @Query("SELECT id, image_path FROM tasks WHERE deleted = 0 AND image_path IS NOT NULL")
+    fun observeImages(): Flow<List<TaskImageRow>>
+
     @Upsert
     suspend fun upsert(task: TaskEntity)
 }

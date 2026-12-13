@@ -41,6 +41,7 @@ private val UPCOMING_FIRST = compareBy<Task, Instant?>(nullsLast()) { it.nextFir
 @Composable
 fun TaskListScreen(
     tasks: List<Task>,
+    images: Map<String, String>,
     onDelete: (Task) -> Unit,
     onClaim: (Task) -> Unit,
     onEdit: (Task) -> Unit,
@@ -67,7 +68,7 @@ fun TaskListScreen(
         contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        items(ordered, key = { it.id }) { task -> TaskRow(task, now, onDelete, onClaim, onEdit, Modifier.animateItem()) }
+        items(ordered, key = { it.id }) { task -> TaskRow(task, images[task.id], now, onDelete, onClaim, onEdit, Modifier.animateItem()) }
     }
 }
 

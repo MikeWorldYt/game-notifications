@@ -32,6 +32,7 @@ private val FAB_VIOLET = Color(0xFF7C3AED)
 @Composable
 fun HomeScreen(
     tasks: List<Task>,
+    images: Map<String, String>,
     permissions: PermissionStatus,
     snackbarHostState: SnackbarHostState,
     onPermissionsChanged: () -> Unit,
@@ -73,7 +74,7 @@ fun HomeScreen(
     ) { padding ->
         Column(modifier = Modifier.padding(padding)) {
             PermissionsPanel(permissions, onPermissionsChanged)
-            TaskListScreen(tasks, onDelete, onClaim, onEdit, Modifier.weight(1f))
+            TaskListScreen(tasks, images, onDelete, onClaim, onEdit, Modifier.weight(1f))
         }
     }
 }
