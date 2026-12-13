@@ -4,24 +4,33 @@ package com.gamenotif.app.ui
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.gamenotif.app.data.NotificationPrefs
+import com.gamenotif.core.Task
 import com.gamenotif.core.TaskParams
+import kotlinx.coroutines.launch
 import java.time.Instant
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -33,8 +42,13 @@ fun EditTaskScreen(
     stageImage: (uri: Uri, staged: String?, original: String?, onStaged: (String) -> Unit) -> Unit,
     discardImage: (staged: String?, original: String?) -> Unit,
     onClose: () -> Unit,
+    canSyncHoyolab: (Task) -> Boolean,
+    onSyncHoyolab: (onDone: () -> Unit) -> Unit,
+    hoyolabStatus: String,
     modifier: Modifier = Modifier,
 ) {
+    var hoyolab by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     // Saved with the form so a rotation keeps the user's unsaved edits instead of reloading the stored row.
     var loaded by rememberSaveable { mutableStateOf(false) }
     var form by rememberSaveable(stateSaver = TaskFormSaver) { mutableStateOf(TaskForm()) }
@@ -58,6 +72,7 @@ fun EditTaskScreen(
         notification = target.prefs
         originalImage = target.imagePath
         imagePath = target.imagePath
+        hoyolab = canSyncHoyolab(target.task)
         loaded = true
     }
     BackHandler(onBack = closeDiscarding)
@@ -77,6 +92,20 @@ fun EditTaskScreen(
                 }
             },
         )
+        if (loaded && hoyolab) {
+            Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                // Only the current value is refreshed from the stored row, so other unsaved edits survive.
+                TextButton(onClick = {
+                    onSyncHoyolab {
+                        scope.launch {
+                            val synced = load(taskId)?.task?.toForm(Instant.now()) ?: return@launch
+                            form = form.copy(rechargeCurrent = synced.rechargeCurrent)
+                        }
+                    }
+                }) { Text("Sync from HoYoLAB") }
+                Text(hoyolabStatus, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+            }
+        }
         if (loaded) {
             TaskFormStep(
                 game = null,

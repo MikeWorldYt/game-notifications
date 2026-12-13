@@ -14,6 +14,10 @@ import com.gamenotif.app.data.QuietHours
 import com.gamenotif.app.data.QuietWindow
 import com.gamenotif.app.data.ReminderImageStore
 import com.gamenotif.app.data.TaskRepository
+import com.gamenotif.app.hoyolab.HoyolabApi
+import com.gamenotif.app.hoyolab.HoyolabAutoRefresh
+import com.gamenotif.app.hoyolab.HoyolabConfig
+import com.gamenotif.app.hoyolab.HoyolabSync
 import com.gamenotif.app.sync.SyncApi
 import com.gamenotif.app.sync.SyncConfig
 import com.gamenotif.app.sync.SyncEngine
@@ -32,6 +36,9 @@ class AppContainer(private val context: Context) {
     val images = ReminderImageStore(context)
     val syncConfig = SyncConfig(context)
     val syncEngine = SyncEngine(repository, syncConfig, SyncApi(syncConfig))
+    val hoyolabConfig = HoyolabConfig(context)
+    val hoyolabSync = HoyolabSync(repository, hoyolabConfig, HoyolabApi(), onTasksChanged = { requestSync() })
+    val hoyolabAutoRefresh = HoyolabAutoRefresh(context, hoyolabConfig, hoyolabSync)
     val alarmHandler = AlarmHandler(repository, notifier, quietHours)
     val notificationActions = NotificationActions(repository, scheduler, notifier, SnoozeStore(context), quietHours)
 

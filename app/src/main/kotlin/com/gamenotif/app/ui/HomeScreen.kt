@@ -4,6 +4,7 @@ package com.gamenotif.app.ui
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Settings
@@ -38,6 +39,7 @@ fun HomeScreen(
     onPermissionsChanged: () -> Unit,
     onOpenSync: () -> Unit,
     onOpenQuietHours: () -> Unit,
+    onOpenHoyolab: () -> Unit,
     onCreate: () -> Unit,
     onDelete: (Task) -> Unit,
     onClaim: (Task) -> Unit,
@@ -52,6 +54,9 @@ fun HomeScreen(
                 actions = {
                     IconButton(onClick = onOpenQuietHours) {
                         Icon(Icons.Filled.Notifications, contentDescription = "Quiet hours")
+                    }
+                    IconButton(onClick = onOpenHoyolab) {
+                        Icon(Icons.Filled.AccountCircle, contentDescription = "HoYoLAB")
                     }
                     IconButton(onClick = onOpenSync) {
                         Icon(Icons.Filled.Settings, contentDescription = "Sync settings")

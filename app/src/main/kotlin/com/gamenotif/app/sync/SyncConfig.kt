@@ -3,14 +3,11 @@ package com.gamenotif.app.sync
 
 import android.content.Context
 import android.content.SharedPreferences
-import androidx.security.crypto.EncryptedSharedPreferences
-import androidx.security.crypto.MasterKey
-import java.io.IOException
-import java.security.GeneralSecurityException
+import com.gamenotif.app.data.SecurePrefs
 
 class SyncConfig(private val context: Context) {
     private val prefs = context.getSharedPreferences("sync", Context.MODE_PRIVATE)
-    private val securePrefs: SharedPreferences by lazy { openSecurePrefs().also(::migratePlainToken) }
+    private val securePrefs: SharedPreferences by lazy { SecurePrefs.open(context, SECURE_FILE).also(::migratePlainToken) }
 
     var baseUrl: String
         get() = prefs.getString(KEY_BASE_URL, "").orEmpty()
@@ -33,38 +30,6 @@ class SyncConfig(private val context: Context) {
             secure.edit().putString(KEY_TOKEN, plain).apply()
         }
         prefs.edit().remove(KEY_TOKEN).apply()
-    }
-
-    // A keystore key lost to a restore or reset makes the old file unreadable: drop it, so the user re-enters the token.
-    private fun openSecurePrefs(): SharedPreferences {
-        try {
-            return createSecurePrefs()
-        } catch (first: GeneralSecurityException) {
-            context.deleteSharedPreferences(SECURE_FILE)
-            return retryCreate(first)
-        } catch (first: IOException) {
-            context.deleteSharedPreferences(SECURE_FILE)
-            return retryCreate(first)
-        }
-    }
-
-    private fun retryCreate(first: Exception): SharedPreferences = try {
-        createSecurePrefs()
-    } catch (e: GeneralSecurityException) {
-        throw IllegalStateException("Secure token storage unavailable: ${first.message}", e)
-    } catch (e: IOException) {
-        throw IllegalStateException("Secure token storage unavailable: ${first.message}", e)
-    }
-
-    private fun createSecurePrefs(): SharedPreferences {
-        val key = MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build()
-        return EncryptedSharedPreferences.create(
-            context,
-            SECURE_FILE,
-            key,
-            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
-        )
     }
 
     private companion object {

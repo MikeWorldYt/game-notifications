@@ -1,4 +1,4 @@
-// Root composable: switches between list, create and edit screens and refreshes permissions and alarms on every resume.
+// Root composable: switches between list, create, edit and HoYoLAB screens and refreshes permissions and alarms on every resume.
 package com.gamenotif.app.ui
 
 import androidx.activity.compose.BackHandler
@@ -33,13 +33,15 @@ private const val ENTER_MS = 280
 private const val EXIT_MS = 180
 
 @Composable
-fun GameNotifScreen(viewModel: TasksViewModel, syncViewModel: SyncSettingsViewModel) {
+fun GameNotifScreen(viewModel: TasksViewModel, syncViewModel: SyncSettingsViewModel, hoyolabViewModel: HoyolabViewModel) {
     val context = LocalContext.current
     val tasks by viewModel.tasks.collectAsStateWithLifecycle()
     val images by viewModel.images.collectAsStateWithLifecycle()
     val syncStatus by syncViewModel.syncStatus.collectAsStateWithLifecycle()
+    val hoyolabState by hoyolabViewModel.state.collectAsStateWithLifecycle()
     var creating by rememberSaveable { mutableStateOf(false) }
     var editingTaskId by rememberSaveable { mutableStateOf<String?>(null) }
+    var showHoyolab by rememberSaveable { mutableStateOf(false) }
     var showSync by rememberSaveable { mutableStateOf(false) }
     var showQuiet by rememberSaveable { mutableStateOf(false) }
     var permissions by remember { mutableStateOf(PermissionStatus.read(context)) }
@@ -50,9 +52,10 @@ fun GameNotifScreen(viewModel: TasksViewModel, syncViewModel: SyncSettingsViewMo
         permissions = PermissionStatus.read(context)
         viewModel.resync()
     }
-    BackHandler(enabled = creating || editingTaskId != null) {
+    BackHandler(enabled = creating || editingTaskId != null || showHoyolab) {
         creating = false
         editingTaskId = null
+        showHoyolab = false
     }
 
     if (showSync) {
@@ -66,10 +69,14 @@ fun GameNotifScreen(viewModel: TasksViewModel, syncViewModel: SyncSettingsViewMo
         )
     }
     if (showQuiet) QuietHoursDialog(onDismiss = { showQuiet = false })
-    val screen = Screen(creating, editingTaskId)
+    val screen = Screen(creating, editingTaskId, showHoyolab)
     AnimatedContent(targetState = screen, transitionSpec = { screenTransition() }, label = "screen") { shown ->
         val editingId = shown.editingId
-        if (shown.creating) {
+        if (shown.hoyolab) {
+            Scaffold { padding ->
+                HoyolabScreen(hoyolabViewModel, onClose = { showHoyolab = false }, modifier = Modifier.padding(padding))
+            }
+        } else if (shown.creating) {
             Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->
                 CreateTaskScreen(
                     onSave = { name, game, params, notification, imagePath ->
@@ -94,6 +101,9 @@ fun GameNotifScreen(viewModel: TasksViewModel, syncViewModel: SyncSettingsViewMo
                         editingTaskId = null
                     },
                     onClose = { if (editingTaskId == editingId) editingTaskId = null },
+                    canSyncHoyolab = hoyolabViewModel::canSync,
+                    onSyncHoyolab = hoyolabViewModel::syncNow,
+                    hoyolabStatus = if (hoyolabState.busy) "Contacting HoYoLAB..." else hoyolabState.status,
                     stageImage = viewModel::stageImage,
                     discardImage = viewModel::discardStaged,
                     modifier = Modifier.padding(padding),
@@ -108,6 +118,7 @@ fun GameNotifScreen(viewModel: TasksViewModel, syncViewModel: SyncSettingsViewMo
                 onPermissionsChanged = { permissions = PermissionStatus.read(context) },
                 onOpenSync = { showSync = true },
                 onOpenQuietHours = { showQuiet = true },
+                onOpenHoyolab = { showHoyolab = true },
                 onCreate = { creating = true },
                 onDelete = { task ->
                     viewModel.delete(task.id)
@@ -131,8 +142,8 @@ fun GameNotifScreen(viewModel: TasksViewModel, syncViewModel: SyncSettingsViewMo
     }
 }
 
-private data class Screen(val creating: Boolean, val editingId: String?) {
-    val isList: Boolean get() = !creating && editingId == null
+private data class Screen(val creating: Boolean, val editingId: String?, val hoyolab: Boolean) {
+    val isList: Boolean get() = !creating && editingId == null && !hoyolab
 }
 
 // The create and edit screens rise over the list and sink back on close, so they read as a sheet-like layer.
