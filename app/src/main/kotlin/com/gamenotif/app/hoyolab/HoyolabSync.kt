@@ -17,7 +17,7 @@ class HoyolabSync(
     private val onTasksChanged: () -> Unit,
 ) {
     private val runner = LinkRunner(
-        config, TAG, "Paste your HoYoLAB cookies first", HoyolabError.NETWORK.message, HoyolabError.UNEXPECTED.message,
+        config, TAG, "Connect your HoYoLAB account first", HoyolabError.NETWORK.message, HoyolabError.UNEXPECTED.message,
     )
 
     // Reads the account's games only, without touching any reminder.

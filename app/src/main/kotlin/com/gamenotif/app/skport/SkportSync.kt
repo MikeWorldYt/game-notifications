@@ -17,7 +17,7 @@ class SkportSync(
     private val onTasksChanged: () -> Unit,
 ) {
     private val runner = LinkRunner(
-        config, TAG, "Paste your SKPORT ACCOUNT_TOKEN first", SkportError.NETWORK.message, SkportError.UNEXPECTED.message,
+        config, TAG, "Connect your SKPORT account first", SkportError.NETWORK.message, SkportError.UNEXPECTED.message,
     )
 
     // Logs in and finds the Endfield character only, without touching any reminder.
