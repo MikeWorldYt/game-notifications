@@ -30,11 +30,13 @@ fun GameNotifScreen(
     syncViewModel: SyncSettingsViewModel,
     hoyolabViewModel: LinkViewModel,
     skportViewModel: LinkViewModel,
+    updateViewModel: UpdateViewModel,
 ) {
     val context = LocalContext.current
     val tasks by viewModel.tasks.collectAsStateWithLifecycle()
     val images by viewModel.images.collectAsStateWithLifecycle()
     val syncStatus by syncViewModel.syncStatus.collectAsStateWithLifecycle()
+    val updateState by updateViewModel.state.collectAsStateWithLifecycle()
     val hoyolabState by hoyolabViewModel.state.collectAsStateWithLifecycle()
     val skportState by skportViewModel.state.collectAsStateWithLifecycle()
     var creating by rememberSaveable { mutableStateOf(false) }
@@ -60,6 +62,7 @@ fun GameNotifScreen(
         SyncSettingsDialog(
             initialUrl = syncViewModel.syncBaseUrl,
             initialToken = syncViewModel.syncToken,
+            updates = updateViewModel,
             status = syncStatus,
             onSave = syncViewModel::saveSyncSettings,
             onSyncNow = syncViewModel::syncNow,
@@ -84,6 +87,7 @@ fun GameNotifScreen(
                     },
                     onCancel = { creating = false },
                     stageImage = viewModel::stageImage,
+                    reframeImage = viewModel::reframeImage,
                     discardImage = viewModel::discardStaged,
                     modifier = Modifier.padding(padding),
                 )
@@ -102,6 +106,7 @@ fun GameNotifScreen(
                     onClose = { if (editingTaskId == editingId) editingTaskId = null },
                     links = listOf(hoyolabViewModel.editLink(hoyolabState), skportViewModel.editLink(skportState)),
                     stageImage = viewModel::stageImage,
+                    reframeImage = viewModel::reframeImage,
                     discardImage = viewModel::discardStaged,
                     modifier = Modifier.padding(padding),
                 )
@@ -111,6 +116,9 @@ fun GameNotifScreen(
                 tasks = tasks,
                 images = images,
                 permissions = permissions,
+                updateState = updateState,
+                onUpdate = updateViewModel::update,
+                onLater = updateViewModel::later,
                 snackbarHostState = snackbarHostState,
                 onPermissionsChanged = { permissions = PermissionStatus.read(context) },
                 onOpenSync = { showSync = true },

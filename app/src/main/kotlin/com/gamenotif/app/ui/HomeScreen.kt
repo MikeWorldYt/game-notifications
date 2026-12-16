@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import com.gamenotif.app.update.UpdateState
 import com.gamenotif.core.Task
 
 private const val FAB_COLLAPSE_FRACTION = 0.5f
@@ -36,6 +37,9 @@ fun HomeScreen(
     tasks: List<Task>,
     images: Map<String, String>,
     permissions: PermissionStatus,
+    updateState: UpdateState,
+    onUpdate: () -> Unit,
+    onLater: () -> Unit,
     snackbarHostState: SnackbarHostState,
     onPermissionsChanged: () -> Unit,
     onOpenSync: () -> Unit,
@@ -83,6 +87,7 @@ fun HomeScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
         Column(modifier = Modifier.padding(padding)) {
+            UpdateBanner(updateState, onUpdate, onLater)
             PermissionsPanel(permissions, onPermissionsChanged)
             TaskListScreen(tasks, images, onDelete, onClaim, onEdit, Modifier.weight(1f))
         }

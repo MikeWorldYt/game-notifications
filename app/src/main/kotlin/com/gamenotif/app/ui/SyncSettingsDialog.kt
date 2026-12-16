@@ -2,6 +2,8 @@
 package com.gamenotif.app.ui
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -22,6 +24,7 @@ import androidx.compose.ui.unit.dp
 fun SyncSettingsDialog(
     initialUrl: String,
     initialToken: String,
+    updates: UpdateViewModel,
     status: String,
     onSave: (url: String, token: String) -> Unit,
     onSyncNow: () -> Unit,
@@ -34,7 +37,7 @@ fun SyncSettingsDialog(
         onDismissRequest = onDismiss,
         title = { Text("Sync") },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 OutlinedTextField(
                     value = url,
                     onValueChange = { url = it },
@@ -57,6 +60,8 @@ fun SyncSettingsDialog(
                     onSyncNow()
                 }) { Text("Sync now") }
                 Text(status)
+                Spacer(Modifier.height(16.dp))
+                UpdateSettingsSection(updates)
             }
         },
         confirmButton = { TextButton(onClick = { onSave(url, token); onDismiss() }) { Text("Save") } },

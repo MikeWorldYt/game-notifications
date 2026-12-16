@@ -24,6 +24,11 @@ import com.gamenotif.app.sync.SyncApi
 import com.gamenotif.app.sync.SyncConfig
 import com.gamenotif.app.sync.SyncEngine
 import com.gamenotif.app.sync.SyncScheduler
+import com.gamenotif.app.update.ApkDownloader
+import com.gamenotif.app.update.ApkInstaller
+import com.gamenotif.app.update.UpdateChecker
+import com.gamenotif.app.update.UpdateConfig
+import com.gamenotif.app.update.UpdateManager
 import java.time.Instant
 
 class AppContainer(private val context: Context) {
@@ -46,6 +51,7 @@ class AppContainer(private val context: Context) {
         LinkAutoRefresh(context, "HoYoLAB", { hoyolabConfig.isReady }) { hoyolabSync.sync() },
         LinkAutoRefresh(context, "SKPORT", { skportConfig.isReady }) { skportSync.sync() },
     )
+    val updateManager = UpdateManager(context, UpdateConfig(context), UpdateChecker(), ApkDownloader(), ApkInstaller(context))
     val alarmHandler = AlarmHandler(repository, notifier, quietHours)
     val notificationActions = NotificationActions(repository, scheduler, notifier, SnoozeStore(context), quietHours)
 

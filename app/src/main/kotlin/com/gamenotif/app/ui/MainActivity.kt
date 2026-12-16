@@ -12,6 +12,7 @@ import com.gamenotif.app.ui.theme.GameNotifTheme
 
 class MainActivity : ComponentActivity() {
     private val viewModel: TasksViewModel by viewModels { TasksViewModel.Factory }
+    private val updateViewModel: UpdateViewModel by viewModels { UpdateViewModel.Factory }
     private val syncViewModel: SyncSettingsViewModel by viewModels { SyncSettingsViewModel.Factory }
     // Both links share one class, so each needs its own key or the provider would hand back the same instance.
     private val hoyolabViewModel by lazy { linkViewModel("hoyolab", LinkViewModel.HoyolabFactory) }
@@ -22,7 +23,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             GameNotifTheme {
-                GameNotifScreen(viewModel, syncViewModel, hoyolabViewModel, skportViewModel)
+                GameNotifScreen(viewModel, syncViewModel, hoyolabViewModel, skportViewModel, updateViewModel)
             }
         }
     }
@@ -30,6 +31,7 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         (application as GameNotifApp).container.linkAutoRefreshes.forEach { it.start() }
+        updateViewModel.checkIfDue()
     }
 
     override fun onStop() {
