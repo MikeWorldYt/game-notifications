@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import com.gamenotif.app.data.ImageCrop
 import com.gamenotif.app.data.NotificationPrefs
 import com.gamenotif.app.data.catalog.CatalogGame
 import com.gamenotif.app.data.catalog.GamePreset
@@ -37,6 +38,7 @@ fun TaskFormStep(
     notification: NotificationPrefs,
     imagePath: String?,
     onImagePicked: (Uri) -> Unit,
+    onImageFramed: (ImageCrop) -> Unit,
     onImageRemoved: () -> Unit,
     onFormChange: (TaskForm) -> Unit,
     onNotificationChange: (NotificationPrefs) -> Unit,
@@ -69,7 +71,7 @@ fun TaskFormStep(
         val hints = preset?.nameHints.orEmpty()
         if (hints.isNotEmpty()) NameHints(hints) { onFormChange(form.copy(name = it)) }
         FormField("Name", form.name, required = true, imeAction = ImeAction.Done) { onFormChange(form.copy(name = it)) }
-        ImageSection(imagePath, onImagePicked, onImageRemoved)
+        ImageSection(imagePath, onImagePicked, onImageFramed, onImageRemoved)
         NotificationSection(notification, form.notificationSample(title, Instant.now()), onNotificationChange)
     }
 }

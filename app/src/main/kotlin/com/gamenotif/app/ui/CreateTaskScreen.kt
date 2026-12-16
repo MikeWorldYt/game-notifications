@@ -29,6 +29,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.gamenotif.app.data.ImageCrop
 import com.gamenotif.app.data.NotificationPrefs
 import com.gamenotif.app.data.catalog.GameCatalog
 import com.gamenotif.core.TaskParams
@@ -43,6 +44,7 @@ enum class CreateStep { GAME, KIND, FORM }
 fun CreateTaskScreen(
     onSave: (name: String, game: String, params: TaskParams, notification: NotificationPrefs, imagePath: String?) -> Unit,
     stageImage: (uri: Uri, staged: String?, original: String?, onStaged: (String) -> Unit) -> Unit,
+    reframeImage: (staged: String, original: String?, crop: ImageCrop, onDone: (String) -> Unit) -> Unit,
     discardImage: (staged: String?, original: String?) -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
@@ -117,6 +119,7 @@ fun CreateTaskScreen(
                         notification = notification,
                         imagePath = imagePath,
                         onImagePicked = { stageImage(it, imagePath, null) { path -> imagePath = path } },
+                        onImageFramed = { crop -> imagePath?.let { reframeImage(it, null, crop) { path -> imagePath = path } } },
                         onImageRemoved = {
                             discardImage(imagePath, null)
                             imagePath = null

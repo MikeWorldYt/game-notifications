@@ -23,8 +23,8 @@ import androidx.compose.ui.res.painterResource
 import kotlin.math.hypot
 
 // The cut runs from CUT_TOP_X at the top edge to CUT_BOTTOM_X at the bottom edge, as fractions of the card width.
-private const val CUT_TOP_X = 0.62f
-private const val CUT_BOTTOM_X = 0.40f
+const val CUT_TOP_X = 0.62f
+const val CUT_BOTTOM_X = 0.40f
 private const val FADE_WIDTH = 0.14f
 
 @Composable

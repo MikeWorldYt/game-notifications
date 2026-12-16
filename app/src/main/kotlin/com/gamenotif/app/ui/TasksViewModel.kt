@@ -9,6 +9,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.gamenotif.app.AppContainer
 import com.gamenotif.app.GameNotifApp
+import com.gamenotif.app.data.ImageCrop
 import com.gamenotif.app.data.NotificationPrefs
 import android.net.Uri
 import com.gamenotif.core.Task
@@ -91,6 +92,14 @@ class TasksViewModel(private val container: AppContainer) : ViewModel() {
             val path = container.images.import(uri)
             if (staged != original) container.images.delete(staged)
             onStaged(path)
+        }
+
+    // Reframing writes a new file pair, so a stored original is only dropped by the save that replaces it.
+    fun reframeImage(staged: String, original: String?, crop: ImageCrop, onDone: (String) -> Unit) =
+        launchLogged(TAG, "reframe image") {
+            val path = container.images.reframe(staged, crop)
+            if (staged != original) container.images.delete(staged)
+            onDone(path)
         }
 
     fun discardStaged(staged: String?, original: String?) = launchLogged(TAG, "discard image") {

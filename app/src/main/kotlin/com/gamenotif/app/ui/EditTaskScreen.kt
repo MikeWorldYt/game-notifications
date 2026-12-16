@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.gamenotif.app.data.ImageCrop
 import com.gamenotif.app.data.NotificationPrefs
 import com.gamenotif.core.TaskParams
 import kotlinx.coroutines.launch
@@ -39,6 +40,7 @@ fun EditTaskScreen(
     load: suspend (String) -> TasksViewModel.EditSnapshot?,
     onSave: (name: String, params: TaskParams, notification: NotificationPrefs, image: TasksViewModel.ImageChange) -> Unit,
     stageImage: (uri: Uri, staged: String?, original: String?, onStaged: (String) -> Unit) -> Unit,
+    reframeImage: (staged: String, original: String?, crop: ImageCrop, onDone: (String) -> Unit) -> Unit,
     discardImage: (staged: String?, original: String?) -> Unit,
     onClose: () -> Unit,
     links: List<EditLink>,
@@ -121,6 +123,7 @@ fun EditTaskScreen(
                 notification = notification,
                 imagePath = imagePath,
                 onImagePicked = { stageImage(it, imagePath, originalImage) { path -> imagePath = path } },
+                onImageFramed = { crop -> imagePath?.let { reframeImage(it, originalImage, crop) { path -> imagePath = path } } },
                 onImageRemoved = {
                     discardImage(imagePath, originalImage)
                     imagePath = null
