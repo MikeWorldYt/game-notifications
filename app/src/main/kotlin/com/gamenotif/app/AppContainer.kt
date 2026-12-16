@@ -38,7 +38,7 @@ class AppContainer(private val context: Context) {
     private val channels = NotificationChannels(context).also { it.ensureDefault() }
 
     val notificationPrefs = NotificationPrefsRepository(database.notificationPrefsDao(), channels)
-    val notifier = Notifier(context, channels, notificationPrefs)
+    val notifier = Notifier(context, channels, notificationPrefs) { database.taskDao().imagePath(it) }
     val repository = TaskRepository(database.taskDao(), scheduler, notificationPrefs)
     val images = ReminderImageStore(context)
     val syncConfig = SyncConfig(context)

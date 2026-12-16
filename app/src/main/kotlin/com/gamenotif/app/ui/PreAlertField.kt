@@ -11,6 +11,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import java.time.Duration
 
+const val DEFAULT_PRE_ALERT_MINUTES = 15L
+
 val PRE_ALERT_PRESET_MINUTES: List<Long> = listOf(0L, 15L, 60L, 1440L)
 
 @OptIn(ExperimentalLayoutApi::class)

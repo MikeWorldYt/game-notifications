@@ -52,6 +52,8 @@ fun EditTaskScreen(
     var loaded by rememberSaveable { mutableStateOf(false) }
     var form by rememberSaveable(stateSaver = TaskFormSaver) { mutableStateOf(TaskForm()) }
     var notification by rememberSaveable(stateSaver = NotificationPrefsSaver) { mutableStateOf(NotificationPrefs()) }
+    // Taken from the stored row, so typing in a visible rate field can never hide it.
+    var fixedRate by rememberSaveable { mutableStateOf(false) }
     var originalImage by rememberSaveable { mutableStateOf<String?>(null) }
     var imagePath by rememberSaveable { mutableStateOf<String?>(null) }
     val close by rememberUpdatedState(onClose)
@@ -68,6 +70,7 @@ fun EditTaskScreen(
             return@LaunchedEffect
         }
         form = target.task.toForm(Instant.now())
+        fixedRate = target.task.usesCatalogRate()
         notification = target.prefs
         originalImage = target.imagePath
         imagePath = target.imagePath
@@ -133,6 +136,7 @@ fun EditTaskScreen(
                 onServerChange = {},
                 onChangeGame = null,
                 modifier = Modifier.weight(1f),
+                fixedRate = fixedRate,
             )
         }
     }

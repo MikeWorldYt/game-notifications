@@ -2,9 +2,12 @@
 package com.gamenotif.app.ui
 
 import com.gamenotif.app.data.catalog.CatalogGame
+import com.gamenotif.app.data.catalog.GameCatalog
 import com.gamenotif.app.data.catalog.GamePreset
 import com.gamenotif.app.data.catalog.GameServer
 import com.gamenotif.app.data.catalog.PresetValues
+import com.gamenotif.core.Task
+import com.gamenotif.core.TaskParams
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -20,7 +23,14 @@ fun GamePreset.toForm(game: CatalogGame?, gameName: String, server: GameServer?,
         name = if (game == null || nameHints.isNotEmpty()) "" else title,
         game = gameName,
         type = kind.taskType,
+        preAlertMinutes = DEFAULT_PRE_ALERT_MINUTES,
     ).withValues(values, server, now)
+
+// A catalog game's recharge rate is a game constant, so a stored rate matching one of them is not editable.
+fun Task.usesCatalogRate(): Boolean {
+    val rate = (params as? TaskParams.Recharge)?.secondsPerUnit ?: return false
+    return GameCatalog.byName(game)?.presets.orEmpty().any { (it.values as? PresetValues.RechargeTo)?.secondsPerUnit == rate }
+}
 
 // A reset keeps the user's edited time and only moves zone; a monthly deadline is recomputed for the new server.
 fun TaskForm.withServer(values: PresetValues?, server: GameServer, now: Instant): TaskForm = when {

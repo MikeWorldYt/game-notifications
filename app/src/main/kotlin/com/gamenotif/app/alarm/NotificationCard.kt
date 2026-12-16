@@ -1,4 +1,4 @@
-// Optional card styling for customized reminders: game accent and banner art, falling back to a plain card on any failure.
+// Card styling: game accent plus the reminder image or game banner, falling back to a plain card on any failure.
 package com.gamenotif.app.alarm
 
 import android.content.res.Resources
@@ -13,36 +13,46 @@ import com.gamenotif.app.ui.bannerFor
 private const val TAG = "NotificationCard"
 private const val MAX_BANNER_WIDTH = 720
 
-fun NotificationCompat.Builder.applyCard(resources: Resources, game: String, useBanner: Boolean, body: String) {
+fun NotificationCompat.Builder.applyCard(
+    resources: Resources,
+    game: String,
+    imagePath: String?,
+    showImage: Boolean,
+    body: String,
+) {
     GameCatalog.byName(game)?.let { setColor(it.accent.toInt()) }
-    if (!useBanner) return
-    val banner = bannerFor(game)?.let { decodeSampled(resources, it) } ?: return
-    setLargeIcon(banner)
-    setStyle(NotificationCompat.BigPictureStyle().bigPicture(banner).bigLargeIcon(null as Bitmap?).setSummaryText(body))
+    if (!showImage) return
+    val image = imagePath?.let(::decodeCustom) ?: bannerFor(game)?.let { decodeBanner(resources, it) } ?: return
+    setLargeIcon(image)
+    setStyle(NotificationCompat.BigPictureStyle().bigPicture(image).bigLargeIcon(null as Bitmap?).setSummaryText(body))
 }
 
-// Banners are full-size artwork; sampling keeps the bitmap small enough for the notification binder limit.
-private fun decodeSampled(resources: Resources, @DrawableRes id: Int): Bitmap? = try {
+private fun decodeCustom(path: String): Bitmap? =
+    decodeSampled(path) { BitmapFactory.decodeFile(path, it) }
+
+private fun decodeBanner(resources: Resources, @DrawableRes id: Int): Bitmap? =
+    decodeSampled("banner $id") { BitmapFactory.decodeResource(resources, id, it) }
+
+// Images are full-size artwork; sampling keeps the bitmap small enough for the notification binder limit.
+private fun decodeSampled(source: String, decode: (BitmapFactory.Options) -> Bitmap?): Bitmap? = try {
     // Density scaling would enlarge drawable-folder art back past the sampled size.
     val bounds = BitmapFactory.Options().apply {
         inJustDecodeBounds = true
         inScaled = false
     }
-    BitmapFactory.decodeResource(resources, id, bounds)
+    decode(bounds)
     var sample = 1
     while (bounds.outWidth / (sample * 2) >= MAX_BANNER_WIDTH) sample *= 2
-    BitmapFactory.decodeResource(
-        resources,
-        id,
+    decode(
         BitmapFactory.Options().apply {
             inSampleSize = sample
             inScaled = false
         },
-    )
+    ).also { if (it == null) Log.w(TAG, "Unreadable $source") }
 } catch (e: Resources.NotFoundException) {
-    Log.w(TAG, "Banner $id missing, posting a plain notification", e)
+    Log.w(TAG, "Missing $source", e)
     null
 } catch (e: OutOfMemoryError) {
-    Log.w(TAG, "Banner $id too large, posting a plain notification", e)
+    Log.w(TAG, "Too large: $source", e)
     null
 }

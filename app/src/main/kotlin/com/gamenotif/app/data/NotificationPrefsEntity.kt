@@ -21,7 +21,7 @@ data class NotificationPrefs(
     val silent: Boolean = false,
     val titleTemplate: String = "",
     val bodyTemplate: String = "",
-    val useBannerImage: Boolean = false,
+    val useBannerImage: Boolean = true,
 ) {
     val isDefault: Boolean get() = this == NotificationPrefs()
 }

@@ -19,13 +19,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.gamenotif.app.data.ImageCrop
 import com.gamenotif.app.data.NotificationPrefs
 import com.gamenotif.app.data.catalog.CatalogGame
 import com.gamenotif.app.data.catalog.GamePreset
 import com.gamenotif.app.data.catalog.GameServer
+import com.gamenotif.app.data.catalog.PresetValues
 import com.gamenotif.core.TaskType
 import java.time.Instant
 
@@ -45,6 +45,7 @@ fun TaskFormStep(
     onServerChange: (Int) -> Unit,
     onChangeGame: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    fixedRate: Boolean = preset?.values is PresetValues.RechargeTo,
 ) {
     val title = preset?.title ?: form.type.label()
     Column(
@@ -54,32 +55,35 @@ fun TaskFormStep(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        FormField("Name", form.name, required = true) { onFormChange(form.copy(name = it)) }
+        val hints = preset?.nameHints.orEmpty()
+        if (hints.isNotEmpty()) NameHints(hints) { onFormChange(form.copy(name = it)) }
         when {
-            onChangeGame == null -> GameRow(form.game, null)
-            game != null -> GameRow(game.name, onChangeGame)
-            else -> FormField("Game", form.game) { onFormChange(form.copy(game = it)) }
+            onChangeGame == null -> GameRow(form.game, title, null)
+            game != null -> GameRow(game.name, title, onChangeGame)
+            else -> {
+                FormField("Game", form.game) { onFormChange(form.copy(game = it)) }
+                Text(title, style = MaterialTheme.typography.titleLarge)
+            }
         }
-        Text(title, style = MaterialTheme.typography.titleLarge)
         if (preset != null && !preset.verified) UnverifiedBadge()
         if (preset != null && game != null && game.servers.isNotEmpty() && preset.values.usesServer()) {
             SectionLabel("Server")
             ServerChips(game.servers, serverIndex, onServerChange)
         }
         SectionLabel("Details")
-        TaskParamsFields(form, onFormChange)
+        TaskParamsFields(form, fixedRate, onFormChange)
         if (form.type != TaskType.DEADLINE) PreAlertField(form.preAlertMinutes) { onFormChange(form.copy(preAlertMinutes = it)) }
-        val hints = preset?.nameHints.orEmpty()
-        if (hints.isNotEmpty()) NameHints(hints) { onFormChange(form.copy(name = it)) }
-        FormField("Name", form.name, required = true, imeAction = ImeAction.Done) { onFormChange(form.copy(name = it)) }
         ImageSection(imagePath, onImagePicked, onImageFramed, onImageRemoved)
-        NotificationSection(notification, form.notificationSample(title, Instant.now()), onNotificationChange)
+        NotificationSection(notification, form.notificationSample(title, Instant.now()), imagePath, onNotificationChange)
     }
 }
 
 @Composable
-private fun GameRow(name: String, onChange: (() -> Unit)?) {
+private fun GameRow(game: String, title: String, onChange: (() -> Unit)?) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        val heading = listOf(game.trim(), title).filter { it.isNotEmpty() }.joinToString(" • ")
+        Text(heading, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
         if (onChange != null) TextButton(onClick = onChange) { Text("Change game") }
     }
 }

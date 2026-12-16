@@ -19,20 +19,22 @@ import androidx.compose.ui.text.input.KeyboardType
 import com.gamenotif.core.TaskType
 
 @Composable
-fun TaskParamsFields(form: TaskForm, onChange: (TaskForm) -> Unit) {
+fun TaskParamsFields(form: TaskForm, fixedRate: Boolean, onChange: (TaskForm) -> Unit) {
     when (form.type) {
         TaskType.RESET -> ResetFields(form, onChange)
         TaskType.COOLDOWN -> CooldownFields(form, onChange)
         TaskType.DEADLINE -> DeadlineFields(form, onChange)
         TaskType.RECHARGE -> {
             NumberField("Cap", form.rechargeCap, required = true, ruleError = form.capError()) { onChange(form.copy(rechargeCap = it)) }
-            NumberField(
-                "Seconds per unit",
-                form.rechargeSecondsPerUnit,
-                required = true,
-                ruleError = form.secondsPerUnitError(),
-            ) {
-                onChange(form.copy(rechargeSecondsPerUnit = it))
+            if (!fixedRate) {
+                NumberField(
+                    "Seconds per unit",
+                    form.rechargeSecondsPerUnit,
+                    required = true,
+                    ruleError = form.secondsPerUnitError(),
+                ) {
+                    onChange(form.copy(rechargeSecondsPerUnit = it))
+                }
             }
             NumberField("Current value", form.rechargeCurrent, required = true, ruleError = form.currentError()) {
                 onChange(form.copy(rechargeCurrent = it))

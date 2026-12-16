@@ -24,9 +24,10 @@ class Notifier(
     private val context: Context,
     private val channels: NotificationChannels,
     private val prefsRepository: NotificationPrefsRepository,
+    private val imagePath: suspend (taskId: String) -> String?,
 ) {
     suspend fun show(task: Task) {
-        val builder = build(input(task, "now"), prefsFor(task.id), task.name)
+        val builder = build(input(task, "now"), prefsFor(task.id), task.name, imageFor(task.id))
             .addAction(0, "Claimed", actionIntent(task.id, ActionReceiver.ACTION_CLAIMED))
         ActionReceiver.SNOOZE_PRESETS.forEach { (action, duration) ->
             builder.addAction(0, "Snooze ${durationText(duration)}", actionIntent(task.id, action))
@@ -37,11 +38,13 @@ class Notifier(
     // Shares the task's notification id so the real reminder replaces this heads-up.
     suspend fun showPreAlert(task: Task, remaining: Duration) {
         val inText = durationText(remaining)
-        post(task.id.hashCode(), build(input(task, inText), prefsFor(task.id), "${task.name} in $inText"))
+        val builder = build(input(task, inText), prefsFor(task.id), "${task.name} in $inText", imageFor(task.id))
+        post(task.id.hashCode(), builder)
     }
 
     // Uses unsaved form settings and no action buttons, since there is no stored task behind it.
-    fun showTest(input: TemplateInput, prefs: NotificationPrefs) = post(TEST_ID, build(input, prefs, input.task))
+    fun showTest(input: TemplateInput, prefs: NotificationPrefs, imagePath: String?) =
+        post(TEST_ID, build(input, prefs, input.task, imagePath))
 
     fun cancel(taskId: String) {
         NotificationManagerCompat.from(context).cancel(taskId.hashCode())
@@ -55,15 +58,27 @@ class Notifier(
         NotificationPrefs()
     }
 
+    private suspend fun imageFor(taskId: String): String? = try {
+        imagePath(taskId)
+    } catch (e: SQLException) {
+        Log.e(TAG, "Could not read the image of $taskId", e)
+        null
+    }
+
     private fun input(task: Task, inText: String) =
         TemplateInput(task.game, task.name, TaskType.of(task.params).label(), task.nextFireAt, inText)
 
-    private fun build(input: TemplateInput, prefs: NotificationPrefs, defaultTitle: String): NotificationCompat.Builder {
+    private fun build(
+        input: TemplateInput,
+        prefs: NotificationPrefs,
+        defaultTitle: String,
+        image: String?,
+    ): NotificationCompat.Builder {
         val values = NotificationTemplate.values(input, ZoneId.systemDefault())
         val title = NotificationTemplate.render(prefs.titleTemplate, values, defaultTitle, NotificationTemplate.TITLE_MAX)
         val body = NotificationTemplate.render(prefs.bodyTemplate, values, input.game, NotificationTemplate.BODY_MAX)
         val builder = baseBuilder(channels.channelFor(prefs), title, body)
-        if (!prefs.isDefault) builder.applyCard(context.resources, input.game, prefs.useBannerImage, body)
+        builder.applyCard(context.resources, input.game, image, prefs.useBannerImage, body)
         return builder
     }
 

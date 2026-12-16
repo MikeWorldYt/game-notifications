@@ -37,7 +37,12 @@ import java.time.Instant
 import java.time.ZoneId
 
 @Composable
-fun NotificationSection(prefs: NotificationPrefs, sample: TemplateInput, onChange: (NotificationPrefs) -> Unit) {
+fun NotificationSection(
+    prefs: NotificationPrefs,
+    sample: TemplateInput,
+    imagePath: String?,
+    onChange: (NotificationPrefs) -> Unit,
+) {
     // Chips append to whichever template field was focused last.
     var bodyTarget by rememberSaveable { mutableStateOf(false) }
     OutlinedCard(Modifier.fillMaxWidth()) {
@@ -70,10 +75,10 @@ fun NotificationSection(prefs: NotificationPrefs, sample: TemplateInput, onChang
             }
             NotificationPreview(prefs, sample)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Banner image in notification", modifier = Modifier.weight(1f))
+                Text("Image in notification", modifier = Modifier.weight(1f))
                 Switch(checked = prefs.useBannerImage, onCheckedChange = { onChange(prefs.copy(useBannerImage = it)) })
             }
-            TestButton(prefs, sample)
+            TestButton(prefs, sample, imagePath)
         }
     }
 }
@@ -105,14 +110,14 @@ private fun NotificationPreview(prefs: NotificationPrefs, sample: TemplateInput)
 }
 
 @Composable
-private fun TestButton(prefs: NotificationPrefs, sample: TemplateInput) {
+private fun TestButton(prefs: NotificationPrefs, sample: TemplateInput, imagePath: String?) {
     val context = LocalContext.current
     OutlinedButton(
         onClick = {
             if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) {
                 Toast.makeText(context, "Notifications are turned off for GameNotif", Toast.LENGTH_SHORT).show()
             } else {
-                (context.applicationContext as GameNotifApp).container.notifier.showTest(sample, prefs)
+                (context.applicationContext as GameNotifApp).container.notifier.showTest(sample, prefs, imagePath)
             }
         },
     ) { Text("Send test notification") }
@@ -122,6 +127,6 @@ private fun TestButton(prefs: NotificationPrefs, sample: TemplateInput) {
 fun TaskForm.notificationSample(fallbackName: String, now: Instant): TemplateInput {
     val fireAt = (check(now) as? FormCheck.Valid)?.let { TaskFactory.create("preview", name, game, it.params, now).nextFireAt }
         ?: now.plus(Duration.ofHours(1))
-    val lead = Duration.ofMinutes(if (preAlertMinutes > 0) preAlertMinutes else 15)
+    val lead = Duration.ofMinutes(if (preAlertMinutes > 0) preAlertMinutes else DEFAULT_PRE_ALERT_MINUTES)
     return TemplateInput(game.ifBlank { "Game" }, name.ifBlank { fallbackName }, type.label(), fireAt, durationText(lead))
 }
