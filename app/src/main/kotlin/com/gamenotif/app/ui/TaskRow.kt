@@ -78,14 +78,17 @@ fun TaskRow(
                 ) {
                     Column(modifier = Modifier.fillMaxWidth(HEADER_FRACTION)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(
-                                task.game.trim(),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f, fill = false),
-                            )
+                            // The banner already identifies the game; only games without one need the name.
+                            if (bannerFor(task.game) == null) {
+                                Text(
+                                    task.game.trim(),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, fill = false),
+                                )
+                            }
                             if (task.state != TaskState.ACTIVE) StatusPill(task.state)
                         }
                         Text(task.name, style = MaterialTheme.typography.titleMedium)

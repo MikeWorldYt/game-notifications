@@ -1,4 +1,4 @@
-// Recharge meter for a task card: current value, percent of cap and time to target.
+// Recharge meter for a task card: current value and percent of cap.
 package com.gamenotif.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
@@ -16,14 +16,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.gamenotif.core.NextFire
 import com.gamenotif.core.TaskParams
-import java.time.Duration
 import java.time.Instant
 
 @Composable
 fun RechargeProgress(p: TaskParams.Recharge, now: Instant) {
     val current = NextFire.rechargeValueAt(p, now)
-    val remaining = Duration.between(now, NextFire.rechargeNext(p))
-    val eta = if (remaining.isNegative || remaining.isZero) "target reached" else "target reached in ${durationText(remaining)}"
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text("$current / ${p.cap}", style = MaterialTheme.typography.labelLarge)
@@ -40,6 +37,5 @@ fun RechargeProgress(p: TaskParams.Recharge, now: Instant) {
             strokeCap = StrokeCap.Round,
             drawStopIndicator = {},
         )
-        Text(eta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
