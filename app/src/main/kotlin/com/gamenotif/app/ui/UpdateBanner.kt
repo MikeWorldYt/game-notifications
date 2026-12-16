@@ -13,11 +13,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.gamenotif.app.update.ReleaseInfo
 import com.gamenotif.app.update.UpdateState
-
-private const val NOTES_LIMIT = 200
 
 @Composable
 fun UpdateBanner(state: UpdateState, onUpdate: () -> Unit, onLater: () -> Unit) {
@@ -28,10 +26,12 @@ fun UpdateBanner(state: UpdateState, onUpdate: () -> Unit, onLater: () -> Unit) 
         is UpdateState.Installing -> state.release
         is UpdateState.Failed -> state.release
     }
+    val context = LocalContext.current
+    val installed = context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
     Card(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Update ${release.version} available", style = MaterialTheme.typography.titleMedium)
-            Notes(release)
+            Text("New version available", style = MaterialTheme.typography.titleMedium)
+            Text("Current: $installed\nAvailable: ${release.version}")
             when (state) {
                 is UpdateState.Downloading -> LinearProgressIndicator(progress = { state.progress }, modifier = Modifier.fillMaxWidth())
                 is UpdateState.Installing -> Text("Installing...")
@@ -43,13 +43,6 @@ fun UpdateBanner(state: UpdateState, onUpdate: () -> Unit, onLater: () -> Unit) 
             }
         }
     }
-}
-
-@Composable
-private fun Notes(release: ReleaseInfo) {
-    if (release.notes.isEmpty()) return
-    val summary = if (release.notes.length > NOTES_LIMIT) release.notes.take(NOTES_LIMIT).trimEnd() + "..." else release.notes
-    Text(summary, style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable

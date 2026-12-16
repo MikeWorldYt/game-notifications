@@ -31,7 +31,6 @@ class UpdateChecker {
             val digest = asset.optString("digest")
             return ReleaseInfo(
                 version = Versions.clean(json.getString("tag_name")),
-                notes = json.optString("body").trim(),
                 apkUrl = asset.getString("browser_download_url"),
                 sha256 = digest.takeIf { it.startsWith("sha256:") }?.removePrefix("sha256:")?.lowercase(),
             )

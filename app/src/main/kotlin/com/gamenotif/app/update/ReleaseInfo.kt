@@ -3,7 +3,6 @@ package com.gamenotif.app.update
 
 data class ReleaseInfo(
     val version: String,
-    val notes: String,
     val apkUrl: String,
     val sha256: String?,
 )
