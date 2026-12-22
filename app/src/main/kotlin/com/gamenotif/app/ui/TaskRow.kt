@@ -35,6 +35,7 @@ import com.gamenotif.core.Task
 import com.gamenotif.core.TaskCycle
 import com.gamenotif.core.TaskParams
 import com.gamenotif.core.TaskState
+import com.gamenotif.core.TaskTone
 import com.gamenotif.core.TaskType
 import java.time.Instant
 
@@ -66,7 +67,8 @@ fun TaskRow(
         onClaim(task)
     }
     val done = TaskCycle.isDone(task, now)
-    val accent = statusColor(task.state)
+    val tone = TaskTone.of(task, now)
+    val accent = statusColor(tone)
     val cardColor = MaterialTheme.colorScheme.surfaceContainerHigh
     SwipeCard(onDelete = delete, onSkip = skip, modifier = modifier) {
         Card(
@@ -97,7 +99,7 @@ fun TaskRow(
                                     modifier = Modifier.weight(1f, fill = false),
                                 )
                             }
-                            if (done) DonePill() else if (task.state != TaskState.ACTIVE) StatusPill(task.state)
+                            if (task.state == TaskState.COMPLETED) StatusPill(task.state)
                         }
                         Text(task.name, style = MaterialTheme.typography.titleMedium)
                         Text(
@@ -106,7 +108,7 @@ fun TaskRow(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Spacer(Modifier.height(8.dp))
-                        NextFireText(task, now, done)
+                        NextFireText(task, now, done, toneTextColor(tone))
                     }
                     (task.params as? TaskParams.Recharge)?.let {
                         Spacer(Modifier.height(12.dp))
@@ -116,7 +118,7 @@ fun TaskRow(
                 Row(Modifier.align(Alignment.TopEnd)) {
                     if (done) {
                         IconButton(onClick = {}, enabled = false) {
-                            Icon(Icons.Filled.CheckCircle, contentDescription = "Done this cycle", tint = statusColor(TaskState.ACTIVE))
+                            Icon(Icons.Filled.CheckCircle, contentDescription = "Done this cycle", tint = statusColor(TaskTone.DONE))
                         }
                     } else if (task.state != TaskState.COMPLETED) {
                         IconButton(onClick = claim) {
@@ -133,13 +135,13 @@ fun TaskRow(
 }
 
 @Composable
-private fun NextFireText(task: Task, now: Instant, done: Boolean) {
+private fun NextFireText(task: Task, now: Instant, done: Boolean, toneColor: Color?) {
     val at = task.nextFireAt
     if (at == null) {
         Text(
             if (task.state == TaskState.COMPLETED) "Done" else "Waiting",
             style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = toneColor ?: if (task.state == TaskState.COMPLETED) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
         )
         return
     }
@@ -148,7 +150,7 @@ private fun NextFireText(task: Task, now: Instant, done: Boolean) {
         if (overdue) "Overdue" else if (done) "Next ${relativeText(at, now)}" else relativeText(at, now),
         style = if (done) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineMedium,
         color = when {
-            overdue -> MaterialTheme.colorScheme.error
+            toneColor != null -> toneColor
             done -> MaterialTheme.colorScheme.onSurfaceVariant
             else -> MaterialTheme.colorScheme.onSurface
         },

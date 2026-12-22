@@ -24,29 +24,41 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.gamenotif.app.ui.theme.ActiveGreenDark
 import com.gamenotif.app.ui.theme.ActiveGreenLight
+import com.gamenotif.app.ui.theme.UpcomingCelesteDark
+import com.gamenotif.app.ui.theme.UpcomingCelesteLight
 import com.gamenotif.app.ui.theme.WaitingAmberDark
 import com.gamenotif.app.ui.theme.WaitingAmberLight
 import com.gamenotif.core.TaskState
+import com.gamenotif.core.TaskTone
 
 @Composable
-fun statusColor(state: TaskState): Color {
+fun statusColor(tone: TaskTone): Color {
     // Dynamic schemes give no dark flag, so the surface brightness decides which hue stays readable.
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    return when (state) {
-        TaskState.ACTIVE -> if (dark) ActiveGreenDark else ActiveGreenLight
-        TaskState.WAITING -> if (dark) WaitingAmberDark else WaitingAmberLight
-        TaskState.COMPLETED -> MaterialTheme.colorScheme.outline
+    return when (tone) {
+        TaskTone.UPCOMING -> if (dark) UpcomingCelesteDark else UpcomingCelesteLight
+        TaskTone.NEAR -> if (dark) WaitingAmberDark else WaitingAmberLight
+        TaskTone.OVERDUE -> MaterialTheme.colorScheme.error
+        TaskTone.DONE -> if (dark) ActiveGreenDark else ActiveGreenLight
+        TaskTone.COMPLETED -> MaterialTheme.colorScheme.outline
     }
 }
+
+// Only amber and red recolour the hero text; the other tones keep the normal text colour.
+@Composable
+fun toneTextColor(tone: TaskTone): Color? =
+    if (tone == TaskTone.NEAR || tone == TaskTone.OVERDUE) statusColor(tone) else null
 
 @Composable
 fun StatusPill(state: TaskState, modifier: Modifier = Modifier) {
     val (label, icon) = statusOf(state)
-    Pill(label, icon, statusColor(state), modifier)
+    val tone = when (state) {
+        TaskState.ACTIVE -> TaskTone.UPCOMING
+        TaskState.WAITING -> TaskTone.NEAR
+        TaskState.COMPLETED -> TaskTone.COMPLETED
+    }
+    Pill(label, icon, statusColor(tone), modifier)
 }
-
-@Composable
-fun DonePill(modifier: Modifier = Modifier) = Pill("Done", Icons.Filled.CheckCircle, statusColor(TaskState.ACTIVE), modifier)
 
 @Composable
 private fun Pill(label: String, icon: ImageVector, color: Color, modifier: Modifier) {

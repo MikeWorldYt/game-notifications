@@ -84,5 +84,7 @@ val LightColors = lightColorScheme(
 
 val ActiveGreenDark = Color(0xFF4ADE80)
 val ActiveGreenLight = Color(0xFF15803D)
+val UpcomingCelesteDark = Color(0xFF38BDF8)
+val UpcomingCelesteLight = Color(0xFF0369A1)
 val WaitingAmberDark = Color(0xFFFBBF24)
 val WaitingAmberLight = Color(0xFFB45309)
