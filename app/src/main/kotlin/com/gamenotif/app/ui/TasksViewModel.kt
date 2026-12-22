@@ -29,6 +29,9 @@ class TasksViewModel(private val container: AppContainer) : ViewModel() {
     val images: StateFlow<Map<String, String>> = container.repository.observeImages()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
+    val skipped: StateFlow<Set<String>> = container.repository.observeSkipped()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
     // Deleting drops the local notification prefs, so they are kept here for a later undo.
     private val deletedPrefs = mutableMapOf<String, NotificationPrefs>()
 
@@ -121,10 +124,20 @@ class TasksViewModel(private val container: AppContainer) : ViewModel() {
         container.requestSync()
     }
 
+    // Marked done like the check button, then hidden from the main list while the cycle stays done.
+    fun skip(id: String) = launchLogged(TAG, "skip task") {
+        writes.withLock {
+            container.notificationActions.onClaimed(id, Instant.now())
+            container.repository.setSkipped(id, true)
+        }
+        container.requestSync()
+    }
+
     // Bumping updatedAt makes the restore win over the delete tombstone on sync.
     fun restore(task: Task) = launchLogged(TAG, "restore task") {
         writes.withLock {
             container.repository.save(task.copy(deleted = false, updatedAt = Instant.now()))
+            container.repository.setSkipped(task.id, false)
             deletedPrefs.remove(task.id)?.let { container.notificationPrefs.save(task.id, it) }
         }
         container.requestSync()

@@ -1,4 +1,4 @@
-// One task card: game banner fade, status accent, countdown as the hero, tap to edit, swipe or tap to delete.
+// One task card: game banner fade, status accent, countdown as the hero, tap to edit, swipe left to delete, right to skip.
 package com.gamenotif.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
@@ -48,6 +48,7 @@ fun TaskRow(
     now: Instant,
     onDelete: (Task) -> Unit,
     onClaim: (Task) -> Unit,
+    onSkip: (Task) -> Unit,
     onEdit: (Task) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -56,6 +57,10 @@ fun TaskRow(
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         onDelete(task)
     }
+    val skip = {
+        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+        onSkip(task)
+    }
     val claim = {
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         onClaim(task)
@@ -63,7 +68,7 @@ fun TaskRow(
     val done = TaskCycle.isDone(task, now)
     val accent = statusColor(task.state)
     val cardColor = MaterialTheme.colorScheme.surfaceContainerHigh
-    SwipeToDelete(onDelete = delete, modifier = modifier) {
+    SwipeCard(onDelete = delete, onSkip = skip, modifier = modifier) {
         Card(
             onClick = { onEdit(task) },
             modifier = Modifier
@@ -141,7 +146,7 @@ private fun NextFireText(task: Task, now: Instant, done: Boolean) {
     val overdue = !at.isAfter(now)
     Text(
         if (overdue) "Overdue" else if (done) "Next ${relativeText(at, now)}" else relativeText(at, now),
-        style = if (done) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineMedium,
+        style = if (done) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineMedium,
         color = when {
             overdue -> MaterialTheme.colorScheme.error
             done -> MaterialTheme.colorScheme.onSurfaceVariant

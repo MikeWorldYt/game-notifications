@@ -30,6 +30,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.gamenotif.core.Task
+import com.gamenotif.core.TaskCycle
+import com.gamenotif.core.TaskState
 import kotlinx.coroutines.delay
 import java.time.Instant
 
@@ -38,26 +40,32 @@ private const val TICK_MS = 30_000L
 // Tasks without a next fire (done or idle) go last, by name.
 private val UPCOMING_FIRST = compareBy<Task, Instant?>(nullsLast()) { it.nextFireAt }.thenBy { it.name.lowercase() }
 
+// The one place that decides which cards leave the main list: skipped ones, while their cycle stays done.
+private fun isHidden(task: Task, skipped: Set<String>, now: Instant): Boolean =
+    task.id in skipped && (task.state == TaskState.COMPLETED || TaskCycle.isDone(task, now))
+
 @Composable
 fun TaskListScreen(
     tasks: List<Task>,
     images: Map<String, String>,
+    skipped: Set<String>,
     onDelete: (Task) -> Unit,
     onClaim: (Task) -> Unit,
+    onSkip: (Task) -> Unit,
     onEdit: (Task) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    if (tasks.isEmpty()) {
-        EmptyState(modifier)
-        return
-    }
     val now by produceState(Instant.now()) {
         while (true) {
             delay(TICK_MS)
             value = Instant.now()
         }
     }
-    val ordered = remember(tasks) { tasks.sortedWith(UPCOMING_FIRST) }
+    val ordered = remember(tasks, skipped, now) { tasks.filterNot { isHidden(it, skipped, now) }.sortedWith(UPCOMING_FIRST) }
+    if (ordered.isEmpty()) {
+        EmptyState(modifier)
+        return
+    }
     val listState = rememberLazyListState()
     val atTop by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0 } }
     // LazyColumn keeps the old first item anchored, so a task restored or added above it would land off-screen.
@@ -68,7 +76,7 @@ fun TaskListScreen(
         contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        items(ordered, key = { it.id }) { task -> TaskRow(task, images[task.id], now, onDelete, onClaim, onEdit, Modifier.animateItem()) }
+        items(ordered, key = { it.id }) { task -> TaskRow(task, images[task.id], now, onDelete, onClaim, onSkip, onEdit, Modifier.animateItem()) }
     }
 }
 

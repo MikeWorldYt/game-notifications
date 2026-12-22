@@ -36,6 +36,7 @@ fun GameNotifScreen(
     val context = LocalContext.current
     val tasks by viewModel.tasks.collectAsStateWithLifecycle()
     val images by viewModel.images.collectAsStateWithLifecycle()
+    val skipped by viewModel.skipped.collectAsStateWithLifecycle()
     val syncStatus by syncViewModel.syncStatus.collectAsStateWithLifecycle()
     val updateState by updateViewModel.state.collectAsStateWithLifecycle()
     val hoyolabState by hoyolabViewModel.state.collectAsStateWithLifecycle()
@@ -117,6 +118,7 @@ fun GameNotifScreen(
             HomeScreen(
                 tasks = tasks,
                 images = images,
+                skipped = skipped,
                 permissions = permissions,
                 updateState = updateState,
                 onUpdate = updateViewModel::update,
@@ -138,6 +140,12 @@ fun GameNotifScreen(
                     viewModel.claim(task.id)
                     scope.launch {
                         if (snackbarHostState.showUndo("Marked done")) viewModel.restore(task)
+                    }
+                },
+                onSkip = { task ->
+                    viewModel.skip(task.id)
+                    scope.launch {
+                        if (snackbarHostState.showUndo("Skipped")) viewModel.restore(task)
                     }
                 },
                 onEdit = { task ->

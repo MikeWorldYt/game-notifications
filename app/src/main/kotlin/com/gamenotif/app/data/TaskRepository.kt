@@ -27,6 +27,10 @@ class TaskRepository(
 
     suspend fun setImagePath(id: String, path: String?) = dao.setImagePath(id, path)
 
+    fun observeSkipped(): Flow<Set<String>> = dao.observeSkipped().map { it.toSet() }
+
+    suspend fun setSkipped(id: String, skipped: Boolean) = dao.setSkipped(id, skipped)
+
     suspend fun get(id: String): Task? = dao.get(id)?.toTask()
 
     suspend fun activeTasks(): List<Task> = dao.active().map { it.toTask() }
@@ -50,7 +54,10 @@ class TaskRepository(
         return true
     }
 
-    suspend fun claim(task: Task, now: Instant) = save(TaskActions.claim(task, now))
+    suspend fun claim(task: Task, now: Instant) {
+        save(TaskActions.claim(task, now))
+        dao.setSkipped(task.id, false)
+    }
 
     suspend fun reschedule(task: Task, at: Instant) = save(TaskActions.schedule(task, at))
 
@@ -67,8 +74,8 @@ class TaskRepository(
     // Tombstones from the UI or from sync both drop the local-only notification prefs.
     suspend fun save(task: Task) {
         rearm(task)
-        // The domain Task has no image, so the stored path is carried over instead of being wiped by sync or edits.
-        dao.upsert(task.toEntity().copy(imagePath = dao.imagePath(task.id)))
+        // The domain Task has no image or skip flag, so stored values are carried over instead of being wiped by sync or edits.
+        dao.upsert(task.toEntity().copy(imagePath = dao.imagePath(task.id), skipped = dao.skipped(task.id) ?: false))
         if (task.deleted) notificationPrefs.delete(task.id)
     }
 

@@ -29,6 +29,15 @@ interface TaskDao {
     @Query("SELECT id, image_path FROM tasks WHERE deleted = 0 AND image_path IS NOT NULL")
     fun observeImages(): Flow<List<TaskImageRow>>
 
+    @Query("SELECT id FROM tasks WHERE deleted = 0 AND skipped = 1")
+    fun observeSkipped(): Flow<List<String>>
+
+    @Query("SELECT skipped FROM tasks WHERE id = :id")
+    suspend fun skipped(id: String): Boolean?
+
+    @Query("UPDATE tasks SET skipped = :skipped WHERE id = :id")
+    suspend fun setSkipped(id: String, skipped: Boolean)
+
     @Upsert
     suspend fun upsert(task: TaskEntity)
 }

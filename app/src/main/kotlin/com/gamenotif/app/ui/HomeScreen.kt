@@ -36,6 +36,7 @@ private val FAB_VIOLET = Color(0xFF7C3AED)
 fun HomeScreen(
     tasks: List<Task>,
     images: Map<String, String>,
+    skipped: Set<String>,
     permissions: PermissionStatus,
     updateState: UpdateState,
     onUpdate: () -> Unit,
@@ -49,6 +50,7 @@ fun HomeScreen(
     onCreate: () -> Unit,
     onDelete: (Task) -> Unit,
     onClaim: (Task) -> Unit,
+    onSkip: (Task) -> Unit,
     onEdit: (Task) -> Unit,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -59,7 +61,7 @@ fun HomeScreen(
                 title = { Text("GameNotif") },
                 actions = {
                     IconButton(onClick = onOpenQuietHours) {
-                        Icon(Icons.Filled.Notifications, contentDescription = "Quiet hours")
+                        Icon(Icons.Filled.Notifications, contentDescription = "Sleep hours")
                     }
                     IconButton(onClick = onOpenHoyolab) {
                         Icon(Icons.Filled.AccountCircle, contentDescription = "HoYoLAB")
@@ -89,7 +91,7 @@ fun HomeScreen(
         Column(modifier = Modifier.padding(padding)) {
             UpdateBanner(updateState, onUpdate, onLater)
             PermissionsPanel(permissions, onPermissionsChanged)
-            TaskListScreen(tasks, images, onDelete, onClaim, onEdit, Modifier.weight(1f))
+            TaskListScreen(tasks, images, skipped, onDelete, onClaim, onSkip, onEdit, Modifier.weight(1f))
         }
     }
 }
