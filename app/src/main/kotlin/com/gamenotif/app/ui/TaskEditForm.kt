@@ -21,7 +21,12 @@ fun Task.toForm(now: Instant): TaskForm {
         )
         is TaskParams.Deadline -> {
             val local = p.deadline.atZone(ZoneId.systemDefault())
-            base.copy(deadlineDate = local.toLocalDate().toString(), deadlineTime = local.format(HOUR_MINUTE))
+            val extra = p.alertsBefore.firstOrNull { it !in TaskParams.Deadline.DEFAULT_ALERTS }
+            base.copy(
+                deadlineDate = local.toLocalDate().toString(),
+                deadlineTime = local.format(HOUR_MINUTE),
+                preAlertMinutes = extra?.toMinutes() ?: 0,
+            )
         }
         // The live value is what the card shows, so that is what the user corrects; saving restarts the clock from it.
         is TaskParams.Recharge -> base.copy(

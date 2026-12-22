@@ -19,12 +19,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.gamenotif.app.data.SnoozeSettings
 
 @Composable
 fun SyncSettingsDialog(
     initialUrl: String,
     initialToken: String,
     updates: UpdateViewModel,
+    snooze: SnoozeSettings,
     status: String,
     onSave: (url: String, token: String) -> Unit,
     onSyncNow: () -> Unit,
@@ -60,6 +62,8 @@ fun SyncSettingsDialog(
                     onSyncNow()
                 }) { Text("Sync now") }
                 Text(status)
+                Spacer(Modifier.height(16.dp))
+                SnoozeSettingsSection(snooze)
                 Spacer(Modifier.height(16.dp))
                 UpdateSettingsSection(updates)
             }

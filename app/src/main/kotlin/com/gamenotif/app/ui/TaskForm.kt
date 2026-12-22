@@ -24,7 +24,7 @@ data class TaskForm(
     val rechargeSecondsPerUnit: String = "",
     val rechargeCurrent: String = "",
     val rechargeTarget: String = "",
-    val preAlertMinutes: Long = 0,
+    val preAlertMinutes: Long = DEFAULT_PRE_ALERT_MINUTES,
 ) {
     fun toParams(now: Instant): TaskParams = when (type) {
         TaskType.RESET -> TaskParams.Reset(
@@ -45,7 +45,9 @@ data class TaskForm(
                 .atZone(ZoneId.systemDefault())
                 .toInstant()
             require(deadline.isAfter(now)) { "Deadline must be in the future" }
-            TaskParams.Deadline(deadline)
+            val alerts = TaskParams.Deadline.DEFAULT_ALERTS
+            val lead = Duration.ofMinutes(preAlertMinutes)
+            TaskParams.Deadline(deadline, if (lead.isZero || lead in alerts) alerts else alerts + lead)
         }
         TaskType.RECHARGE -> rechargeParams(now)
     }

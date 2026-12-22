@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.gamenotif.app.GameNotifApp
 import kotlinx.coroutines.launch
 
 private const val HOYOLAB = "hoyolab"
@@ -63,6 +64,7 @@ fun GameNotifScreen(
             initialUrl = syncViewModel.syncBaseUrl,
             initialToken = syncViewModel.syncToken,
             updates = updateViewModel,
+            snooze = (context.applicationContext as GameNotifApp).container.snoozeSettings,
             status = syncStatus,
             onSave = syncViewModel::saveSyncSettings,
             onSyncNow = syncViewModel::syncNow,

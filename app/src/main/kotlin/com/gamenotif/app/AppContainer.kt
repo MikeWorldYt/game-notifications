@@ -11,6 +11,7 @@ import com.gamenotif.app.alarm.SnoozeStore
 import com.gamenotif.app.data.AppDatabase
 import com.gamenotif.app.data.NotificationPrefsRepository
 import com.gamenotif.app.data.QuietHours
+import com.gamenotif.app.data.SnoozeSettings
 import com.gamenotif.app.data.QuietWindow
 import com.gamenotif.app.data.ReminderImageStore
 import com.gamenotif.app.data.TaskRepository
@@ -33,12 +34,13 @@ import java.time.Instant
 
 class AppContainer(private val context: Context) {
     val quietHours = QuietHours(context)
+    val snoozeSettings = SnoozeSettings(context)
     private val scheduler = AlarmScheduler(context, quietHours)
     private val database = AppDatabase.build(context)
     private val channels = NotificationChannels(context).also { it.ensureDefault() }
 
     val notificationPrefs = NotificationPrefsRepository(database.notificationPrefsDao(), channels)
-    val notifier = Notifier(context, channels, notificationPrefs) { database.taskDao().imagePath(it) }
+    val notifier = Notifier(context, channels, notificationPrefs, snoozeSettings) { database.taskDao().imagePath(it) }
     val repository = TaskRepository(database.taskDao(), scheduler, notificationPrefs)
     val images = ReminderImageStore(context)
     val syncConfig = SyncConfig(context)

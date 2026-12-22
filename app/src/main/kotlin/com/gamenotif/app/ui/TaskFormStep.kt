@@ -73,7 +73,7 @@ fun TaskFormStep(
         }
         SectionLabel("Details")
         TaskParamsFields(form, fixedRate, onFormChange)
-        if (form.type != TaskType.DEADLINE) PreAlertField(form.preAlertMinutes) { onFormChange(form.copy(preAlertMinutes = it)) }
+        PreAlertField(form.preAlertMinutes) { onFormChange(form.copy(preAlertMinutes = it)) }
         ImageSection(imagePath, onImagePicked, onImageFramed, onImageRemoved)
         NotificationSection(notification, form.notificationSample(title, Instant.now()), imagePath, onNotificationChange)
     }

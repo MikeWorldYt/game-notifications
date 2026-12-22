@@ -16,11 +16,12 @@ class ActionReceiver : BroadcastReceiver() {
             Log.e(TAG, "Action received without a task id")
             return
         }
-        val actions = (context.applicationContext as GameNotifApp).container.notificationActions
-        val snooze = SNOOZE_PRESETS[intent.action]
+        val container = (context.applicationContext as GameNotifApp).container
+        val actions = container.notificationActions
         when {
             intent.action == ACTION_CLAIMED -> runAsync(TAG) { actions.onClaimed(taskId, Instant.now()) }
-            snooze != null -> actions.onSnooze(taskId, Instant.now(), snooze)
+            intent.action == ACTION_SNOOZE -> actions.onSnooze(taskId, Instant.now(), container.snoozeSettings.duration)
+            intent.action == ACTION_SNOOZE_LONG -> actions.onSnooze(taskId, Instant.now(), Duration.ofHours(1))
             else -> Log.w(TAG, "Ignoring unexpected action ${intent.action}")
         }
     }
@@ -29,10 +30,9 @@ class ActionReceiver : BroadcastReceiver() {
         private const val TAG = "ActionReceiver"
         const val ACTION_CLAIMED = "com.gamenotif.app.action.CLAIMED"
 
-        // The short preset keeps the original action so buttons posted before an update still work.
-        val SNOOZE_PRESETS: Map<String, Duration> = linkedMapOf(
-            "com.gamenotif.app.action.SNOOZE" to Duration.ofMinutes(10),
-            "com.gamenotif.app.action.SNOOZE_LONG" to Duration.ofHours(1),
-        )
+        const val ACTION_SNOOZE = "com.gamenotif.app.action.SNOOZE"
+
+        // Kept so buttons posted by an older version still work.
+        private const val ACTION_SNOOZE_LONG = "com.gamenotif.app.action.SNOOZE_LONG"
     }
 }

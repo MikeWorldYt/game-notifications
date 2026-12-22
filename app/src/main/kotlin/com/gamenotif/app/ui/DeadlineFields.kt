@@ -47,7 +47,9 @@ fun DeadlineFields(form: TaskForm, onChange: (TaskForm) -> Unit) {
     }
     if (moment != null && !inPast) {
         Text("Deadline: ${moment.format()}")
-        Text("Alerts: " + TaskParams.Deadline.DEFAULT_ALERTS.joinToString(", ") { moment.minus(it).format() })
+        val lead = java.time.Duration.ofMinutes(form.preAlertMinutes)
+        val alerts = TaskParams.Deadline.DEFAULT_ALERTS.let { if (lead.isZero || lead in it) it else it + lead }
+        Text("Alerts: " + alerts.joinToString(", ") { moment.minus(it).format() })
     }
 
     if (pickingDate) {

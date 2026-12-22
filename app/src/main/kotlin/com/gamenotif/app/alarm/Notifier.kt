@@ -12,6 +12,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.gamenotif.app.data.NotificationPrefs
 import com.gamenotif.app.data.NotificationPrefsRepository
+import com.gamenotif.app.data.SnoozeSettings
 import com.gamenotif.app.ui.MainActivity
 import com.gamenotif.app.ui.durationText
 import com.gamenotif.app.ui.label
@@ -24,14 +25,17 @@ class Notifier(
     private val context: Context,
     private val channels: NotificationChannels,
     private val prefsRepository: NotificationPrefsRepository,
+    private val snoozeSettings: SnoozeSettings,
     private val imagePath: suspend (taskId: String) -> String?,
 ) {
     suspend fun show(task: Task) {
         val builder = build(input(task, "now"), prefsFor(task.id), task.name, imageFor(task.id))
             .addAction(0, "Claimed", actionIntent(task.id, ActionReceiver.ACTION_CLAIMED))
-        ActionReceiver.SNOOZE_PRESETS.forEach { (action, duration) ->
-            builder.addAction(0, "Snooze ${durationText(duration)}", actionIntent(task.id, action))
-        }
+        builder.addAction(
+            0,
+            "Remind me in ${durationText(snoozeSettings.duration)}",
+            actionIntent(task.id, ActionReceiver.ACTION_SNOOZE),
+        )
         post(task.id.hashCode(), builder)
     }
 
