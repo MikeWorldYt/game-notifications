@@ -20,7 +20,7 @@ val GENSHIN_IMPACT = CatalogGame(
     servers = listOf(AMERICA, EUROPE, ASIA, TW_HK_MO),
     presets = listOf(
         GamePreset(
-            "genshin-daily", ReminderKind.DAILY_RESET, "Daily commissions", "Reset at 04:00 server time; unconfirmed",
+            "genshin-daily", ReminderKind.DAILY_RESET, "Daily commissions", "Reset at 04:00 server time",
             verified = false, values = ResetAt(SERVER_RESET),
         ),
         GamePreset(
@@ -37,7 +37,7 @@ val GENSHIN_IMPACT = CatalogGame(
         ),
         // No weekly kind exists, so the user picks the Monday 04:00 server date.
         GamePreset(
-            "genshin-weekly", ReminderKind.DEADLINE, "Weekly reset", "Weekly bosses and Trounce rewards reset Mondays 04:00 server time; unconfirmed",
+            "genshin-weekly", ReminderKind.DEADLINE, "Weekly reset", "Weekly bosses and Trounce rewards reset Mondays 04:00 server time",
             verified = false,
         ),
         GamePreset("genshin-pass", ReminderKind.DEADLINE, "Battle Pass or event ends", "Finish tasks before it closes", verified = true),

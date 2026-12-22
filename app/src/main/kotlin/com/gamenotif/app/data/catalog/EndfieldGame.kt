@@ -11,12 +11,12 @@ val ARKNIGHTS_ENDFIELD = CatalogGame(
     presets = listOf(
         // One shared instant for every region: 04:00 UTC+8 is 15:00 UTC-5 and 21:00 UTC+1.
         GamePreset(
-            "endfield-daily", ReminderKind.DAILY_RESET, "Daily reset", "Dailies reset at 04:00 UTC+8 (15:00 UTC-5, 21:00 UTC+1); unconfirmed",
+            "endfield-daily", ReminderKind.DAILY_RESET, "Daily reset", "Dailies reset at 04:00 UTC+8 (15:00 UTC-5, 21:00 UTC+1)",
             verified = false, values = ResetAt(SERVER_RESET, "Etc/GMT-8"),
         ),
         // No weekly kind exists, so the user picks the Monday date; sources disagree on the America server hour.
         GamePreset(
-            "endfield-weekly", ReminderKind.DEADLINE, "Weekly reset", "Weekly activities reset Mondays 04:00; America hour is unconfirmed",
+            "endfield-weekly", ReminderKind.DEADLINE, "Weekly reset", "Weekly activities reset Mondays 04:00",
             verified = false,
         ),
         GamePreset(

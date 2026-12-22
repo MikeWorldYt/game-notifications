@@ -20,7 +20,7 @@ val LIMBUS_COMPANY = CatalogGame(
         ),
         // No weekly kind exists, so the user picks the date.
         GamePreset(
-            "limbus-weekly", ReminderKind.DEADLINE, "Weekly Mirror Dungeon bonus", "3 bonus charges recharge on the weekly reset; unconfirmed",
+            "limbus-weekly", ReminderKind.DEADLINE, "Weekly Mirror Dungeon bonus", "3 bonus charges recharge on the weekly reset",
             verified = false,
         ),
         GamePreset("limbus-event", ReminderKind.DEADLINE, "Event or season ends", "Finish event missions before it closes", verified = true),

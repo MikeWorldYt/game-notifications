@@ -67,7 +67,6 @@ fun TaskFormStep(
                 Text(title, style = MaterialTheme.typography.titleLarge)
             }
         }
-        if (preset != null && !preset.verified) UnverifiedBadge()
         if (preset != null && game != null && game.servers.isNotEmpty() && preset.values.usesServer()) {
             SectionLabel("Server")
             ServerChips(game.servers, serverIndex, onServerChange)

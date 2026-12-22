@@ -14,23 +14,23 @@ val MUDAE = CatalogGame(
             verified = true, values = CooldownFor(Duration.ofHours(20)),
         ),
         GamePreset(
-            "mudae-dk", ReminderKind.COOLDOWN, "$" + "dk (daily kakera)", "Kakera bonus every 20 h; unconfirmed",
+            "mudae-dk", ReminderKind.COOLDOWN, "$" + "dk (daily kakera)", "Kakera bonus every 20 h",
             verified = false, values = CooldownFor(Duration.ofHours(20)),
         ),
         GamePreset(
-            "mudae-vote", ReminderKind.COOLDOWN, "$" + "vote", "Vote on top.gg every 12 h for a roll reset; unconfirmed",
+            "mudae-vote", ReminderKind.COOLDOWN, "$" + "vote", "Vote on top.gg every 12 h for a roll reset",
             verified = false, values = CooldownFor(Duration.ofHours(12)),
         ),
         GamePreset(
-            "mudae-claim", ReminderKind.COOLDOWN, "Claim reset", "Default every 3 h but set per server; check with $" + "tu, edit it; unconfirmed",
+            "mudae-claim", ReminderKind.COOLDOWN, "Claim reset", "Default every 3 h but set per server; check with $" + "tu, edit it",
             verified = false, values = CooldownFor(Duration.ofHours(3)),
         ),
         GamePreset(
-            "mudae-rolls", ReminderKind.COOLDOWN, "Roll reset", "Default 10 rolls refreshed every hour, set per server; unconfirmed",
+            "mudae-rolls", ReminderKind.COOLDOWN, "Roll reset", "Default 10 rolls refreshed every hour, set per server",
             verified = false, values = CooldownFor(Duration.ofHours(1)),
         ),
         GamePreset(
-            "mudae-rt", ReminderKind.COOLDOWN, "$" + "rt (claim reset)", "Resets your claim timer every 20 h; unconfirmed",
+            "mudae-rt", ReminderKind.COOLDOWN, "$" + "rt (claim reset)", "Resets your claim timer every 20 h",
             verified = false, values = CooldownFor(Duration.ofHours(20)),
         ),
     ),
