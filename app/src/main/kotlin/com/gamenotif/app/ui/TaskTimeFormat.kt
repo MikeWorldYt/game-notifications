@@ -6,7 +6,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-private val ABSOLUTE_FORMAT = DateTimeFormatter.ofPattern("EEE d MMM, HH:mm")
+private val ABSOLUTE_FORMAT = DateTimeFormatter.ofPattern("d MMM, HH:mm")
 
 fun absoluteText(at: Instant): String = ABSOLUTE_FORMAT.format(at.atZone(ZoneId.systemDefault()))
 

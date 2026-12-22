@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.gamenotif.core.NextFire
 import com.gamenotif.core.Task
 import com.gamenotif.core.TaskCycle
 import com.gamenotif.core.TaskParams
@@ -143,17 +144,20 @@ fun TaskRow(
 @Composable
 private fun NextFireText(task: Task, now: Instant, done: Boolean, toneColor: Color?) {
     val at = task.nextFireAt
+    val p = task.params
+    val full = p is TaskParams.Recharge && task.state != TaskState.COMPLETED && NextFire.rechargeValueAt(p, now) >= p.cap
     if (at == null) {
         Text(
-            if (task.state == TaskState.COMPLETED) "Done" else "Waiting",
+            if (task.state == TaskState.COMPLETED) "Done" else if (full) "Full" else "Waiting",
             style = MaterialTheme.typography.headlineSmall,
             color = toneColor ?: if (task.state == TaskState.COMPLETED) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
         )
+        FullAtText(task, now, full)
         return
     }
     val overdue = !at.isAfter(now)
     Text(
-        if (overdue) "Overdue" else if (done) "Next ${relativeText(at, now)}" else relativeText(at, now),
+        if (full) "Full" else if (overdue) "Overdue" else if (done) "Next ${relativeText(at, now)}" else relativeText(at, now),
         style = if (done) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineMedium,
         color = when {
             toneColor != null -> toneColor
@@ -161,8 +165,20 @@ private fun NextFireText(task: Task, now: Instant, done: Boolean, toneColor: Col
             else -> MaterialTheme.colorScheme.onSurface
         },
     )
-    Text(
+    if (overdue && p is TaskParams.Recharge && !full) FullAtText(task, now, false) else Text(
         absoluteText(at),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+@Composable
+private fun FullAtText(task: Task, now: Instant, full: Boolean) {
+    val p = task.params
+    if (p !is TaskParams.Recharge || full || task.state == TaskState.COMPLETED) return
+    val fullAt = p.currentAt.plusSeconds((p.cap - p.current).coerceAtLeast(0) * p.secondsPerUnit)
+    Text(
+        "Full ${relativeText(fullAt, now)}",
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
