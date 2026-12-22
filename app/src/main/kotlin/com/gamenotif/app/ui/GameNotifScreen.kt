@@ -82,6 +82,7 @@ fun GameNotifScreen(
             Scaffold { padding ->
                 SettingsScreen(
                     snooze = (context.applicationContext as GameNotifApp).container.snoozeSettings,
+                    zoneSettings = (context.applicationContext as GameNotifApp).container.zoneSettings,
                     accountsSummary = accountsSummary(accounts),
                     syncViewModel = syncViewModel,
                     updateViewModel = updateViewModel,

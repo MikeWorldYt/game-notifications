@@ -19,9 +19,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import com.gamenotif.core.TaskType
 
 @Composable
-fun TaskParamsFields(form: TaskForm, fixedRate: Boolean, onChange: (TaskForm) -> Unit) {
+fun TaskParamsFields(form: TaskForm, fixedRate: Boolean, fixedReset: Boolean, onChange: (TaskForm) -> Unit) {
     when (form.type) {
-        TaskType.RESET -> ResetFields(form, onChange)
+        TaskType.RESET -> if (!fixedReset) ResetFields(form, onChange)
         TaskType.COOLDOWN -> CooldownFields(form, onChange)
         TaskType.DEADLINE -> DeadlineFields(form, onChange)
         TaskType.RECHARGE -> {

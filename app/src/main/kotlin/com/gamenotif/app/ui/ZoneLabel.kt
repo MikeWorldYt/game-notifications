@@ -3,6 +3,8 @@ package com.gamenotif.app.ui
 
 private val ETC_GMT = Regex("^Etc/GMT([+-])(\\d{1,2})$")
 
+const val DEVICE_ZONE_LABEL = "Device time zone"
+
 fun zoneLabel(id: String): String {
     val match = ETC_GMT.matchEntire(id.trim()) ?: return id
     val hours = match.groupValues[2].toInt()

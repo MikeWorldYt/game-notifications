@@ -12,6 +12,7 @@ import com.gamenotif.app.data.AppDatabase
 import com.gamenotif.app.data.NotificationPrefsRepository
 import com.gamenotif.app.data.QuietHours
 import com.gamenotif.app.data.SnoozeSettings
+import com.gamenotif.app.data.ZoneSettings
 import com.gamenotif.app.data.QuietWindow
 import com.gamenotif.app.data.ReminderImageStore
 import com.gamenotif.app.data.TaskRepository
@@ -35,6 +36,7 @@ import java.time.Instant
 class AppContainer(private val context: Context) {
     val quietHours = QuietHours(context)
     val snoozeSettings = SnoozeSettings(context)
+    val zoneSettings = ZoneSettings(context)
     private val scheduler = AlarmScheduler(context, quietHours)
     private val database = AppDatabase.build(context)
     private val channels = NotificationChannels(context).also { it.ensureDefault() }

@@ -21,7 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun ZoneSelectDialog(onDismiss: () -> Unit, onSelect: (String) -> Unit) {
+fun ZoneSelectDialog(onDismiss: () -> Unit, onSelect: (String) -> Unit, onDevice: (() -> Unit)? = null) {
     var query by remember { mutableStateOf("") }
     // Zone ids use underscores, so "mexico city" should still match.
     val matches = remember(query) {
@@ -43,6 +43,14 @@ fun ZoneSelectDialog(onDismiss: () -> Unit, onSelect: (String) -> Unit) {
                 )
                 if (matches.isEmpty()) Text("No matching zone", Modifier.padding(vertical = 12.dp))
                 LazyColumn(Modifier.heightIn(max = 320.dp)) {
+                    if (onDevice != null && query.isBlank()) {
+                        item {
+                            Text(
+                                text = DEVICE_ZONE_LABEL,
+                                modifier = Modifier.fillMaxWidth().clickable { onDevice() }.padding(vertical = 12.dp),
+                            )
+                        }
+                    }
                     items(matches) { id ->
                         Text(
                             text = zoneLabel(id),

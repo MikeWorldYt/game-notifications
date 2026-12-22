@@ -20,11 +20,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.gamenotif.app.data.SnoozeSettings
+import com.gamenotif.app.data.ZoneSettings
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     snooze: SnoozeSettings,
+    zoneSettings: ZoneSettings,
     accountsSummary: String,
     syncViewModel: SyncSettingsViewModel,
     updateViewModel: UpdateViewModel,
@@ -43,6 +45,7 @@ fun SettingsScreen(
         )
         Column(Modifier.verticalScroll(rememberScrollState())) {
             NotificationSettingsSection(snooze)
+            ZoneSettingsSection(zoneSettings)
             SettingsSection("Accounts") {
                 SettingsNavRow("Game accounts", accountsSummary, onOpenAccounts, chevron = true)
             }

@@ -47,6 +47,7 @@ fun CreateTaskScreen(
     reframeImage: (staged: String, original: String?, crop: ImageCrop, onDone: (String) -> Unit) -> Unit,
     discardImage: (staged: String?, original: String?) -> Unit,
     onCancel: () -> Unit,
+    defaultZone: String,
     modifier: Modifier = Modifier,
 ) {
     var step by rememberSaveable { mutableStateOf(CreateStep.GAME) }
@@ -107,7 +108,7 @@ fun CreateTaskScreen(
                     val servers = game?.servers.orEmpty()
                     serverIndex = defaultServerIndex(servers, now)
                     presetId = picked.id
-                    form = picked.toForm(game, game?.name ?: form.game, servers.getOrNull(serverIndex), now)
+                    form = picked.toForm(game, game?.name ?: form.game, servers.getOrNull(serverIndex), defaultZone, now)
                     step = CreateStep.FORM
                 })
                 CreateStep.FORM -> if (preset != null) {

@@ -18,11 +18,12 @@ import kotlin.math.abs
 private val HOUR_MINUTE: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
 // Catalog-less games and hint-driven timers start unnamed so the user names them.
-fun GamePreset.toForm(game: CatalogGame?, gameName: String, server: GameServer?, now: Instant): TaskForm =
+fun GamePreset.toForm(game: CatalogGame?, gameName: String, server: GameServer?, defaultZone: String, now: Instant): TaskForm =
     TaskForm(
         name = if (game == null || nameHints.isNotEmpty()) "" else title,
         game = gameName,
         type = kind.taskType,
+        resetZone = defaultZone,
         preAlertMinutes = DEFAULT_PRE_ALERT_MINUTES,
     ).withValues(values, server, now)
 
@@ -30,6 +31,17 @@ fun GamePreset.toForm(game: CatalogGame?, gameName: String, server: GameServer?,
 fun Task.usesCatalogRate(): Boolean {
     val rate = (params as? TaskParams.Recharge)?.secondsPerUnit ?: return false
     return GameCatalog.byName(game)?.presets.orEmpty().any { (it.values as? PresetValues.RechargeTo)?.secondsPerUnit == rate }
+}
+
+// Same idea for a catalog reset: its time and server zone are game facts, so they are not shown for editing.
+fun Task.usesCatalogReset(): Boolean {
+    val reset = params as? TaskParams.Reset ?: return false
+    val game = GameCatalog.byName(game) ?: return false
+    return game.presets.any { preset ->
+        val values = preset.values as? PresetValues.ResetAt ?: return@any false
+        val zones = values.zoneId?.let(::listOf) ?: game.servers.map { it.zoneId }
+        values.time == reset.time && reset.zone.id in zones
+    }
 }
 
 // A reset keeps the user's edited time and only moves zone; a monthly deadline is recomputed for the new server.

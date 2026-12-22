@@ -1,4 +1,4 @@
-// Daily-reset inputs: picked time and zone plus the matching time on this phone.
+// Custom daily-reset input: the time in the reminder's zone, which comes from Settings, plus the matching time on this phone.
 package com.gamenotif.app.ui
 
 import androidx.compose.runtime.Composable
@@ -15,15 +15,13 @@ private val HOUR_MINUTE: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm"
 @Composable
 fun ResetFields(form: TaskForm, onChange: (TaskForm) -> Unit) {
     var pickingTime by remember { mutableStateOf(false) }
-    var pickingZone by remember { mutableStateOf(false) }
 
-    PickerField("Reset time (24 h)", form.resetTime, error = timeError(form.resetTime)) { pickingTime = true }
     PickerField(
-        label = "Time zone",
-        value = zoneLabel(form.resetZone),
-        error = zoneError(form.resetZone),
+        label = "Reset time (24 h)",
+        value = form.resetTime,
+        error = timeError(form.resetTime),
         supporting = localEquivalent(form.resetTime, form.resetZone),
-    ) { pickingZone = true }
+    ) { pickingTime = true }
 
     if (pickingTime) {
         TimeSelectDialog(
@@ -35,21 +33,14 @@ fun ResetFields(form: TaskForm, onChange: (TaskForm) -> Unit) {
             },
         )
     }
-    if (pickingZone) {
-        ZoneSelectDialog(
-            onDismiss = { pickingZone = false },
-            onSelect = {
-                onChange(form.copy(resetZone = it))
-                pickingZone = false
-            },
-        )
-    }
 }
 
+// Only needed when the reminder's zone is not the phone's, since then the entered time is not local time.
 private fun localEquivalent(rawTime: String, rawZone: String): String? {
     val time = parseTimeOrNull(rawTime) ?: return null
     if (zoneError(rawZone) != null || rawZone.isBlank()) return null
     val zone = ZoneId.of(rawZone.trim())
+    if (zone.normalized() == ZoneId.systemDefault().normalized()) return null
     val today = LocalDate.now(zone)
     val local = today.atTime(time).atZone(zone).withZoneSameInstant(ZoneId.systemDefault())
     val dayShift = when {
@@ -57,5 +48,5 @@ private fun localEquivalent(rawTime: String, rawZone: String): String? {
         local.toLocalDate().isBefore(today) -> " (previous day)"
         else -> ""
     }
-    return "= ${local.format(HOUR_MINUTE)} your time$dayShift"
+    return "${zoneLabel(zone.id)} = ${local.format(HOUR_MINUTE)} your time$dayShift"
 }

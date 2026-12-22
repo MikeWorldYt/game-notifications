@@ -6,12 +6,17 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import com.gamenotif.app.GameNotifApp
 import kotlinx.coroutines.launch
 
 @Composable
 fun CreateRoute(viewModel: TasksViewModel, snackbarHostState: SnackbarHostState, onDone: () -> Unit) {
+    val context = LocalContext.current
+    val defaultZone = remember { (context.applicationContext as GameNotifApp).container.zoneSettings.zone.id }
     Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->
         CreateTaskScreen(
             onSave = { name, game, params, notification, imagePath ->
@@ -19,6 +24,7 @@ fun CreateRoute(viewModel: TasksViewModel, snackbarHostState: SnackbarHostState,
                 onDone()
             },
             onCancel = onDone,
+            defaultZone = defaultZone,
             stageImage = viewModel::stageImage,
             reframeImage = viewModel::reframeImage,
             discardImage = viewModel::discardStaged,
