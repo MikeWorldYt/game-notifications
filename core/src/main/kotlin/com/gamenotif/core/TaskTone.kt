@@ -8,9 +8,10 @@ enum class TaskTone {
     UPCOMING, NEAR, OVERDUE, DONE, COMPLETED;
 
     companion object {
-        fun of(task: Task, now: Instant): TaskTone {
+        // A recurring task shows DONE only during the short grace after its check; then it is the next cycle's card.
+        fun of(task: Task, now: Instant, inGrace: Boolean): TaskTone {
             if (task.state == TaskState.COMPLETED) return COMPLETED
-            if (TaskCycle.isDone(task, now)) return DONE
+            if (inGrace && TaskCycle.isDone(task, now)) return DONE
             return when (val p = task.params) {
                 is TaskParams.Recharge -> recharge(task, p, now)
                 is TaskParams.Deadline -> deadline(task, p, now)

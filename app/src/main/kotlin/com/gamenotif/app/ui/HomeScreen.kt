@@ -32,6 +32,8 @@ fun HomeScreen(
     tasks: List<Task>,
     images: Map<String, String>,
     skipped: Set<String>,
+    graced: Set<String>,
+    leaving: Set<String>,
     permissions: PermissionStatus,
     updateState: UpdateState,
     onUpdate: () -> Unit,
@@ -78,7 +80,7 @@ fun HomeScreen(
         Column(modifier = Modifier.padding(padding)) {
             UpdateBanner(updateState, onUpdate, onLater)
             PermissionsPanel(permissions, onPermissionsChanged)
-            TaskListScreen(tasks, images, skipped, onDelete, onClaim, onSkip, onEdit, Modifier.weight(1f))
+            TaskListScreen(tasks, images, skipped, graced, leaving, onDelete, onClaim, onSkip, onEdit, Modifier.weight(1f))
         }
     }
 }

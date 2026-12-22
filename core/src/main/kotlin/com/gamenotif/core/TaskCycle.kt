@@ -10,10 +10,7 @@ object TaskCycle {
         if (task.deleted || task.state != TaskState.ACTIVE || !next.isAfter(now)) return false
         return when (val p = task.params) {
             // The cycle opened at the previous occurrence of the reset time.
-            is TaskParams.Reset -> {
-                val opened = next.atZone(p.zone).toLocalDate().minusDays(1).atTime(p.time).atZone(p.zone).toInstant()
-                last.isAfter(opened)
-            }
+            is TaskParams.Reset -> last.isAfter(openedAt(p, next))
             // The next fire is always last + duration, so any scheduled cooldown is running since a claim.
             is TaskParams.Cooldown -> true
             // A claim empties the resource and stamps both times with the same instant.
@@ -21,4 +18,7 @@ object TaskCycle {
             is TaskParams.Deadline -> false
         }
     }
+
+    fun openedAt(p: TaskParams.Reset, next: Instant): Instant =
+        next.atZone(p.zone).toLocalDate().minusDays(1).atTime(p.time).atZone(p.zone).toInstant()
 }

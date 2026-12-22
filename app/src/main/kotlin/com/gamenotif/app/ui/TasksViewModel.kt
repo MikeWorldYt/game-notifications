@@ -14,6 +14,7 @@ import com.gamenotif.app.data.NotificationPrefs
 import android.net.Uri
 import com.gamenotif.core.Task
 import com.gamenotif.core.TaskParams
+import com.gamenotif.core.TaskState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -31,6 +32,16 @@ class TasksViewModel(private val container: AppContainer) : ViewModel() {
 
     val skipped: StateFlow<Set<String>> = container.repository.observeSkipped()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
+    private val autoLeaver = AutoLeaver(
+        viewModelScope,
+        canLeave = { id -> container.repository.get(id)?.let { !it.deleted && it.state == TaskState.COMPLETED } == true },
+        hide = { id -> writes.withLock { container.repository.setSkipped(id, true) } },
+    )
+
+    val graced: StateFlow<Set<String>> = autoLeaver.graced
+
+    val leaving: StateFlow<Set<String>> = autoLeaver.leaving
 
     // Deleting drops the local notification prefs, so they are kept here for a later undo.
     private val deletedPrefs = mutableMapOf<String, NotificationPrefs>()
@@ -66,6 +77,7 @@ class TasksViewModel(private val container: AppContainer) : ViewModel() {
         image: ImageChange,
         onSaved: () -> Unit,
     ) = launchLogged(TAG, "update task") {
+            autoLeaver.cancel(id)
             val saved = writes.withLock {
                 container.repository.update(id, name, params, Instant.now()).also { ok ->
                     if (!ok) return@also
@@ -82,6 +94,7 @@ class TasksViewModel(private val container: AppContainer) : ViewModel() {
         }
 
     fun delete(id: String) = launchLogged(TAG, "delete task") {
+        autoLeaver.cancel(id)
         writes.withLock {
             deletedPrefs[id] = container.notificationPrefs.get(id)
             container.repository.delete(id, Instant.now())
@@ -121,24 +134,38 @@ class TasksViewModel(private val container: AppContainer) : ViewModel() {
     // Same path as the notification's Claimed action, so the shade entry and snooze are cleared too.
     fun claim(id: String) = launchLogged(TAG, "claim task") {
         writes.withLock { container.notificationActions.onClaimed(id, Instant.now()) }
+        autoLeaver.schedule(id)
         container.requestSync()
     }
 
-    // Marked done like the check button, then hidden from the main list while the cycle stays done.
+    // Marked done like the check button but without the grace; only a finished one-off task is hidden from home.
     fun skip(id: String) = launchLogged(TAG, "skip task") {
+        autoLeaver.cancel(id)
         writes.withLock {
             container.notificationActions.onClaimed(id, Instant.now())
-            container.repository.setSkipped(id, true)
+            if (container.repository.get(id)?.state == TaskState.COMPLETED) container.repository.setSkipped(id, true)
+        }
+        container.requestSync()
+    }
+
+    fun reopen(id: String) = launchLogged(TAG, "reopen task") {
+        autoLeaver.cancel(id)
+        writes.withLock {
+            val task = container.repository.get(id)?.takeUnless { it.deleted } ?: return@withLock
+            container.notificationActions.onReopened(id)
+            container.repository.reopen(task, Instant.now())
         }
         container.requestSync()
     }
 
     fun unskip(id: String) = launchLogged(TAG, "unskip task") {
+        autoLeaver.cancel(id)
         writes.withLock { container.repository.setSkipped(id, false) }
     }
 
     // Bumping updatedAt makes the restore win over the delete tombstone on sync.
     fun restore(task: Task) = launchLogged(TAG, "restore task") {
+        autoLeaver.cancel(task.id)
         writes.withLock {
             container.repository.save(task.copy(deleted = false, updatedAt = Instant.now()))
             container.repository.setSkipped(task.id, false)

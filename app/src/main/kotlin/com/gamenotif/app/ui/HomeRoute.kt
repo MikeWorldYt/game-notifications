@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.gamenotif.core.TaskParams
 import kotlinx.coroutines.launch
 
 @Composable
@@ -24,6 +25,8 @@ fun HomeRoute(
     val tasks by viewModel.tasks.collectAsStateWithLifecycle()
     val images by viewModel.images.collectAsStateWithLifecycle()
     val skipped by viewModel.skipped.collectAsStateWithLifecycle()
+    val graced by viewModel.graced.collectAsStateWithLifecycle()
+    val leaving by viewModel.leaving.collectAsStateWithLifecycle()
     val updateState by updateViewModel.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
 
@@ -31,6 +34,8 @@ fun HomeRoute(
         tasks = tasks,
         images = images,
         skipped = skipped,
+        graced = graced,
+        leaving = leaving,
         permissions = permissions,
         updateState = updateState,
         onUpdate = updateViewModel::update,
@@ -56,7 +61,9 @@ fun HomeRoute(
         onSkip = { task ->
             viewModel.skip(task.id)
             scope.launch {
-                if (snackbarHostState.showUndo("Skipped")) viewModel.restore(task)
+                // A recurring card stays on home as the next cycle's card, so it reads as done rather than skipped.
+                val message = if (task.params is TaskParams.Deadline) "Skipped" else "Marked done"
+                if (snackbarHostState.showUndo(message)) viewModel.restore(task)
             }
         },
         onEdit = { task ->

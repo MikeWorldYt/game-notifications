@@ -8,4 +8,5 @@ import java.time.Instant
 
 fun isDone(task: Task, now: Instant): Boolean = task.state == TaskState.COMPLETED || TaskCycle.isDone(task, now)
 
-fun isHidden(task: Task, skipped: Set<String>, now: Instant): Boolean = task.id in skipped && isDone(task, now)
+// Recurring tasks always keep their live card for the next cycle; only finished one-off tasks leave home.
+fun isHidden(task: Task, skipped: Set<String>): Boolean = task.id in skipped && task.state == TaskState.COMPLETED

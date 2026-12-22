@@ -26,6 +26,11 @@ class NotificationActions(
         repository.claim(task, now)
     }
 
+    fun onReopened(taskId: String) {
+        notifier.cancel(taskId)
+        clearSnooze(taskId)
+    }
+
     fun onSnooze(taskId: String, now: Instant, duration: Duration) {
         notifier.cancel(taskId)
         val at = now.plus(duration)

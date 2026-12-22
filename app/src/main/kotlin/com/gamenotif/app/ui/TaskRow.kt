@@ -47,6 +47,8 @@ fun TaskRow(
     task: Task,
     imagePath: String?,
     now: Instant,
+    graced: Boolean,
+    leaving: Boolean,
     onDelete: (Task) -> Unit,
     onClaim: (Task) -> Unit,
     onSkip: (Task) -> Unit,
@@ -66,11 +68,11 @@ fun TaskRow(
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         onClaim(task)
     }
-    val done = TaskCycle.isDone(task, now)
-    val tone = TaskTone.of(task, now)
+    val done = graced && TaskCycle.isDone(task, now)
+    val tone = TaskTone.of(task, now, graced)
     val accent = statusColor(tone)
     val cardColor = MaterialTheme.colorScheme.surfaceContainerHigh
-    SwipeCard(onDelete = delete, onSkip = skip, modifier = modifier) {
+    SwipeCard(onDelete = delete, onSkip = skip, leaving = leaving, staysOnSkip = task.params !is TaskParams.Deadline, modifier = modifier) {
         Card(
             onClick = { onEdit(task) },
             modifier = Modifier

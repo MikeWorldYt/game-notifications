@@ -43,6 +43,8 @@ fun TaskListScreen(
     tasks: List<Task>,
     images: Map<String, String>,
     skipped: Set<String>,
+    graced: Set<String>,
+    leaving: Set<String>,
     onDelete: (Task) -> Unit,
     onClaim: (Task) -> Unit,
     onSkip: (Task) -> Unit,
@@ -55,7 +57,7 @@ fun TaskListScreen(
             value = Instant.now()
         }
     }
-    val ordered = remember(tasks, skipped, now) { tasks.filterNot { isHidden(it, skipped, now) }.sortedWith(UPCOMING_FIRST) }
+    val ordered = remember(tasks, skipped) { tasks.filterNot { isHidden(it, skipped) }.sortedWith(UPCOMING_FIRST) }
     if (ordered.isEmpty()) {
         EmptyState(modifier)
         return
@@ -70,7 +72,7 @@ fun TaskListScreen(
         contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        items(ordered, key = { it.id }) { task -> TaskRow(task, images[task.id], now, onDelete, onClaim, onSkip, onEdit, Modifier.animateItem()) }
+        items(ordered, key = { it.id }) { task -> TaskRow(task, images[task.id], now, task.id in graced, task.id in leaving, onDelete, onClaim, onSkip, onEdit, Modifier.animateItem()) }
     }
 }
 

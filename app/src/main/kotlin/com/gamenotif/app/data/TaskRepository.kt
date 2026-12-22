@@ -43,6 +43,11 @@ class TaskRepository(
         return task.id
     }
 
+    suspend fun reopen(task: Task, now: Instant) {
+        save(TaskActions.reopen(task, now))
+        dao.setSkipped(task.id, false)
+    }
+
     // Same id and a fresh updatedAt so the edit wins on sync; the next fire comes from the new params.
     suspend fun update(id: String, name: String, params: TaskParams, now: Instant): Boolean {
         val old = get(id)

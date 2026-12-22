@@ -20,6 +20,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -32,7 +34,14 @@ private const val SWIPE_THRESHOLD = 0.4f
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SwipeCard(onDelete: () -> Unit, onSkip: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun SwipeCard(
+    onDelete: () -> Unit,
+    onSkip: () -> Unit,
+    leaving: Boolean,
+    staysOnSkip: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
     val density = LocalDensity.current
     // Plain remember: the saveable variant could bring back a dismissed state for a restored task.
     val state = remember {
@@ -40,11 +49,28 @@ fun SwipeCard(onDelete: () -> Unit, onSkip: () -> Unit, modifier: Modifier = Mod
     }
     val currentOnDelete by rememberUpdatedState(onDelete)
     val currentOnSkip by rememberUpdatedState(onSkip)
+    val currentLeaving by rememberUpdatedState(leaving)
+    val currentStaysOnSkip by rememberUpdatedState(staysOnSkip)
+    var wasLeaving by remember { mutableStateOf(false) }
+    // An automatic exit reuses the swipe slide but the view model hides the task itself, so no Skipped snackbar.
+    LaunchedEffect(leaving) {
+        if (leaving) {
+            wasLeaving = true
+            state.dismiss(SwipeToDismissBoxValue.StartToEnd)
+        } else if (wasLeaving) {
+            wasLeaving = false
+            state.snapTo(SwipeToDismissBoxValue.Settled)
+        }
+    }
     // Acting once the swipe settles, because confirmValueChange can fire more than once per gesture.
     LaunchedEffect(state.currentValue) {
         when (state.currentValue) {
             SwipeToDismissBoxValue.EndToStart -> currentOnDelete()
-            SwipeToDismissBoxValue.StartToEnd -> currentOnSkip()
+            SwipeToDismissBoxValue.StartToEnd -> if (!currentLeaving) {
+                currentOnSkip()
+                // A recurring card slides back as the next cycle's card instead of leaving the list.
+                if (currentStaysOnSkip) state.reset()
+            }
             SwipeToDismissBoxValue.Settled -> Unit
         }
     }

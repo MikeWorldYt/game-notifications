@@ -14,6 +14,21 @@ object TaskActions {
         }
     }
 
+    // Undoes a done mark whose Undo window is gone: the task waits as if its alert just fired and was not claimed.
+    fun reopen(task: Task, now: Instant): Task {
+        require(!task.deleted) { "Cannot reopen deleted task ${task.id}" }
+        val waiting = task.copy(state = TaskState.WAITING, lastCompletedAt = null, updatedAt = now)
+        return when (val p = task.params) {
+            is TaskParams.Reset -> waiting.copy(nextFireAt = task.nextFireAt?.let { TaskCycle.openedAt(p, it) } ?: now)
+            is TaskParams.Cooldown -> waiting.copy(nextFireAt = now)
+            // The claim zeroed the meter and the old value is gone, so the target is restored.
+            is TaskParams.Recharge -> waiting.copy(params = p.copy(current = p.target, currentAt = now), nextFireAt = now)
+            is TaskParams.Deadline ->
+                if (p.deadline.isAfter(now)) waiting.copy(state = TaskState.ACTIVE, nextFireAt = NextFire.deadlineNext(p, now))
+                else waiting.copy(nextFireAt = p.deadline)
+        }
+    }
+
     // A task with nothing left to fire after `at` waits for the user instead of re-firing.
     fun schedule(task: Task, at: Instant): Task {
         val next = NextFire.compute(task, at)?.takeIf { it.isAfter(at) }
