@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.Card
@@ -31,6 +32,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.gamenotif.core.Task
+import com.gamenotif.core.TaskCycle
 import com.gamenotif.core.TaskParams
 import com.gamenotif.core.TaskState
 import com.gamenotif.core.TaskType
@@ -58,6 +60,7 @@ fun TaskRow(
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         onClaim(task)
     }
+    val done = TaskCycle.isDone(task, now)
     val accent = statusColor(task.state)
     val cardColor = MaterialTheme.colorScheme.surfaceContainerHigh
     SwipeToDelete(onDelete = delete, modifier = modifier) {
@@ -89,7 +92,7 @@ fun TaskRow(
                                     modifier = Modifier.weight(1f, fill = false),
                                 )
                             }
-                            if (task.state != TaskState.ACTIVE) StatusPill(task.state)
+                            if (done) DonePill() else if (task.state != TaskState.ACTIVE) StatusPill(task.state)
                         }
                         Text(task.name, style = MaterialTheme.typography.titleMedium)
                         Text(
@@ -98,7 +101,7 @@ fun TaskRow(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Spacer(Modifier.height(8.dp))
-                        NextFireText(task, now)
+                        NextFireText(task, now, done)
                     }
                     (task.params as? TaskParams.Recharge)?.let {
                         Spacer(Modifier.height(12.dp))
@@ -106,7 +109,11 @@ fun TaskRow(
                     }
                 }
                 Row(Modifier.align(Alignment.TopEnd)) {
-                    if (task.state != TaskState.COMPLETED) {
+                    if (done) {
+                        IconButton(onClick = {}, enabled = false) {
+                            Icon(Icons.Filled.CheckCircle, contentDescription = "Done this cycle", tint = statusColor(TaskState.ACTIVE))
+                        }
+                    } else if (task.state != TaskState.COMPLETED) {
                         IconButton(onClick = claim) {
                             Icon(Icons.Outlined.CheckCircle, contentDescription = "Mark done", tint = Color.White)
                         }
@@ -121,7 +128,7 @@ fun TaskRow(
 }
 
 @Composable
-private fun NextFireText(task: Task, now: Instant) {
+private fun NextFireText(task: Task, now: Instant, done: Boolean) {
     val at = task.nextFireAt
     if (at == null) {
         Text(
@@ -133,9 +140,13 @@ private fun NextFireText(task: Task, now: Instant) {
     }
     val overdue = !at.isAfter(now)
     Text(
-        if (overdue) "Overdue" else relativeText(at, now),
-        style = MaterialTheme.typography.headlineMedium,
-        color = if (overdue) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+        if (overdue) "Overdue" else if (done) "Next ${relativeText(at, now)}" else relativeText(at, now),
+        style = if (done) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineMedium,
+        color = when {
+            overdue -> MaterialTheme.colorScheme.error
+            done -> MaterialTheme.colorScheme.onSurfaceVariant
+            else -> MaterialTheme.colorScheme.onSurface
+        },
     )
     Text(
         absoluteText(at),

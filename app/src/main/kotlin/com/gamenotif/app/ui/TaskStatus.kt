@@ -42,7 +42,14 @@ fun statusColor(state: TaskState): Color {
 @Composable
 fun StatusPill(state: TaskState, modifier: Modifier = Modifier) {
     val (label, icon) = statusOf(state)
-    val color = statusColor(state)
+    Pill(label, icon, statusColor(state), modifier)
+}
+
+@Composable
+fun DonePill(modifier: Modifier = Modifier) = Pill("Done", Icons.Filled.CheckCircle, statusColor(TaskState.ACTIVE), modifier)
+
+@Composable
+private fun Pill(label: String, icon: ImageVector, color: Color, modifier: Modifier) {
     // Opaque tint so the pill stays legible when it sits over a banner.
     val tinted = color.copy(alpha = 0.16f).compositeOver(MaterialTheme.colorScheme.surfaceContainerHigh)
     Surface(shape = CircleShape, color = tinted, modifier = modifier) {
