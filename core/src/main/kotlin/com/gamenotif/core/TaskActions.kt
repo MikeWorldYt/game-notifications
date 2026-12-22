@@ -4,12 +4,12 @@ package com.gamenotif.core
 import java.time.Instant
 
 object TaskActions {
-    fun claim(task: Task, now: Instant): Task {
+    fun claim(task: Task, now: Instant, rechargeValue: Long = 0): Task {
         require(!task.deleted) { "Cannot claim deleted task ${task.id}" }
         val claimed = task.copy(lastCompletedAt = now, updatedAt = now, state = TaskState.ACTIVE)
         return when (val p = task.params) {
             is TaskParams.Deadline -> claimed.copy(state = TaskState.COMPLETED, nextFireAt = null)
-            is TaskParams.Recharge -> schedule(claimed.copy(params = p.copy(current = 0, currentAt = now)), now)
+            is TaskParams.Recharge -> schedule(claimed.copy(params = p.copy(current = rechargeValue, currentAt = now)), now)
             is TaskParams.Cooldown, is TaskParams.Reset -> schedule(claimed, now)
         }
     }

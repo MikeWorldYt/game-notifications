@@ -4,9 +4,15 @@ package com.gamenotif.app.ui
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.gamenotif.core.NextFire
+import com.gamenotif.core.Task
 import com.gamenotif.core.TaskParams
+import java.time.Instant
 import kotlinx.coroutines.launch
 
 @Composable
@@ -29,6 +35,38 @@ fun HomeRoute(
     val leaving by viewModel.leaving.collectAsStateWithLifecycle()
     val updateState by updateViewModel.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
+    // The task awaiting a value and whether it came from the swipe (skip) rather than the check button.
+    var pendingRecharge by remember { mutableStateOf<Pair<Task, Boolean>?>(null) }
+
+    fun completeClaim(task: Task, value: Long = 0) {
+        viewModel.claim(task.id, value)
+        scope.launch {
+            if (snackbarHostState.showUndo("Marked done")) viewModel.restore(task)
+        }
+    }
+
+    fun completeSkip(task: Task, value: Long = 0) {
+        viewModel.skip(task.id, value)
+        scope.launch {
+            // A recurring card stays on home as the next cycle's card, so it reads as done rather than skipped.
+            val message = if (task.params is TaskParams.Deadline) "Skipped" else "Marked done"
+            if (snackbarHostState.showUndo(message)) viewModel.restore(task)
+        }
+    }
+
+    pendingRecharge?.let { (task, skipped) ->
+        val params = task.params as TaskParams.Recharge
+        RechargeValueDialog(
+            name = task.name,
+            initial = NextFire.rechargeValueAt(params, Instant.now()),
+            cap = params.cap,
+            onDone = { value ->
+                pendingRecharge = null
+                if (skipped) completeSkip(task, value) else completeClaim(task, value)
+            },
+            onCancel = { pendingRecharge = null },
+        )
+    }
 
     HomeScreen(
         tasks = tasks,
@@ -53,17 +91,17 @@ fun HomeRoute(
             }
         },
         onClaim = { task ->
-            viewModel.claim(task.id)
-            scope.launch {
-                if (snackbarHostState.showUndo("Marked done")) viewModel.restore(task)
+            if (task.params is TaskParams.Recharge) {
+                pendingRecharge = task to false
+            } else {
+                completeClaim(task)
             }
         },
         onSkip = { task ->
-            viewModel.skip(task.id)
-            scope.launch {
-                // A recurring card stays on home as the next cycle's card, so it reads as done rather than skipped.
-                val message = if (task.params is TaskParams.Deadline) "Skipped" else "Marked done"
-                if (snackbarHostState.showUndo(message)) viewModel.restore(task)
+            if (task.params is TaskParams.Recharge) {
+                pendingRecharge = task to true
+            } else {
+                completeSkip(task)
             }
         },
         onEdit = { task ->

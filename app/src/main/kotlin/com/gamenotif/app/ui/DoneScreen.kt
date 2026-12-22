@@ -108,7 +108,7 @@ private fun DoneScreen(
         Column(Modifier.fillMaxSize()) {
             TopAppBar(
                 windowInsets = WindowInsets(0),
-                title = { Text("Done") },
+                title = { Text("Done for Today") },
                 navigationIcon = {
                     IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
                 },

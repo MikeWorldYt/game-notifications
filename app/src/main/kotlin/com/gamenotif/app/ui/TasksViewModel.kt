@@ -132,17 +132,17 @@ class TasksViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     // Same path as the notification's Claimed action, so the shade entry and snooze are cleared too.
-    fun claim(id: String) = launchLogged(TAG, "claim task") {
-        writes.withLock { container.notificationActions.onClaimed(id, Instant.now()) }
+    fun claim(id: String, rechargeValue: Long = 0) = launchLogged(TAG, "claim task") {
+        writes.withLock { container.notificationActions.onClaimed(id, Instant.now(), rechargeValue) }
         autoLeaver.schedule(id)
         container.requestSync()
     }
 
     // Marked done like the check button but without the grace; only a finished one-off task is hidden from home.
-    fun skip(id: String) = launchLogged(TAG, "skip task") {
+    fun skip(id: String, rechargeValue: Long = 0) = launchLogged(TAG, "skip task") {
         autoLeaver.cancel(id)
         writes.withLock {
-            container.notificationActions.onClaimed(id, Instant.now())
+            container.notificationActions.onClaimed(id, Instant.now(), rechargeValue)
             if (container.repository.get(id)?.state == TaskState.COMPLETED) container.repository.setSkipped(id, true)
         }
         container.requestSync()

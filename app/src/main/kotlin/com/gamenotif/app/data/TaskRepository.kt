@@ -59,8 +59,8 @@ class TaskRepository(
         return true
     }
 
-    suspend fun claim(task: Task, now: Instant) {
-        save(TaskActions.claim(task, now))
+    suspend fun claim(task: Task, now: Instant, rechargeValue: Long = 0) {
+        save(TaskActions.claim(task, now, rechargeValue))
         dao.setSkipped(task.id, false)
     }
 

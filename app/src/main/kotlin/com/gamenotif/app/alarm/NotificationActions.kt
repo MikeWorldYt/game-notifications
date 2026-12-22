@@ -15,7 +15,7 @@ class NotificationActions(
     private val snoozes: SnoozeStore,
     private val quietHours: QuietHours,
 ) {
-    suspend fun onClaimed(taskId: String, now: Instant) {
+    suspend fun onClaimed(taskId: String, now: Instant, rechargeValue: Long = 0) {
         notifier.cancel(taskId)
         clearSnooze(taskId)
         val task = repository.get(taskId)
@@ -23,7 +23,7 @@ class NotificationActions(
             Log.w(TAG, "Claim for unknown or deleted task $taskId")
             return
         }
-        repository.claim(task, now)
+        repository.claim(task, now, rechargeValue)
     }
 
     fun onReopened(taskId: String) {
