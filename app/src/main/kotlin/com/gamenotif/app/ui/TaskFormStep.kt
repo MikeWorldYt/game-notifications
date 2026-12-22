@@ -46,6 +46,7 @@ fun TaskFormStep(
     onChangeGame: (() -> Unit)?,
     modifier: Modifier = Modifier,
     fixedRate: Boolean = preset?.values is PresetValues.RechargeTo,
+    fixedReset: Boolean = preset?.values is PresetValues.ResetAt,
 ) {
     val title = preset?.title ?: form.type.label()
     Column(
@@ -72,9 +73,9 @@ fun TaskFormStep(
             ServerChips(game.servers, serverIndex, onServerChange)
         }
         SectionLabel("Details")
-        TaskParamsFields(form, fixedRate, onFormChange)
+        TaskParamsFields(form, fixedRate, fixedReset, onFormChange)
         PreAlertField(form.preAlertMinutes) { onFormChange(form.copy(preAlertMinutes = it)) }
-        ImageSection(imagePath, onImagePicked, onImageFramed, onImageRemoved)
+        ImageSection(game?.name ?: form.game, form.name, form.type.label(), imagePath, onImagePicked, onImageFramed, onImageRemoved)
         NotificationSection(notification, form.notificationSample(title, Instant.now()), imagePath, onNotificationChange)
     }
 }

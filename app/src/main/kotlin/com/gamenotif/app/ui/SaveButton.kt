@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.gamenotif.app.data.NotificationPrefs
 import com.gamenotif.core.TaskParams
+import com.gamenotif.core.TemplateCheck
 import java.time.Instant
 
 @Composable
@@ -27,6 +28,8 @@ fun SaveButton(
                 is FormCheck.Invalid -> Unit
             }
         },
-        enabled = form.check(Instant.now()) is FormCheck.Valid,
+        enabled = form.check(Instant.now()) is FormCheck.Valid &&
+            TemplateCheck.problems(notification.titleTemplate).isEmpty() &&
+            TemplateCheck.problems(notification.bodyTemplate).isEmpty(),
     ) { Text("Save") }
 }

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
@@ -25,6 +26,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import com.gamenotif.app.GameNotifApp
@@ -32,6 +35,7 @@ import com.gamenotif.app.alarm.NotificationTemplate
 import com.gamenotif.app.alarm.TemplateInput
 import com.gamenotif.app.data.NotificationPrefs
 import com.gamenotif.core.TaskFactory
+import com.gamenotif.core.TemplateCheck
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
@@ -45,15 +49,26 @@ fun NotificationSection(
 ) {
     // Chips append to whichever template field was focused last.
     var bodyTarget by rememberSaveable { mutableStateOf(false) }
+    var showHelp by rememberSaveable { mutableStateOf(false) }
     OutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Notification", style = MaterialTheme.typography.titleMedium)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Custom Notification", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                IconButton(onClick = { showHelp = true }) {
+                    Text("?", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { contentDescription = "Placeholder help" })
+                }
+            }
+            if (showHelp) PlaceholderHelpDialog { showHelp = false }
             SoundPickerRow(prefs, onChange)
+            val titleProblem = TemplateCheck.problems(prefs.titleTemplate).firstOrNull()
+            val bodyProblem = TemplateCheck.problems(prefs.bodyTemplate).firstOrNull()
             OutlinedTextField(
                 value = prefs.titleTemplate,
                 onValueChange = { onChange(prefs.copy(titleTemplate = it.take(NotificationTemplate.TITLE_MAX))) },
                 label = { Text("Title") },
                 placeholder = { Text("{task}") },
+                isError = titleProblem != null,
+                supportingText = titleProblem?.let { { Text(it) } },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().onFocusChanged { if (it.isFocused) bodyTarget = false },
             )
@@ -62,6 +77,8 @@ fun NotificationSection(
                 onValueChange = { onChange(prefs.copy(bodyTemplate = it.take(NotificationTemplate.BODY_MAX))) },
                 label = { Text("Text") },
                 placeholder = { Text("{game}") },
+                isError = bodyProblem != null,
+                supportingText = bodyProblem?.let { { Text(it) } },
                 modifier = Modifier.fillMaxWidth().onFocusChanged { if (it.isFocused) bodyTarget = true },
             )
             PlaceholderChips { token ->
