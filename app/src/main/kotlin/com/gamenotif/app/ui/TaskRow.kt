@@ -60,9 +60,13 @@ fun TaskRow(
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         onDelete(task)
     }
+    // The next occurrence of a reset or cooldown does not exist yet, so it cannot be marked done early.
+    val locked = (task.params is TaskParams.Reset || task.params is TaskParams.Cooldown) && TaskCycle.isDone(task, now)
     val skip = {
-        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-        onSkip(task)
+        if (!locked) {
+            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            onSkip(task)
+        }
     }
     val claim = {
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -123,8 +127,8 @@ fun TaskRow(
                             Icon(Icons.Filled.CheckCircle, contentDescription = "Done this cycle", tint = statusColor(TaskTone.DONE))
                         }
                     } else if (task.state != TaskState.COMPLETED) {
-                        IconButton(onClick = claim) {
-                            Icon(Icons.Outlined.CheckCircle, contentDescription = "Mark done", tint = Color.White)
+                        IconButton(onClick = claim, enabled = !locked) {
+                            Icon(Icons.Outlined.CheckCircle, contentDescription = "Mark done", tint = Color.White.copy(alpha = if (locked) 0.35f else 1f))
                         }
                     }
                     IconButton(onClick = delete) {

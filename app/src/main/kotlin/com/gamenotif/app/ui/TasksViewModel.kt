@@ -13,6 +13,7 @@ import com.gamenotif.app.data.ImageCrop
 import com.gamenotif.app.data.NotificationPrefs
 import android.net.Uri
 import com.gamenotif.core.Task
+import com.gamenotif.core.TaskCycle
 import com.gamenotif.core.TaskParams
 import com.gamenotif.core.TaskState
 import kotlinx.coroutines.CancellationException
@@ -133,7 +134,10 @@ class TasksViewModel(private val container: AppContainer) : ViewModel() {
 
     // Same path as the notification's Claimed action, so the shade entry and snooze are cleared too.
     fun claim(id: String, rechargeValue: Long = 0) = launchLogged(TAG, "claim task") {
-        writes.withLock { container.notificationActions.onClaimed(id, Instant.now(), rechargeValue) }
+        writes.withLock {
+            if (isLocked(id)) return@launchLogged
+            container.notificationActions.onClaimed(id, Instant.now(), rechargeValue)
+        }
         autoLeaver.schedule(id)
         container.requestSync()
     }
@@ -142,10 +146,17 @@ class TasksViewModel(private val container: AppContainer) : ViewModel() {
     fun skip(id: String, rechargeValue: Long = 0) = launchLogged(TAG, "skip task") {
         autoLeaver.cancel(id)
         writes.withLock {
+            if (isLocked(id)) return@launchLogged
             container.notificationActions.onClaimed(id, Instant.now(), rechargeValue)
             if (container.repository.get(id)?.state == TaskState.COMPLETED) container.repository.setSkipped(id, true)
         }
         container.requestSync()
+    }
+
+    private suspend fun isLocked(id: String): Boolean {
+        val task = container.repository.get(id) ?: return false
+        val recurring = task.params is TaskParams.Reset || task.params is TaskParams.Cooldown
+        return recurring && TaskCycle.isDone(task, Instant.now())
     }
 
     fun reopen(id: String) = launchLogged(TAG, "reopen task") {
