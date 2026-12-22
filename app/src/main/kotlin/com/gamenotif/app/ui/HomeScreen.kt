@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -39,6 +40,7 @@ fun HomeScreen(
     onPermissionsChanged: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenAccounts: () -> Unit,
+    onOpenDone: () -> Unit,
     onCreate: () -> Unit,
     onDelete: (Task) -> Unit,
     onClaim: (Task) -> Unit,
@@ -50,6 +52,9 @@ fun HomeScreen(
             TopAppBar(
                 title = { Text("GameNotif") },
                 actions = {
+                    IconButton(onClick = onOpenDone) {
+                        Icon(Icons.Filled.CheckCircle, contentDescription = "Done")
+                    }
                     IconButton(onClick = onOpenAccounts) {
                         Icon(Icons.Filled.AccountCircle, contentDescription = "Accounts")
                     }

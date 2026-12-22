@@ -30,8 +30,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.gamenotif.core.Task
-import com.gamenotif.core.TaskCycle
-import com.gamenotif.core.TaskState
 import kotlinx.coroutines.delay
 import java.time.Instant
 
@@ -39,10 +37,6 @@ private const val TICK_MS = 30_000L
 
 // Tasks without a next fire (done or idle) go last, by name.
 private val UPCOMING_FIRST = compareBy<Task, Instant?>(nullsLast()) { it.nextFireAt }.thenBy { it.name.lowercase() }
-
-// The one place that decides which cards leave the main list: skipped ones, while their cycle stays done.
-private fun isHidden(task: Task, skipped: Set<String>, now: Instant): Boolean =
-    task.id in skipped && (task.state == TaskState.COMPLETED || TaskCycle.isDone(task, now))
 
 @Composable
 fun TaskListScreen(

@@ -36,6 +36,7 @@ fun GameNotifScreen(
     var openLink by rememberSaveable { mutableStateOf<String?>(null) }
     var showAccounts by rememberSaveable { mutableStateOf(false) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
+    var showDone by rememberSaveable { mutableStateOf(false) }
     var permissions by remember { mutableStateOf(PermissionStatus.read(context)) }
     val snackbarHostState = remember { SnackbarHostState() }
     val connected = mapOf(HOYOLAB to hoyolabState.hasSecret, SKPORT to skportState.hasSecret)
@@ -49,17 +50,18 @@ fun GameNotifScreen(
         hoyolabViewModel.reload()
         skportViewModel.reload()
     }
-    BackHandler(enabled = creating || editingTaskId != null || openLink != null || showAccounts || showSettings) {
-        creating = false
-        editingTaskId = null
+    BackHandler(enabled = creating || editingTaskId != null || openLink != null || showAccounts || showSettings || showDone) {
         when {
+            creating -> creating = false
+            editingTaskId != null -> editingTaskId = null
             openLink != null -> openLink = null
             showAccounts -> showAccounts = false
+            showDone -> showDone = false
             else -> showSettings = false
         }
     }
 
-    val screen = Screen(creating, editingTaskId, openLink, showAccounts, showSettings)
+    val screen = Screen(creating, editingTaskId, openLink, showAccounts, showSettings, showDone)
     AnimatedContent(targetState = screen, transitionSpec = { screenTransition() }, label = "screen") { shown ->
         val editingId = shown.editingId
         if (shown.link != null) {
@@ -88,6 +90,16 @@ fun GameNotifScreen(
                     modifier = Modifier.padding(padding),
                 )
             }
+        } else if (shown.done && editingId == null) {
+            Scaffold { padding ->
+                DoneRoute(
+                    viewModel = viewModel,
+                    snackbarHostState = snackbarHostState,
+                    onEdit = { editingTaskId = it },
+                    onClose = { showDone = false },
+                    modifier = Modifier.padding(padding),
+                )
+            }
         } else if (shown.creating) {
             CreateRoute(viewModel, snackbarHostState, onDone = { creating = false })
         } else if (editingId != null) {
@@ -108,6 +120,7 @@ fun GameNotifScreen(
                 onPermissionsChanged = { permissions = PermissionStatus.read(context) },
                 onOpenSettings = { showSettings = true },
                 onOpenAccounts = { showAccounts = true },
+                onOpenDone = { showDone = true },
                 onCreate = { creating = true },
                 onEdit = { editingTaskId = it },
             )

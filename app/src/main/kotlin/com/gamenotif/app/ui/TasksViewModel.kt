@@ -133,6 +133,10 @@ class TasksViewModel(private val container: AppContainer) : ViewModel() {
         container.requestSync()
     }
 
+    fun unskip(id: String) = launchLogged(TAG, "unskip task") {
+        writes.withLock { container.repository.setSkipped(id, false) }
+    }
+
     // Bumping updatedAt makes the restore win over the delete tombstone on sync.
     fun restore(task: Task) = launchLogged(TAG, "restore task") {
         writes.withLock {

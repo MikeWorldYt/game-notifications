@@ -19,8 +19,9 @@ data class Screen(
     val link: String?,
     val accounts: Boolean,
     val settings: Boolean,
+    val done: Boolean,
 ) {
-    val isList: Boolean get() = !creating && editingId == null && link == null && !accounts && !settings
+    val isList: Boolean get() = !creating && editingId == null && link == null && !accounts && !settings && !done
 }
 
 // The create and edit screens rise over the list and sink back on close, so they read as a sheet-like layer.

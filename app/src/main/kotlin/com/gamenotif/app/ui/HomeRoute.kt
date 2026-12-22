@@ -17,6 +17,7 @@ fun HomeRoute(
     onPermissionsChanged: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenAccounts: () -> Unit,
+    onOpenDone: () -> Unit,
     onCreate: () -> Unit,
     onEdit: (String) -> Unit,
 ) {
@@ -38,6 +39,7 @@ fun HomeRoute(
         onPermissionsChanged = onPermissionsChanged,
         onOpenSettings = onOpenSettings,
         onOpenAccounts = onOpenAccounts,
+        onOpenDone = onOpenDone,
         onCreate = onCreate,
         onDelete = { task ->
             viewModel.delete(task.id)
