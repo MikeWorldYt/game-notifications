@@ -19,7 +19,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gamenotif.app.GameNotifApp
-import com.gamenotif.app.data.AccountsBannerPrefs
 
 @Composable
 fun GameNotifScreen(
@@ -38,9 +37,6 @@ fun GameNotifScreen(
     var showAccounts by rememberSaveable { mutableStateOf(false) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var permissions by remember { mutableStateOf(PermissionStatus.read(context)) }
-    val bannerPrefs = remember { AccountsBannerPrefs(context) }
-    var bannerDismissed by remember { mutableStateOf(bannerPrefs.dismissed) }
-    var linksLoaded by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val connected = mapOf(HOYOLAB to hoyolabState.hasSecret, SKPORT to skportState.hasSecret)
     val accounts = ACCOUNTS.map { it.copy(connected = connected.getValue(it.id)) }
@@ -52,7 +48,6 @@ fun GameNotifScreen(
     LaunchedEffect(showAccounts, openLink, showSettings) {
         hoyolabViewModel.reload()
         skportViewModel.reload()
-        linksLoaded = true
     }
     BackHandler(enabled = creating || editingTaskId != null || openLink != null || showAccounts || showSettings) {
         creating = false
@@ -110,14 +105,9 @@ fun GameNotifScreen(
                 updateViewModel = updateViewModel,
                 permissions = permissions,
                 snackbarHostState = snackbarHostState,
-                showAccountsBanner = linksLoaded && !bannerDismissed && accounts.none { it.connected },
                 onPermissionsChanged = { permissions = PermissionStatus.read(context) },
                 onOpenSettings = { showSettings = true },
                 onOpenAccounts = { showAccounts = true },
-                onDismissAccountsBanner = {
-                    bannerPrefs.dismissed = true
-                    bannerDismissed = true
-                },
                 onCreate = { creating = true },
                 onEdit = { editingTaskId = it },
             )

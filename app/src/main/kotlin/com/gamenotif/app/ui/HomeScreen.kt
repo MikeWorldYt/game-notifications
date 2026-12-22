@@ -4,6 +4,7 @@ package com.gamenotif.app.ui
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -36,10 +37,8 @@ fun HomeScreen(
     onLater: () -> Unit,
     snackbarHostState: SnackbarHostState,
     onPermissionsChanged: () -> Unit,
-    showAccountsBanner: Boolean,
     onOpenSettings: () -> Unit,
     onOpenAccounts: () -> Unit,
-    onDismissAccountsBanner: () -> Unit,
     onCreate: () -> Unit,
     onDelete: (Task) -> Unit,
     onClaim: (Task) -> Unit,
@@ -51,6 +50,9 @@ fun HomeScreen(
             TopAppBar(
                 title = { Text("GameNotif") },
                 actions = {
+                    IconButton(onClick = onOpenAccounts) {
+                        Icon(Icons.Filled.AccountCircle, contentDescription = "Accounts")
+                    }
                     IconButton(onClick = onOpenSettings) {
                         Icon(Icons.Filled.Settings, contentDescription = "Settings")
                     }
@@ -71,7 +73,6 @@ fun HomeScreen(
         Column(modifier = Modifier.padding(padding)) {
             UpdateBanner(updateState, onUpdate, onLater)
             PermissionsPanel(permissions, onPermissionsChanged)
-            if (showAccountsBanner) ConnectAccountsBanner(onOpenAccounts, onDismissAccountsBanner)
             TaskListScreen(tasks, images, skipped, onDelete, onClaim, onSkip, onEdit, Modifier.weight(1f))
         }
     }

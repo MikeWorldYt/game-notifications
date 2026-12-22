@@ -14,11 +14,9 @@ fun HomeRoute(
     updateViewModel: UpdateViewModel,
     permissions: PermissionStatus,
     snackbarHostState: SnackbarHostState,
-    showAccountsBanner: Boolean,
     onPermissionsChanged: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenAccounts: () -> Unit,
-    onDismissAccountsBanner: () -> Unit,
     onCreate: () -> Unit,
     onEdit: (String) -> Unit,
 ) {
@@ -38,10 +36,8 @@ fun HomeRoute(
         onLater = updateViewModel::later,
         snackbarHostState = snackbarHostState,
         onPermissionsChanged = onPermissionsChanged,
-        showAccountsBanner = showAccountsBanner,
         onOpenSettings = onOpenSettings,
         onOpenAccounts = onOpenAccounts,
-        onDismissAccountsBanner = onDismissAccountsBanner,
         onCreate = onCreate,
         onDelete = { task ->
             viewModel.delete(task.id)
