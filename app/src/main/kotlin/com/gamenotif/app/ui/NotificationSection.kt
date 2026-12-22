@@ -28,6 +28,8 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import com.gamenotif.app.GameNotifApp
@@ -50,6 +52,9 @@ fun NotificationSection(
     // Chips append to whichever template field was focused last.
     var bodyTarget by rememberSaveable { mutableStateOf(false) }
     var showHelp by rememberSaveable { mutableStateOf(false) }
+    // Fields keep their own cursor so a chip inserts where the user was typing, not at the end.
+    var title by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(prefs.titleTemplate)) }
+    var body by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(prefs.bodyTemplate)) }
     OutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -63,8 +68,11 @@ fun NotificationSection(
             val titleProblem = TemplateCheck.problems(prefs.titleTemplate).firstOrNull()
             val bodyProblem = TemplateCheck.problems(prefs.bodyTemplate).firstOrNull()
             OutlinedTextField(
-                value = prefs.titleTemplate,
-                onValueChange = { onChange(prefs.copy(titleTemplate = it.take(NotificationTemplate.TITLE_MAX))) },
+                value = title,
+                onValueChange = {
+                    title = it.limited(NotificationTemplate.TITLE_MAX)
+                    onChange(prefs.copy(titleTemplate = title.text))
+                },
                 label = { Text("Title") },
                 placeholder = { Text("{task}") },
                 isError = titleProblem != null,
@@ -73,8 +81,11 @@ fun NotificationSection(
                 modifier = Modifier.fillMaxWidth().onFocusChanged { if (it.isFocused) bodyTarget = false },
             )
             OutlinedTextField(
-                value = prefs.bodyTemplate,
-                onValueChange = { onChange(prefs.copy(bodyTemplate = it.take(NotificationTemplate.BODY_MAX))) },
+                value = body,
+                onValueChange = {
+                    body = it.limited(NotificationTemplate.BODY_MAX)
+                    onChange(prefs.copy(bodyTemplate = body.text))
+                },
                 label = { Text("Text") },
                 placeholder = { Text("{game}") },
                 isError = bodyProblem != null,
@@ -82,13 +93,13 @@ fun NotificationSection(
                 modifier = Modifier.fillMaxWidth().onFocusChanged { if (it.isFocused) bodyTarget = true },
             )
             PlaceholderChips { token ->
-                onChange(
-                    if (bodyTarget) {
-                        prefs.copy(bodyTemplate = (prefs.bodyTemplate + token).take(NotificationTemplate.BODY_MAX))
-                    } else {
-                        prefs.copy(titleTemplate = (prefs.titleTemplate + token).take(NotificationTemplate.TITLE_MAX))
-                    },
-                )
+                if (bodyTarget) {
+                    body = body.inserting(token, NotificationTemplate.BODY_MAX)
+                    onChange(prefs.copy(bodyTemplate = body.text))
+                } else {
+                    title = title.inserting(token, NotificationTemplate.TITLE_MAX)
+                    onChange(prefs.copy(titleTemplate = title.text))
+                }
             }
             NotificationPreview(prefs, sample)
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -98,6 +109,14 @@ fun NotificationSection(
             TestButton(prefs, sample, imagePath)
         }
     }
+}
+
+private fun TextFieldValue.limited(max: Int): TextFieldValue =
+    if (text.length <= max) this else copy(text = text.take(max), selection = TextRange(selection.end.coerceAtMost(max)))
+
+private fun TextFieldValue.inserting(token: String, max: Int): TextFieldValue {
+    val merged = text.replaceRange(selection.min, selection.max, token)
+    return TextFieldValue(merged, TextRange(selection.min + token.length)).limited(max)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
