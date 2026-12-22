@@ -3,6 +3,7 @@ package com.gamenotif.app.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -21,7 +22,7 @@ import androidx.compose.ui.unit.dp
 fun ImagePreviewCard(game: String, imagePath: String?, name: String, kind: String) {
     val cardColor = MaterialTheme.colorScheme.surfaceContainerHigh
     Card(Modifier.fillMaxWidth().height(112.dp), colors = CardDefaults.cardColors(containerColor = cardColor)) {
-        Box(Modifier.fillMaxWidth()) {
+        Box(Modifier.fillMaxSize()) {
             TaskBannerBackdrop(game, imagePath, cardColor)
             Column(Modifier.align(Alignment.BottomStart).padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) {
                 Text(
