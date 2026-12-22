@@ -15,6 +15,7 @@ android {
         targetSdk = 35
         versionCode = 9
         versionName = "0.2.4"
+        manifestPlaceholders["appLabel"] = "GameNotif"
     }
 
     signingConfigs {
@@ -30,6 +31,12 @@ android {
     }
 
     buildTypes {
+        // A separate package id lets the dev build live next to the signed release without wiping its data.
+        debug {
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+            manifestPlaceholders["appLabel"] = "GameNotif Dev"
+        }
         release {
             if (System.getenv("KEYSTORE_PATH") != null) {
                 signingConfig = signingConfigs.getByName("release")
