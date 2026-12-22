@@ -30,13 +30,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.gamenotif.core.Task
+import com.gamenotif.core.TaskTone
 import kotlinx.coroutines.delay
 import java.time.Instant
 
 private const val TICK_MS = 30_000L
 
-// Tasks without a next fire (done or idle) go last, by name.
-private val UPCOMING_FIRST = compareBy<Task, Instant?>(nullsLast()) { it.nextFireAt }.thenBy { it.name.lowercase() }
+// Most urgent tone first, so overdue and full cards never hide below ones that are still far away.
+private fun urgencyOrder(now: Instant, graced: Set<String>) =
+    compareBy<Task> { toneRank(TaskTone.of(it, now, it.id in graced)) }
+        .thenBy(nullsLast()) { it.nextFireAt }
+        .thenBy { it.name.lowercase() }
+
+private fun toneRank(tone: TaskTone): Int = when (tone) {
+    TaskTone.OVERDUE -> 0
+    TaskTone.NEAR -> 1
+    TaskTone.UPCOMING, TaskTone.DONE -> 2
+    TaskTone.COMPLETED -> 3
+}
 
 @Composable
 fun TaskListScreen(
@@ -57,7 +68,7 @@ fun TaskListScreen(
             value = Instant.now()
         }
     }
-    val ordered = remember(tasks, skipped) { tasks.filterNot { isHidden(it, skipped) }.sortedWith(UPCOMING_FIRST) }
+    val ordered = remember(tasks, skipped, now, graced) { tasks.filterNot { isHidden(it, skipped) }.sortedWith(urgencyOrder(now, graced)) }
     if (ordered.isEmpty()) {
         EmptyState(modifier)
         return
