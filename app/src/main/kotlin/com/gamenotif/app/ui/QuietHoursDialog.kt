@@ -29,6 +29,7 @@ private enum class QuietEdge { START, END }
 @Composable
 fun QuietHoursDialog(
     onDismiss: () -> Unit,
+    onSaved: (QuietWindow) -> Unit = {},
     viewModel: QuietHoursViewModel = viewModel(factory = QuietHoursViewModel.Factory),
 ) {
     var window by remember { mutableStateOf(viewModel.window) }
@@ -41,6 +42,7 @@ fun QuietHoursDialog(
         confirmButton = {
             TextButton(onClick = {
                 viewModel.save(window)
+                onSaved(window)
                 onDismiss()
             }) { Text("Save") }
         },

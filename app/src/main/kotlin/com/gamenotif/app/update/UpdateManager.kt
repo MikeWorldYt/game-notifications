@@ -34,6 +34,8 @@ class UpdateManager(
     val state: StateFlow<UpdateState> = _state
     private val _status = MutableStateFlow("")
     val status: StateFlow<String> = _status
+    private val _checking = MutableStateFlow(false)
+    val checking: StateFlow<Boolean> = _checking
 
     fun checkIfDue(nowMillis: Long) {
         if (!config.enabled || nowMillis - config.lastCheckAt < CHECK_INTERVAL_MS) return
@@ -77,6 +79,7 @@ class UpdateManager(
         config.lastCheckAt = nowMillis
         scope.launch {
             if (manual) _status.value = "Checking..."
+            _checking.value = true
             try {
                 val release = checker.latest()
                 val newer = release != null && Versions.isNewer(release.version, installedVersion())
@@ -88,6 +91,8 @@ class UpdateManager(
             } catch (e: Exception) {
                 Log.w(TAG, "Update check failed", e)
                 if (manual) _status.value = "Could not check for updates"
+            } finally {
+                _checking.value = false
             }
         }
     }
@@ -126,7 +131,7 @@ class UpdateManager(
         else -> "Installation failed: $message"
     }
 
-    private fun installedVersion(): String =
+    fun installedVersion(): String =
         context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
 
     private companion object {

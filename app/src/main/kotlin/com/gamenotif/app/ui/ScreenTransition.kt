@@ -13,8 +13,14 @@ import androidx.compose.animation.togetherWith
 private const val ENTER_MS = 280
 private const val EXIT_MS = 180
 
-data class Screen(val creating: Boolean, val editingId: String?, val link: String?) {
-    val isList: Boolean get() = !creating && editingId == null && link == null
+data class Screen(
+    val creating: Boolean,
+    val editingId: String?,
+    val link: String?,
+    val accounts: Boolean,
+    val settings: Boolean,
+) {
+    val isList: Boolean get() = !creating && editingId == null && link == null && !accounts && !settings
 }
 
 // The create and edit screens rise over the list and sink back on close, so they read as a sheet-like layer.

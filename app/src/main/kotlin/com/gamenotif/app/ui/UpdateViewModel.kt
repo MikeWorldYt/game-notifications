@@ -1,4 +1,4 @@
-// Backs the update banner and the updates section of the settings dialog.
+// Backs the update banner and the updates section of the settings screen.
 package com.gamenotif.app.ui
 
 import androidx.lifecycle.ViewModel
@@ -12,6 +12,9 @@ import java.time.Instant
 class UpdateViewModel(private val manager: UpdateManager) : ViewModel() {
     val state = manager.state
     val status = manager.status
+    val checking = manager.checking
+    val installedVersion: String get() = manager.installedVersion()
+    val lastCheckAt: Long get() = manager.config.lastCheckAt
 
     var enabled: Boolean
         get() = manager.config.enabled

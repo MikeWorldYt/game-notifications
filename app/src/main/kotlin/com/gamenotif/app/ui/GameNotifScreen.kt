@@ -1,16 +1,15 @@
-// Root composable: switches between list, create, edit and account-link screens and refreshes permissions and alarms on every resume.
+// Root composable: switches between list, create, edit, settings and account screens and refreshes permissions and alarms on every resume.
 package com.gamenotif.app.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -20,10 +19,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gamenotif.app.GameNotifApp
-import kotlinx.coroutines.launch
-
-private const val HOYOLAB = "hoyolab"
-private const val SKPORT = "skport"
+import com.gamenotif.app.data.AccountsBannerPrefs
 
 @Composable
 fun GameNotifScreen(
@@ -34,46 +30,41 @@ fun GameNotifScreen(
     updateViewModel: UpdateViewModel,
 ) {
     val context = LocalContext.current
-    val tasks by viewModel.tasks.collectAsStateWithLifecycle()
-    val images by viewModel.images.collectAsStateWithLifecycle()
-    val skipped by viewModel.skipped.collectAsStateWithLifecycle()
-    val syncStatus by syncViewModel.syncStatus.collectAsStateWithLifecycle()
-    val updateState by updateViewModel.state.collectAsStateWithLifecycle()
     val hoyolabState by hoyolabViewModel.state.collectAsStateWithLifecycle()
     val skportState by skportViewModel.state.collectAsStateWithLifecycle()
     var creating by rememberSaveable { mutableStateOf(false) }
     var editingTaskId by rememberSaveable { mutableStateOf<String?>(null) }
     var openLink by rememberSaveable { mutableStateOf<String?>(null) }
-    var showSync by rememberSaveable { mutableStateOf(false) }
-    var showQuiet by rememberSaveable { mutableStateOf(false) }
+    var showAccounts by rememberSaveable { mutableStateOf(false) }
+    var showSettings by rememberSaveable { mutableStateOf(false) }
     var permissions by remember { mutableStateOf(PermissionStatus.read(context)) }
+    val bannerPrefs = remember { AccountsBannerPrefs(context) }
+    var bannerDismissed by remember { mutableStateOf(bannerPrefs.dismissed) }
+    var linksLoaded by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
+    val connected = mapOf(HOYOLAB to hoyolabState.hasSecret, SKPORT to skportState.hasSecret)
+    val accounts = ACCOUNTS.map { it.copy(connected = connected.getValue(it.id)) }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         permissions = PermissionStatus.read(context)
         viewModel.resync()
     }
-    BackHandler(enabled = creating || editingTaskId != null || openLink != null) {
+    LaunchedEffect(showAccounts, openLink, showSettings) {
+        hoyolabViewModel.reload()
+        skportViewModel.reload()
+        linksLoaded = true
+    }
+    BackHandler(enabled = creating || editingTaskId != null || openLink != null || showAccounts || showSettings) {
         creating = false
         editingTaskId = null
-        openLink = null
+        when {
+            openLink != null -> openLink = null
+            showAccounts -> showAccounts = false
+            else -> showSettings = false
+        }
     }
 
-    if (showSync) {
-        SyncSettingsDialog(
-            initialUrl = syncViewModel.syncBaseUrl,
-            initialToken = syncViewModel.syncToken,
-            updates = updateViewModel,
-            snooze = (context.applicationContext as GameNotifApp).container.snoozeSettings,
-            status = syncStatus,
-            onSave = syncViewModel::saveSyncSettings,
-            onSyncNow = syncViewModel::syncNow,
-            onDismiss = { showSync = false },
-        )
-    }
-    if (showQuiet) QuietHoursDialog(onDismiss = { showQuiet = false })
-    val screen = Screen(creating, editingTaskId, openLink)
+    val screen = Screen(creating, editingTaskId, openLink, showAccounts, showSettings)
     AnimatedContent(targetState = screen, transitionSpec = { screenTransition() }, label = "screen") { shown ->
         val editingId = shown.editingId
         if (shown.link != null) {
@@ -81,78 +72,54 @@ fun GameNotifScreen(
             Scaffold { padding ->
                 LinkScreen(linkViewModel, onClose = { openLink = null }, modifier = Modifier.padding(padding))
             }
+        } else if (shown.accounts) {
+            Scaffold { padding ->
+                AccountsScreen(
+                    accounts = accounts,
+                    onOpen = { openLink = it },
+                    onClose = { showAccounts = false },
+                    modifier = Modifier.padding(padding),
+                )
+            }
+        } else if (shown.settings) {
+            Scaffold { padding ->
+                SettingsScreen(
+                    snooze = (context.applicationContext as GameNotifApp).container.snoozeSettings,
+                    accountsSummary = accountsSummary(accounts),
+                    syncViewModel = syncViewModel,
+                    updateViewModel = updateViewModel,
+                    onOpenAccounts = { showAccounts = true },
+                    onClose = { showSettings = false },
+                    modifier = Modifier.padding(padding),
+                )
+            }
         } else if (shown.creating) {
-            Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->
-                CreateTaskScreen(
-                    onSave = { name, game, params, notification, imagePath ->
-                        viewModel.create(name, game, params, notification, imagePath)
-                        creating = false
-                    },
-                    onCancel = { creating = false },
-                    stageImage = viewModel::stageImage,
-                    reframeImage = viewModel::reframeImage,
-                    discardImage = viewModel::discardStaged,
-                    modifier = Modifier.padding(padding),
-                )
-            }
+            CreateRoute(viewModel, snackbarHostState, onDone = { creating = false })
         } else if (editingId != null) {
-            Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->
-                EditTaskScreen(
-                    taskId = editingId,
-                    load = viewModel::loadForEdit,
-                    onSave = { name, params, notification, image ->
-                        viewModel.update(editingId, name, params, notification, image) {
-                            scope.launch { snackbarHostState.showSnackbar("Changes saved") }
-                        }
-                        editingTaskId = null
-                    },
-                    onClose = { if (editingTaskId == editingId) editingTaskId = null },
-                    links = listOf(hoyolabViewModel.editLink(hoyolabState), skportViewModel.editLink(skportState)),
-                    stageImage = viewModel::stageImage,
-                    reframeImage = viewModel::reframeImage,
-                    discardImage = viewModel::discardStaged,
-                    modifier = Modifier.padding(padding),
-                )
-            }
-        } else {
-            HomeScreen(
-                tasks = tasks,
-                images = images,
-                skipped = skipped,
-                permissions = permissions,
-                updateState = updateState,
-                onUpdate = updateViewModel::update,
-                onLater = updateViewModel::later,
+            EditRoute(
+                viewModel = viewModel,
+                taskId = editingId,
                 snackbarHostState = snackbarHostState,
+                links = listOf(hoyolabViewModel.editLink(hoyolabState), skportViewModel.editLink(skportState)),
+                onSaved = { editingTaskId = null },
+                onClose = { if (editingTaskId == editingId) editingTaskId = null },
+            )
+        } else {
+            HomeRoute(
+                viewModel = viewModel,
+                updateViewModel = updateViewModel,
+                permissions = permissions,
+                snackbarHostState = snackbarHostState,
+                showAccountsBanner = linksLoaded && !bannerDismissed && accounts.none { it.connected },
                 onPermissionsChanged = { permissions = PermissionStatus.read(context) },
-                onOpenSync = { showSync = true },
-                onOpenQuietHours = { showQuiet = true },
-                onOpenHoyolab = { openLink = HOYOLAB },
-                onOpenSkport = { openLink = SKPORT },
+                onOpenSettings = { showSettings = true },
+                onOpenAccounts = { showAccounts = true },
+                onDismissAccountsBanner = {
+                    bannerPrefs.dismissed = true
+                    bannerDismissed = true
+                },
                 onCreate = { creating = true },
-                onDelete = { task ->
-                    viewModel.delete(task.id)
-                    scope.launch {
-                        if (snackbarHostState.showUndo("Task deleted")) viewModel.restore(task) else viewModel.purgeImage(task.id)
-                    }
-                },
-                onClaim = { task ->
-                    viewModel.claim(task.id)
-                    scope.launch {
-                        if (snackbarHostState.showUndo("Marked done")) viewModel.restore(task)
-                    }
-                },
-                onSkip = { task ->
-                    viewModel.skip(task.id)
-                    scope.launch {
-                        if (snackbarHostState.showUndo("Skipped")) viewModel.restore(task)
-                    }
-                },
-                onEdit = { task ->
-                    // A pending Undo would restore the pre-edit snapshot over the edit, so it is dropped first.
-                    snackbarHostState.currentSnackbarData?.dismiss()
-                    editingTaskId = task.id
-                },
+                onEdit = { editingTaskId = it },
             )
         }
     }

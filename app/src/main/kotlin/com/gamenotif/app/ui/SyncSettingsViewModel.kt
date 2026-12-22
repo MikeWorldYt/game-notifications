@@ -1,4 +1,4 @@
-// Backs the sync dialog: server settings, manual sync and its status text.
+// Backs the server sync section of the settings screen: server settings, manual sync and its status text.
 package com.gamenotif.app.ui
 
 import androidx.lifecycle.ViewModel
@@ -12,11 +12,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 class SyncSettingsViewModel(private val container: AppContainer) : ViewModel() {
-    private val _syncStatus = MutableStateFlow("Not synced yet")
+    private val _syncStatus = MutableStateFlow("")
     val syncStatus: StateFlow<String> = _syncStatus
 
     val syncBaseUrl: String get() = container.syncConfig.baseUrl
     val syncToken: String get() = container.syncConfig.token
+    val isConfigured: Boolean get() = container.syncConfig.isConfigured
+    val lastSyncAt: Long get() = container.syncConfig.lastSyncAt
 
     fun saveSyncSettings(baseUrl: String, token: String) {
         container.syncConfig.baseUrl = baseUrl.trim()
