@@ -1,4 +1,4 @@
-// Global quiet hours setting: reminders due inside the window wait until it ends.
+// Global sleep hours setting: reminders due inside the window wait until it ends.
 package com.gamenotif.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
@@ -36,7 +36,7 @@ fun QuietHoursDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Quiet hours") },
+        title = { Text("Sleep hours") },
         text = { QuietHoursContent(window, onChange = { window = it }, onPick = { picking = it }) },
         confirmButton = {
             TextButton(onClick = {
@@ -63,7 +63,7 @@ fun QuietHoursDialog(
 private fun QuietHoursContent(window: QuietWindow, onChange: (QuietWindow) -> Unit, onPick: (QuietEdge) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("Hold reminders", Modifier.weight(1f))
+            Text("Silence reminders", Modifier.weight(1f))
             Switch(checked = window.enabled, onCheckedChange = { onChange(window.copy(enabled = it)) })
         }
         if (window.enabled) {
@@ -74,7 +74,7 @@ private fun QuietHoursContent(window: QuietWindow, onChange: (QuietWindow) -> Un
                 error = if (window.start == window.end) "Start and end must differ" else null,
             ) { onPick(QuietEdge.END) }
             Text(
-                "Reminders due in this window arrive when it ends.",
+                "Reminders stay silent during these hours so you can sleep. Rest well.",
                 style = MaterialTheme.typography.bodySmall,
             )
         }
