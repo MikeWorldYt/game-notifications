@@ -25,7 +25,21 @@ fun TaskParamsFields(form: TaskForm, fixedRate: Boolean, fixedReset: Boolean, on
         TaskType.COOLDOWN -> CooldownFields(form, onChange)
         TaskType.DEADLINE -> DeadlineFields(form, onChange)
         TaskType.RECHARGE -> {
-            NumberField("Cap", form.rechargeCap, required = true, ruleError = form.capError()) { onChange(form.copy(rechargeCap = it)) }
+            NumberField("Current value", form.rechargeCurrent, required = true, ruleError = form.currentError()) {
+                onChange(form.copy(rechargeCurrent = it))
+            }
+            FormField(
+                label = "Remind me at",
+                value = form.rechargeTarget,
+                error = targetError(form.rechargeTarget),
+                supporting = "Amount or % of capacity, e.g. 80% or 9600",
+                required = true,
+                ruleError = form.targetRangeError(),
+            ) { onChange(form.copy(rechargeTarget = it)) }
+            SectionLabel("Game settings")
+            NumberField("Maximum capacity", form.rechargeCap, required = true, ruleError = form.capError()) {
+                onChange(form.copy(rechargeCap = it))
+            }
             if (!fixedRate) {
                 NumberField(
                     "Seconds per unit",
@@ -36,17 +50,6 @@ fun TaskParamsFields(form: TaskForm, fixedRate: Boolean, fixedReset: Boolean, on
                     onChange(form.copy(rechargeSecondsPerUnit = it))
                 }
             }
-            NumberField("Current value", form.rechargeCurrent, required = true, ruleError = form.currentError()) {
-                onChange(form.copy(rechargeCurrent = it))
-            }
-            FormField(
-                label = "Target",
-                value = form.rechargeTarget,
-                error = targetError(form.rechargeTarget),
-                supporting = "Amount or % of cap, e.g. 80% or 9600",
-                required = true,
-                ruleError = form.targetRangeError(),
-            ) { onChange(form.copy(rechargeTarget = it)) }
         }
     }
 }

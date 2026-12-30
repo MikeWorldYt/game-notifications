@@ -21,7 +21,7 @@ val ZENLESS_ZONE_ZERO = CatalogGame(
             verified = false, values = ResetAt(SERVER_RESET),
         ),
         GamePreset(
-            "zzz-battery", ReminderKind.RECHARGE, "Battery Charge", "1 charge every 6 min, cap 240",
+            "zzz-battery", ReminderKind.RECHARGE, "Battery Charge", "1 charge every 6 min, capacity 240",
             verified = true, values = RechargeTo(cap = 240, secondsPerUnit = 360, targetPercent = 100),
         ),
         // No weekly kind exists, so the user picks the Monday 04:00 server date.

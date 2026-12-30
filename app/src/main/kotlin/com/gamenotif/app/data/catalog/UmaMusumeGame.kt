@@ -15,11 +15,11 @@ val UMA_MUSUME = CatalogGame(
             verified = false, values = ResetAt(LocalTime.MIDNIGHT, "Asia/Tokyo"),
         ),
         GamePreset(
-            "uma-tp", ReminderKind.RECHARGE, "Training Points (TP)", "1 TP every 10 min, cap 100; a career run costs 30",
+            "uma-tp", ReminderKind.RECHARGE, "Training Points (TP)", "1 TP every 10 min, capacity 100; a career run costs 30",
             verified = false, values = RechargeTo(cap = 100, secondsPerUnit = 600, targetPercent = 100),
         ),
         GamePreset(
-            "uma-rp", ReminderKind.RECHARGE, "Team Trials RP", "1 RP every 2 h, cap 5; each Team Trials race costs 1",
+            "uma-rp", ReminderKind.RECHARGE, "Team Trials RP", "1 RP every 2 h, capacity 5; each Team Trials race costs 1",
             verified = false, values = RechargeTo(cap = 5, secondsPerUnit = 7_200, targetPercent = 100),
         ),
         GamePreset(

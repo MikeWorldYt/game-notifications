@@ -34,7 +34,7 @@ val BLUE_ARCHIVE = CatalogGame(
             verified = false, values = CooldownFor(Duration.ofHours(20)),
         ),
         GamePreset(
-            "ba-ap", ReminderKind.RECHARGE, "AP", "1 AP every 6 min; set the cap to your level",
+            "ba-ap", ReminderKind.RECHARGE, "AP", "1 AP every 6 min; set the capacity to your level",
             verified = false, values = RechargeTo(cap = 120, secondsPerUnit = 360, targetPercent = 100),
         ),
         GamePreset("ba-event", ReminderKind.DEADLINE, "Event ends", "Spend event currency before the shop closes", verified = true),

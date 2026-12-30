@@ -89,7 +89,7 @@ private fun GameRow(game: String, title: String, onChange: (() -> Unit)?) {
 }
 
 @Composable
-private fun SectionLabel(text: String) {
+internal fun SectionLabel(text: String) {
     Text(
         text,
         style = MaterialTheme.typography.labelLarge,

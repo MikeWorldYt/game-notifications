@@ -24,7 +24,7 @@ val GENSHIN_IMPACT = CatalogGame(
             verified = false, values = ResetAt(SERVER_RESET),
         ),
         GamePreset(
-            "genshin-resin", ReminderKind.RECHARGE, "Original Resin", "1 resin every 8 min, cap 200",
+            "genshin-resin", ReminderKind.RECHARGE, "Original Resin", "1 resin every 8 min, capacity 200",
             verified = true, values = RechargeTo(cap = 200, secondsPerUnit = 480, targetPercent = 100),
         ),
         GamePreset(
@@ -32,7 +32,7 @@ val GENSHIN_IMPACT = CatalogGame(
             verified = false, values = CooldownFor(Duration.ofDays(6).plusHours(22)),
         ),
         GamePreset(
-            "genshin-realm", ReminderKind.RECHARGE, "Realm currency", "Max rate 30/h; the cap depends on Trust Rank, edit it",
+            "genshin-realm", ReminderKind.RECHARGE, "Realm currency", "Max rate 30/h; the capacity depends on Trust Rank, edit it",
             verified = false, values = RechargeTo(cap = 2_400, secondsPerUnit = 120, targetPercent = 100),
         ),
         // No weekly kind exists, so the user picks the Monday 04:00 server date.

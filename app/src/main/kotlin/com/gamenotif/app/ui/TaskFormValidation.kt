@@ -54,7 +54,7 @@ fun targetError(raw: String): String? {
 }
 
 fun TaskForm.capError(): String? =
-    if (rechargeCap.trim().toLongOrNull() == 0L) "Cap must be greater than zero" else null
+    if (rechargeCap.trim().toLongOrNull() == 0L) "Maximum capacity must be greater than zero" else null
 
 fun TaskForm.secondsPerUnitError(): String? =
     if (rechargeSecondsPerUnit.trim().toLongOrNull() == 0L) "Seconds per unit must be greater than zero" else null
@@ -62,13 +62,13 @@ fun TaskForm.secondsPerUnitError(): String? =
 fun TaskForm.currentError(): String? {
     val cap = rechargeCap.trim().toLongOrNull() ?: return null
     val current = rechargeCurrent.trim().toLongOrNull() ?: return null
-    return if (current > cap) "Current must be between 0 and cap" else null
+    return if (current > cap) "Current value must be between 0 and the maximum capacity" else null
 }
 
 fun TaskForm.targetRangeError(): String? {
     val cap = rechargeCap.trim().toLongOrNull() ?: return null
     val target = rechargeTarget.trim().toLongOrNull() ?: return null
-    return if (target > cap) "Target must be between 0 and cap" else null
+    return if (target > cap) "Remind me at must be between 0 and the maximum capacity" else null
 }
 
 fun TaskForm.cooldownZeroError(): String? {
@@ -96,10 +96,10 @@ private fun TaskForm.missingField(): String? = when (type) {
     TaskType.COOLDOWN -> emptyList()
     TaskType.DEADLINE -> listOf("Date" to deadlineDate, "Time" to deadlineTime)
     TaskType.RECHARGE -> listOf(
-        "Cap" to rechargeCap,
-        "Seconds per unit" to rechargeSecondsPerUnit,
         "Current value" to rechargeCurrent,
-        "Target" to rechargeTarget,
+        "Remind me at" to rechargeTarget,
+        "Maximum capacity" to rechargeCap,
+        "Seconds per unit" to rechargeSecondsPerUnit,
     )
 }.plus("Name" to name).firstOrNull { it.second.isBlank() }?.first
 

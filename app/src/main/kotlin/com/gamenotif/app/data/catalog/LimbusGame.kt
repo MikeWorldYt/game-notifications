@@ -15,7 +15,7 @@ val LIMBUS_COMPANY = CatalogGame(
             verified = false, values = ResetAt(LocalTime.of(6, 0), "Asia/Seoul"),
         ),
         GamePreset(
-            "limbus-enkephalin", ReminderKind.RECHARGE, "Enkephalin", "1 every 6 min; the cap grows with level, edit it",
+            "limbus-enkephalin", ReminderKind.RECHARGE, "Enkephalin", "1 every 6 min; the capacity grows with level, edit it",
             verified = false, values = RechargeTo(cap = 200, secondsPerUnit = 360, targetPercent = 100),
         ),
         // No weekly kind exists, so the user picks the date.

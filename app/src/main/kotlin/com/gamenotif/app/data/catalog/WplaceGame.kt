@@ -9,7 +9,7 @@ val WPLACE = CatalogGame(
     accent = 0xFF43A047,
     presets = listOf(
         GamePreset(
-            "wplace-pixels", ReminderKind.RECHARGE, "Pixels", "1 pixel every 30 s, cap 12,000",
+            "wplace-pixels", ReminderKind.RECHARGE, "Pixels", "1 pixel every 30 s, capacity 12,000",
             verified = true, values = RechargeTo(cap = 12_000, secondsPerUnit = 30, targetPercent = 80),
         ),
     ),

@@ -62,10 +62,10 @@ data class TaskForm(
         } else {
             rawTarget.toLong()
         }
-        require(cap > 0) { "Cap must be greater than zero" }
+        require(cap > 0) { "Maximum capacity must be greater than zero" }
         require(secondsPerUnit > 0) { "Seconds per unit must be greater than zero" }
-        require(current in 0..cap) { "Current must be between 0 and cap" }
-        require(target in 0..cap) { "Target must be between 0 and cap" }
+        require(current in 0..cap) { "Current value must be between 0 and the maximum capacity" }
+        require(target in 0..cap) { "Remind me at must be between 0 and the maximum capacity" }
         return TaskParams.Recharge(cap, secondsPerUnit, current, now, target, Duration.ofMinutes(preAlertMinutes))
     }
 
