@@ -6,10 +6,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -64,14 +63,11 @@ fun ImageSection(game: String, form: TaskForm, imagePath: String?, onPicked: (Ur
     }
 }
 
-// The weighted reset button fills the rest of its line, which keeps it left and the other actions right.
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CustomImageActions(onAdjust: () -> Unit, onChange: () -> Unit, onReset: () -> Unit) {
-    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-        TextButton(onClick = onReset, modifier = Modifier.weight(1f).wrapContentWidth(Alignment.Start)) {
-            Text(stringResource(R.string.image_use_default))
-        }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        TextButton(onClick = onReset) { Text(stringResource(R.string.image_use_default)) }
+        Spacer(Modifier.weight(1f))
         OutlinedButton(onClick = onAdjust) { Text(stringResource(R.string.image_adjust)) }
         OutlinedButton(onClick = onChange) { Text(stringResource(R.string.image_change)) }
     }

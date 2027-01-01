@@ -128,8 +128,8 @@
     <string name="image_title">Vista previa del banner</string>
     <string name="image_choose">Elegir imagen</string>
     <string name="image_adjust">Ajustar</string>
-    <string name="image_change">Cambiar imagen</string>
-    <string name="image_use_default">Usar imagen por defecto</string>
+    <string name="image_change">Cambiar</string>
+    <string name="image_use_default">Original</string>
     <string name="image_preview_label">Vista previa</string>
     <string name="image_preview_name">Nombre del recordatorio</string>
     <string name="framer_title">Ajustar imagen</string>

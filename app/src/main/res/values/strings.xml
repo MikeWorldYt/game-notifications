@@ -130,8 +130,8 @@
     <string name="image_title">Banner preview</string>
     <string name="image_choose">Choose image</string>
     <string name="image_adjust">Adjust</string>
-    <string name="image_change">Change image</string>
-    <string name="image_use_default">Use default image</string>
+    <string name="image_change">Change</string>
+    <string name="image_use_default">Default</string>
     <string name="image_preview_label">Preview</string>
     <string name="image_preview_name">Reminder name</string>
     <string name="framer_title">Adjust image</string>
