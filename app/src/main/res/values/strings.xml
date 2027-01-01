@@ -61,7 +61,6 @@
     <string name="card_overdue">Overdue</string>
     <string name="card_next">Next %1$s</string>
     <string name="card_full_at">Full %1$s</string>
-    <string name="card_skip">Skip</string>
 
     <!-- Done screen -->
     <string name="done_title">Done for Today</string>

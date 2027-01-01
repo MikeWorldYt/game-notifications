@@ -40,6 +40,7 @@ fun TaskRow(
     now: Instant,
     graced: Boolean,
     leaving: Boolean,
+    hint: Boolean,
     onDelete: (Task) -> Unit,
     onClaim: (Task) -> Unit,
     onSkip: (Task) -> Unit,
@@ -67,7 +68,7 @@ fun TaskRow(
     val tone = TaskTone.of(task, now, graced)
     val cardColor = MaterialTheme.colorScheme.surfaceContainerHigh
     val editLabel = stringResource(R.string.card_edit, task.name)
-    SwipeCard(onDelete = delete, onSkip = skip, leaving = leaving, staysOnSkip = task.params !is TaskParams.Deadline, modifier = modifier) {
+    SwipeCard(onDelete = delete, onSkip = skip, leaving = leaving, staysOnSkip = task.params !is TaskParams.Deadline, hint = hint, modifier = modifier) {
         Card(
             onClick = { onEdit(task) },
             modifier = Modifier

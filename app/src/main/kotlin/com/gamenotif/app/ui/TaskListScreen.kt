@@ -79,13 +79,14 @@ fun TaskListScreen(
     val atTop by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0 } }
     // LazyColumn keeps the old first item anchored, so a task restored or added above it would land off-screen.
     LaunchedEffect(ordered.first().id) { if (atTop) listState.scrollToItem(0) }
+    val hintId = remember { ordered.first().id }
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         state = listState,
         contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        items(ordered, key = { it.id }) { task -> TaskRow(task, images[task.id], now, task.id in graced, task.id in leaving, onDelete, onClaim, onSkip, onEdit, Modifier.animateItem()) }
+        items(ordered, key = { it.id }) { task -> TaskRow(task, images[task.id], now, task.id in graced, task.id in leaving, task.id == hintId, onDelete, onClaim, onSkip, onEdit, Modifier.animateItem()) }
     }
 }
 

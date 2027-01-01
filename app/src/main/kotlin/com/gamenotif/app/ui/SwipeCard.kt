@@ -2,9 +2,7 @@
 package com.gamenotif.app.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -16,9 +14,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxState
 import androidx.compose.material3.SwipeToDismissBoxValue
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -27,6 +25,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -41,6 +40,7 @@ fun SwipeCard(
     onSkip: () -> Unit,
     leaving: Boolean,
     staysOnSkip: Boolean,
+    hint: Boolean,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
@@ -53,6 +53,8 @@ fun SwipeCard(
     val currentOnSkip by rememberUpdatedState(onSkip)
     val currentLeaving by rememberUpdatedState(leaving)
     val currentStaysOnSkip by rememberUpdatedState(staysOnSkip)
+    val swipeHint = rememberSwipeHint(hint)
+    val hinting by remember { derivedStateOf { swipeHint.offset.value > 0f } }
     var wasLeaving by remember { mutableStateOf(false) }
     // An automatic exit reuses the swipe slide but the view model hides the task itself, so no Skipped snackbar.
     LaunchedEffect(leaving) {
@@ -78,9 +80,9 @@ fun SwipeCard(
     }
     SwipeToDismissBox(
         state = state,
-        modifier = modifier,
+        modifier = modifier.then(swipeHint.touchModifier),
         backgroundContent = {
-            val skipping = state.dismissDirection == SwipeToDismissBoxValue.StartToEnd
+            val skipping = hinting || state.dismissDirection == SwipeToDismissBoxValue.StartToEnd
             val container = if (skipping) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.errorContainer
             val onContainer = if (skipping) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onErrorContainer
             Box(
@@ -92,14 +94,13 @@ fun SwipeCard(
                 contentAlignment = if (skipping) Alignment.CenterStart else Alignment.CenterEnd,
             ) {
                 if (skipping) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(Icons.Outlined.CheckCircle, contentDescription = null, tint = onContainer)
-                        Text(stringResource(R.string.card_skip), color = onContainer, style = MaterialTheme.typography.labelLarge)
-                    }
+                    Icon(Icons.Outlined.CheckCircle, stringResource(R.string.card_mark_done), tint = onContainer)
                 } else {
                     Icon(Icons.Outlined.Delete, contentDescription = null, tint = onContainer)
                 }
             }
         },
-    ) { content() }
+    ) {
+        Box(Modifier.graphicsLayer { translationX = swipeHint.offset.value * size.width }) { content() }
+    }
 }

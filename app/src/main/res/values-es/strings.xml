@@ -59,7 +59,6 @@
     <string name="card_overdue">Vencida</string>
     <string name="card_next">Siguiente %1$s</string>
     <string name="card_full_at">Lleno %1$s</string>
-    <string name="card_skip">Omitir</string>
 
     <!-- Done screen -->
     <string name="done_title">Hechas hoy</string>
