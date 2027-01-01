@@ -152,7 +152,7 @@ private fun NextFireText(task: Task, now: Instant, done: Boolean, toneColor: Col
     val p = task.params
     val full = p is TaskParams.Recharge && task.state != TaskState.COMPLETED && NextFire.rechargeValueAt(p, now) >= p.cap
     if (at == null) {
-        Text(
+        FitText(
             stringResource(
                 if (task.state == TaskState.COMPLETED) R.string.state_done else if (full) R.string.card_full else R.string.state_waiting,
             ),
@@ -163,7 +163,7 @@ private fun NextFireText(task: Task, now: Instant, done: Boolean, toneColor: Col
         return
     }
     val overdue = !at.isAfter(now)
-    Text(
+    FitText(
         when {
             full -> stringResource(R.string.card_full)
             overdue -> stringResource(R.string.card_overdue)
