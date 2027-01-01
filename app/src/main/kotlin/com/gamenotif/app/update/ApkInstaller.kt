@@ -30,7 +30,7 @@ class ApkInstaller(private val context: Context) {
                 }
             }
             // The system fills the intent with extras, so the PendingIntent has to be mutable.
-            val callback = Intent(InstallResultReceiver.ACTION).setPackage(context.packageName)
+            val callback = Intent(context, InstallResultReceiver::class.java).setAction(InstallResultReceiver.ACTION)
             val pending = PendingIntent.getBroadcast(
                 context, sessionId, callback, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
             )
