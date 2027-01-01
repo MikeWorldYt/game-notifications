@@ -12,7 +12,7 @@ import java.time.format.DateTimeFormatter
 private val HOUR_MINUTE: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
 fun Task.toForm(now: Instant): TaskForm {
-    val base = TaskForm(name = name, game = game, type = TaskType.of(params), preAlertMinutes = params.preAlert.toMinutes())
+    val base = TaskForm(name = name, game = game, type = TaskType.of(params), preAlertMinutes = params.preAlerts.map { it.toMinutes() })
     return when (val p = params) {
         is TaskParams.Reset -> base.copy(resetTime = p.time.format(HOUR_MINUTE), resetZone = p.zone.id)
         is TaskParams.Cooldown -> base.copy(
@@ -21,11 +21,11 @@ fun Task.toForm(now: Instant): TaskForm {
         )
         is TaskParams.Deadline -> {
             val local = p.deadline.atZone(ZoneId.systemDefault())
-            val extra = p.alertsBefore.firstOrNull { it !in TaskParams.Deadline.DEFAULT_ALERTS }
+            val extra = p.alertsBefore.filter { it !in TaskParams.Deadline.DEFAULT_ALERTS }
             base.copy(
                 deadlineDate = local.toLocalDate().toString(),
                 deadlineTime = local.format(HOUR_MINUTE),
-                preAlertMinutes = extra?.toMinutes() ?: 0,
+                preAlertMinutes = extra.map { it.toMinutes() },
             )
         }
         // The live value is what the card shows, so that is what the user corrects; saving restarts the clock from it.

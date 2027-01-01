@@ -31,7 +31,7 @@ fun GamePreset.toForm(
         game = gameName,
         type = kind.taskType,
         resetZone = defaultZone,
-        preAlertMinutes = DEFAULT_PRE_ALERT_MINUTES,
+        preAlertMinutes = listOf(DEFAULT_PRE_ALERT_MINUTES),
     ).withValues(values, server, now)
 
 // A catalog game's recharge rate is a game constant, so a stored rate matching one of them is not editable.

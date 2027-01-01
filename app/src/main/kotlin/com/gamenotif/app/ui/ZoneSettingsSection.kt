@@ -16,11 +16,10 @@ fun ZoneSettingsSection(settings: ZoneSettings) {
     var zoneId by remember { mutableStateOf(settings.zoneId) }
     var picking by remember { mutableStateOf(false) }
     val shown = zoneId?.let(::zoneLabel)
-        ?: stringResource(R.string.zone_device_current, stringResource(R.string.zone_device), zoneLabel(ZoneId.systemDefault().id))
+        ?: ZoneId.systemDefault().id
 
     SettingsSection(stringResource(R.string.settings_time)) {
-        val summary = stringResource(R.string.settings_zone_summary, shown)
-        SettingsNavRow(stringResource(R.string.settings_zone), summary, { picking = true })
+        SettingsNavRow(stringResource(R.string.settings_zone), shown, { picking = true })
     }
 
     if (picking) {

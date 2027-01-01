@@ -24,7 +24,7 @@ enum class TaskTone {
             return when {
                 value >= p.cap -> OVERDUE
                 value >= p.target -> NEAR
-                inLeadWindow(task.nextFireAt, p.preAlert, now) -> NEAR
+                inLeadWindow(task.nextFireAt, p.preAlerts, now) -> NEAR
                 else -> UPCOMING
             }
         }
@@ -41,12 +41,14 @@ enum class TaskTone {
             return when {
                 at != null && !at.isAfter(now) -> OVERDUE
                 task.state == TaskState.WAITING -> NEAR
-                inLeadWindow(at, task.params.preAlert, now) -> NEAR
+                inLeadWindow(at, task.params.preAlerts, now) -> NEAR
                 else -> UPCOMING
             }
         }
 
-        private fun inLeadWindow(at: Instant?, lead: Duration, now: Instant): Boolean =
-            at != null && !lead.isZero && !lead.isNegative && now >= at.minus(lead)
+        private fun inLeadWindow(at: Instant?, leads: List<Duration>, now: Instant): Boolean {
+            val longest = leads.maxOrNull() ?: return false
+            return at != null && longest > Duration.ZERO && now >= at.minus(longest)
+        }
     }
 }

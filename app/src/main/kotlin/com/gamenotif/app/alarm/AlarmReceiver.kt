@@ -16,9 +16,10 @@ class AlarmReceiver : BroadcastReceiver() {
             return
         }
         val app = (context.applicationContext as GameNotifApp).container
+        val due = Instant.ofEpochMilli(intent.getLongExtra(AlarmScheduler.EXTRA_DUE, 0))
         when (intent.data?.host) {
             AlarmScheduler.SNOOZE_HOST -> runAsync(TAG) { app.notificationActions.onSnoozeDue(taskId, Instant.now()) }
-            AlarmScheduler.PRE_ALERT_HOST -> runAsync(TAG) { app.alarmHandler.onPreAlert(taskId, Instant.now()) }
+            AlarmScheduler.PRE_ALERT_HOST -> runAsync(TAG) { app.alarmHandler.onPreAlert(taskId, due, Instant.now()) }
             else -> runAsync(TAG) { app.alarmHandler.onAlarm(taskId, Instant.now()) }
         }
     }

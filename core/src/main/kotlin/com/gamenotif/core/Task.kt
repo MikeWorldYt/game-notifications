@@ -18,16 +18,16 @@ enum class TaskState(val key: String) {
 }
 
 sealed interface TaskParams {
-    // Lead time of the optional "coming up" alert before each fire; zero means none.
-    val preAlert: Duration get() = Duration.ZERO
+    // Lead times of the optional "coming up" alerts before each fire; empty means none.
+    val preAlerts: List<Duration> get() = emptyList()
 
     data class Reset(
         val time: LocalTime,
         val zone: ZoneId,
-        override val preAlert: Duration = Duration.ZERO,
+        override val preAlerts: List<Duration> = emptyList(),
     ) : TaskParams
 
-    data class Cooldown(val duration: Duration, override val preAlert: Duration = Duration.ZERO) : TaskParams
+    data class Cooldown(val duration: Duration, override val preAlerts: List<Duration> = emptyList()) : TaskParams
 
     data class Deadline(
         val deadline: Instant,
@@ -44,7 +44,7 @@ sealed interface TaskParams {
         val current: Long,
         val currentAt: Instant,
         val target: Long,
-        override val preAlert: Duration = Duration.ZERO,
+        override val preAlerts: List<Duration> = emptyList(),
     ) : TaskParams
 }
 

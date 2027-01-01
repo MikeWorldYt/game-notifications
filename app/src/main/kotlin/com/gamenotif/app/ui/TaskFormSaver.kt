@@ -10,7 +10,7 @@ val TaskFormSaver: Saver<TaskForm, Any> = listSaver(
         listOf(
             it.name, it.game, it.type.key, it.resetTime, it.resetZone, it.cooldownHours, it.cooldownMinutes,
             it.deadlineDate, it.deadlineTime, it.rechargeCap, it.rechargeSecondsPerUnit, it.rechargeCurrent,
-            it.rechargeTarget, it.preAlertMinutes,
+            it.rechargeTarget, ArrayList(it.preAlertMinutes),
         )
     },
     restore = {
@@ -28,7 +28,7 @@ val TaskFormSaver: Saver<TaskForm, Any> = listSaver(
             rechargeSecondsPerUnit = it[10] as String,
             rechargeCurrent = it[11] as String,
             rechargeTarget = it[12] as String,
-            preAlertMinutes = it[13] as Long,
+            preAlertMinutes = (it[13] as List<*>).map { minutes -> minutes as Long },
         )
     },
 )

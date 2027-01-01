@@ -9,12 +9,11 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -59,59 +58,59 @@ fun NotificationSection(
     var title by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(prefs.titleTemplate)) }
     var body by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(prefs.bodyTemplate)) }
     val helpLabel = stringResource(R.string.custom_notification_help)
-    OutlinedCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.custom_notification_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                IconButton(onClick = { showHelp = true }) {
-                    Text("?", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { contentDescription = helpLabel })
-                }
+    FormSection(
+        title = stringResource(R.string.custom_notification_title),
+        action = {
+            // Sized like the title line so this header matches the other sections; the touch target stays 48dp.
+            IconButton(onClick = { showHelp = true }, modifier = Modifier.size(24.dp)) {
+                Text("?", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { contentDescription = helpLabel })
             }
-            if (showHelp) PlaceholderHelpDialog { showHelp = false }
-            SoundPickerRow(prefs, onChange)
-            val titleProblem = TemplateCheck.problems(prefs.titleTemplate).firstOrNull()
-            val bodyProblem = TemplateCheck.problems(prefs.bodyTemplate).firstOrNull()
-            OutlinedTextField(
-                value = title,
-                onValueChange = {
-                    title = it.limited(NotificationTemplate.TITLE_MAX)
-                    onChange(prefs.copy(titleTemplate = title.text))
-                },
-                label = { Text(stringResource(R.string.custom_notification_field_title)) },
-                placeholder = { Text("{task}") },
-                isError = titleProblem != null,
-                supportingText = titleProblem?.let { { Text(it.text()) } },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth().onFocusChanged { if (it.isFocused) bodyTarget = false },
-            )
-            OutlinedTextField(
-                value = body,
-                onValueChange = {
-                    body = it.limited(NotificationTemplate.BODY_MAX)
-                    onChange(prefs.copy(bodyTemplate = body.text))
-                },
-                label = { Text(stringResource(R.string.custom_notification_field_text)) },
-                placeholder = { Text("{game}") },
-                isError = bodyProblem != null,
-                supportingText = bodyProblem?.let { { Text(it.text()) } },
-                modifier = Modifier.fillMaxWidth().onFocusChanged { if (it.isFocused) bodyTarget = true },
-            )
-            PlaceholderChips { token ->
-                if (bodyTarget) {
-                    body = body.inserting(token, NotificationTemplate.BODY_MAX)
-                    onChange(prefs.copy(bodyTemplate = body.text))
-                } else {
-                    title = title.inserting(token, NotificationTemplate.TITLE_MAX)
-                    onChange(prefs.copy(titleTemplate = title.text))
-                }
+        },
+    ) {
+        if (showHelp) PlaceholderHelpDialog { showHelp = false }
+        SoundPickerRow(prefs, onChange)
+        val titleProblem = TemplateCheck.problems(prefs.titleTemplate).firstOrNull()
+        val bodyProblem = TemplateCheck.problems(prefs.bodyTemplate).firstOrNull()
+        OutlinedTextField(
+            value = title,
+            onValueChange = {
+                title = it.limited(NotificationTemplate.TITLE_MAX)
+                onChange(prefs.copy(titleTemplate = title.text))
+            },
+            label = { Text(stringResource(R.string.custom_notification_field_title)) },
+            placeholder = { Text("{task}") },
+            isError = titleProblem != null,
+            supportingText = titleProblem?.let { { Text(it.text()) } },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().onFocusChanged { if (it.isFocused) bodyTarget = false },
+        )
+        OutlinedTextField(
+            value = body,
+            onValueChange = {
+                body = it.limited(NotificationTemplate.BODY_MAX)
+                onChange(prefs.copy(bodyTemplate = body.text))
+            },
+            label = { Text(stringResource(R.string.custom_notification_field_text)) },
+            placeholder = { Text("{game}") },
+            isError = bodyProblem != null,
+            supportingText = bodyProblem?.let { { Text(it.text()) } },
+            modifier = Modifier.fillMaxWidth().onFocusChanged { if (it.isFocused) bodyTarget = true },
+        )
+        PlaceholderChips { token ->
+            if (bodyTarget) {
+                body = body.inserting(token, NotificationTemplate.BODY_MAX)
+                onChange(prefs.copy(bodyTemplate = body.text))
+            } else {
+                title = title.inserting(token, NotificationTemplate.TITLE_MAX)
+                onChange(prefs.copy(titleTemplate = title.text))
             }
-            NotificationPreview(prefs, sample)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.custom_notification_image), modifier = Modifier.weight(1f))
-                Switch(checked = prefs.useBannerImage, onCheckedChange = { onChange(prefs.copy(useBannerImage = it)) })
-            }
-            TestButton(prefs, sample, imagePath)
         }
+        NotificationPreview(prefs, sample)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.custom_notification_image), modifier = Modifier.weight(1f))
+            Switch(checked = prefs.useBannerImage, onCheckedChange = { onChange(prefs.copy(useBannerImage = it)) })
+        }
+        TestButton(prefs, sample, imagePath)
     }
 }
 
@@ -167,7 +166,7 @@ private fun TestButton(prefs: NotificationPrefs, sample: TemplateInput, imagePat
 fun TaskForm.notificationSample(context: Context, fallbackName: String, now: Instant): TemplateInput {
     val fireAt = (check(now) as? FormCheck.Valid)?.let { TaskFactory.create("preview", name, game, it.params, now).nextFireAt }
         ?: now.plus(Duration.ofHours(1))
-    val lead = Duration.ofMinutes(if (preAlertMinutes > 0) preAlertMinutes else DEFAULT_PRE_ALERT_MINUTES)
+    val lead = Duration.ofMinutes(preAlertMinutes.filter { it > 0 }.minOrNull() ?: DEFAULT_PRE_ALERT_MINUTES)
     return TemplateInput(
         game.ifBlank { context.getString(R.string.custom_notification_sample_game) },
         name.ifBlank { fallbackName },

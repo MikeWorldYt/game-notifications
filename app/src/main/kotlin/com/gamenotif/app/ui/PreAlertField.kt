@@ -1,13 +1,9 @@
-// Optional heads-up before each fire: quick presets, Off, or a custom amount with a unit.
+// Optional heads-ups before each fire: independent preset toggles plus one custom amount with a unit.
 package com.gamenotif.app.ui
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,16 +11,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import com.gamenotif.app.R
 import java.time.Duration
 
 const val DEFAULT_PRE_ALERT_MINUTES = 15L
 
 private const val CUSTOM_DEFAULT_MINUTES = 30L
+private const val CUSTOM_CHIP_WEIGHT = 1.7f
 private val PRESET_MINUTES: List<Long> = listOf(5L, 15L, 60L)
 
 private enum class AlertUnit(@StringRes val label: Int, val minutes: Long) {
@@ -36,61 +33,70 @@ private enum class AlertUnit(@StringRes val label: Int, val minutes: Long) {
 private fun unitFor(minutes: Long): AlertUnit =
     AlertUnit.entries.reversed().firstOrNull { minutes > 0 && minutes % it.minutes == 0L } ?: AlertUnit.MINUTES
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun PreAlertField(selectedMinutes: Long, onSelect: (Long) -> Unit) {
-    var custom by rememberSaveable { mutableStateOf(selectedMinutes > 0 && selectedMinutes !in PRESET_MINUTES) }
-    var unit by rememberSaveable { mutableStateOf(unitFor(selectedMinutes)) }
-    var amount by rememberSaveable { mutableStateOf((selectedMinutes / unit.minutes).toString()) }
+fun PreAlertField(selectedMinutes: List<Long>, onSelect: (List<Long>) -> Unit) {
+    val initialCustom = selectedMinutes.firstOrNull { it > 0 && it !in PRESET_MINUTES }
+    var presets by rememberSaveable { mutableStateOf(selectedMinutes.filter { it in PRESET_MINUTES }) }
+    var custom by rememberSaveable { mutableStateOf(initialCustom != null) }
+    var unit by rememberSaveable { mutableStateOf(unitFor(initialCustom ?: CUSTOM_DEFAULT_MINUTES)) }
+    var amount by rememberSaveable { mutableStateOf(((initialCustom ?: CUSTOM_DEFAULT_MINUTES) / unit.minutes).toString()) }
 
     val context = LocalContext.current
 
-    fun pick(minutes: Long) {
-        custom = false
-        onSelect(minutes)
-    }
+    fun typed(): Long = if (custom) (amount.toLongOrNull() ?: 0L) * unit.minutes else 0L
 
-    Text(stringResource(R.string.pre_alert_label), style = MaterialTheme.typography.bodyMedium)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    fun publish() = onSelect((presets + typed()).filter { it > 0 }.distinct().sorted())
+
+    SubsectionLabel(stringResource(R.string.pre_alert_label))
+    ChipRow {
         PRESET_MINUTES.forEach { minutes ->
-            FilterChip(
-                selected = !custom && selectedMinutes == minutes,
-                onClick = { pick(minutes) },
-                label = { Text(durationText(context, Duration.ofMinutes(minutes))) },
+            // A custom amount equal to a preset lights its chip, and tapping that chip off clears both.
+            val on = minutes in presets || minutes == typed()
+            ToggleChip(
+                label = durationText(context, Duration.ofMinutes(minutes)),
+                selected = on,
+                onClick = {
+                    if (on && typed() == minutes) custom = false
+                    presets = if (on) presets - minutes else presets + minutes
+                    publish()
+                },
+                modifier = Modifier.weight(1f),
             )
         }
-        FilterChip(
+        ToggleChip(
+            label = stringResource(R.string.pre_alert_custom),
             selected = custom,
             onClick = {
-                custom = true
+                custom = !custom
                 unit = unitFor(CUSTOM_DEFAULT_MINUTES)
                 amount = (CUSTOM_DEFAULT_MINUTES / unit.minutes).toString()
-                onSelect(CUSTOM_DEFAULT_MINUTES)
+                publish()
             },
-            label = { Text(stringResource(R.string.pre_alert_custom)) },
+            modifier = Modifier.weight(CUSTOM_CHIP_WEIGHT),
         )
-        FilterChip(selected = !custom && selectedMinutes == 0L, onClick = { pick(0L) }, label = { Text(stringResource(R.string.pre_alert_off)) })
     }
     if (custom) {
         OutlinedTextField(
             value = amount,
             onValueChange = { text ->
                 amount = text.filter(Char::isDigit).take(4)
-                onSelect((amount.toLongOrNull() ?: 0L) * unit.minutes)
+                publish()
             },
             label = { Text(stringResource(R.string.field_amount)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = Modifier.fillMaxWidth(),
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ChipRow {
             AlertUnit.entries.forEach { option ->
-                FilterChip(
+                ToggleChip(
+                    label = stringResource(option.label),
                     selected = unit == option,
                     onClick = {
                         unit = option
-                        onSelect((amount.toLongOrNull() ?: 0L) * option.minutes)
+                        publish()
                     },
-                    label = { Text(stringResource(option.label)) },
+                    modifier = Modifier.weight(1f),
                 )
             }
         }

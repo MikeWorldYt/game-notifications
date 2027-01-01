@@ -1,9 +1,11 @@
 // Deadline inputs: date and time pickers plus a preview of the moment and alerts that will fire.
 package com.gamenotif.app.ui
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -17,7 +19,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.gamenotif.app.R
 import com.gamenotif.app.l10n.appLocale
-import com.gamenotif.core.TaskParams
 import java.time.DateTimeException
 import java.time.Instant
 import java.time.LocalDate
@@ -52,10 +53,12 @@ fun DeadlineFields(form: TaskForm, onChange: (TaskForm) -> Unit) {
         pickingTime = true
     }
     if (moment != null && !inPast) {
-        Text(stringResource(R.string.deadline_preview, moment.shown()))
-        val lead = java.time.Duration.ofMinutes(form.preAlertMinutes)
-        val alerts = TaskParams.Deadline.DEFAULT_ALERTS.let { if (lead.isZero || lead in it) it else it + lead }
-        Text(stringResource(R.string.deadline_alerts, alerts.joinToString(", ") { moment.minus(it).shown() }))
+        val alerts = form.deadlineAlerts().sortedDescending()
+        Column {
+            val style = MaterialTheme.typography.bodySmall
+            Text(stringResource(R.string.deadline_preview, moment.shown()), style = style)
+            Text(stringResource(R.string.deadline_alerts, alerts.joinToString(", ") { moment.minus(it).shown() }), style = style)
+        }
     }
 
     if (pickingDate) {

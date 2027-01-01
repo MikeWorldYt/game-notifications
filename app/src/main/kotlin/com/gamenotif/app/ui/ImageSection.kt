@@ -6,13 +6,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -21,7 +16,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.gamenotif.app.R
@@ -45,18 +39,15 @@ fun ImageSection(game: String, name: String, kind: String, imagePath: String?,on
             framing = true
         }
     }
-    OutlinedCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.image_title), style = MaterialTheme.typography.titleMedium)
-            ImagePreviewCard(game, imagePath, name, kind)
-            if (imagePath == null) {
-                OutlinedButton(onClick = pick) { Text(stringResource(R.string.image_choose)) }
-            } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { framing = true }) { Text(stringResource(R.string.image_adjust)) }
-                    OutlinedButton(onClick = pick) { Text(stringResource(R.string.image_change)) }
-                    TextButton(onClick = onRemove) { Text(stringResource(R.string.image_use_banner)) }
-                }
+    FormSection(stringResource(R.string.image_title)) {
+        ImagePreviewCard(game, imagePath, name, kind)
+        if (imagePath == null) {
+            OutlinedButton(onClick = pick) { Text(stringResource(R.string.image_choose)) }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = { framing = true }) { Text(stringResource(R.string.image_adjust)) }
+                OutlinedButton(onClick = pick) { Text(stringResource(R.string.image_change)) }
+                TextButton(onClick = onRemove) { Text(stringResource(R.string.image_use_banner)) }
             }
         }
     }

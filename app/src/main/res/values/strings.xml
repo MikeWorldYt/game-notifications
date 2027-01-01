@@ -76,11 +76,11 @@
     <string name="create_new_reminder">New reminder</string>
     <string name="create_other_game">Other game</string>
     <string name="edit_title">Edit reminder</string>
-    <string name="field_name">Name</string>
+    <string name="field_name">Title</string>
     <string name="field_game">Game</string>
     <string name="form_change_game">Change game</string>
     <string name="form_server">Server</string>
-    <string name="form_details">Details</string>
+    <string name="form_details">Reminder details</string>
     <string name="form_game_settings">Game settings</string>
     <string name="field_current_value">Current value</string>
     <string name="field_remind_at">Remind me at</string>
@@ -100,7 +100,6 @@
     <string name="deadline_alerts">Alerts: %1$s</string>
     <string name="pre_alert_label">Remind me before</string>
     <string name="pre_alert_custom">Custom</string>
-    <string name="pre_alert_off">Off</string>
     <string name="unit_minutes">minutes</string>
     <string name="unit_hours">hours</string>
     <string name="unit_days">days</string>
@@ -190,7 +189,6 @@
     <string name="settings_general">General</string>
     <string name="settings_notifications">Notifications</string>
     <string name="settings_snooze">Snooze for</string>
-    <string name="settings_snooze_summary">%1$s\nUsed when you tap Snooze on a reminder</string>
     <string name="snooze_custom">Custom</string>
     <string name="snooze_range">Between %1$d and %2$d minutes</string>
     <string name="settings_sleep">Sleep hours</string>
@@ -202,9 +200,7 @@
     <string name="sleep_note">Reminders stay silent during these hours so you can sleep. Rest well.</string>
     <string name="settings_time">Time</string>
     <string name="settings_zone">Time zone</string>
-    <string name="settings_zone_summary">%1$s\nUsed for the reset time of new custom reminders</string>
     <string name="zone_device">Device time zone</string>
-    <string name="zone_device_current">%1$s (%2$s)</string>
     <string name="zone_search">Search, e.g. Tokyo</string>
     <string name="zone_no_match">No matching zone</string>
 

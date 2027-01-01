@@ -116,7 +116,7 @@ private fun TaskForm.missingField(): String? = when (type) {
         "Maximum capacity" to rechargeCap,
         "Seconds per unit" to rechargeSecondsPerUnit,
     )
-}.plus("Name" to name).firstOrNull { it.second.isBlank() }?.first
+}.plus("Title" to name).firstOrNull { it.second.isBlank() }?.first
 
 private fun TaskForm.fieldErrors(): List<Int?> = when (type) {
     TaskType.RESET -> listOf(timeError(resetTime), zoneError(resetZone))

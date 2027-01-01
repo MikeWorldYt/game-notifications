@@ -19,15 +19,14 @@ class AlarmHandler(
         fire(task, now)
     }
 
-    suspend fun onPreAlert(taskId: String, now: Instant) {
+    suspend fun onPreAlert(taskId: String, due: Instant, now: Instant) {
         val task = activeTask(taskId) ?: return
         val fireAt = task.nextFireAt
         if (fireAt == null || !fireAt.isAfter(now)) return
-        // Quiet hours set after scheduling: rearming defers or drops the pre-alert.
-        if (quietHours.window.contains(now)) {
-            repository.rearm(task)
-            return
-        }
+        // Only one pre-alert is armed at a time; skipping past `due` keeps an early wake-up from repeating it.
+        repository.rearm(task, maxOf(now, due))
+        // Quiet hours set after scheduling drop this pre-alert.
+        if (quietHours.window.contains(now)) return
         notifier.showPreAlert(task, roundUpToMinute(Duration.between(now, fireAt)))
     }
 

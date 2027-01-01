@@ -23,7 +23,7 @@ class AlarmScheduler(private val context: Context, private val quietHours: Quiet
         val fireAt = effective(at, now)
         set(taskId, fireAt, pendingIntent(taskId, TASK_HOST))
         val preAt = preAlertAt?.takeIf { it.isAfter(now) }?.let { effective(it, now) }?.takeIf { it.isBefore(fireAt) }
-        if (preAt != null) set(taskId, preAt, pendingIntent(taskId, PRE_ALERT_HOST)) else cancelPreAlert(taskId)
+        if (preAt != null) set(taskId, preAt, pendingIntent(taskId, PRE_ALERT_HOST, preAt)) else cancelPreAlert(taskId)
     }
 
     fun scheduleSnooze(taskId: String, at: Instant) =
@@ -55,8 +55,9 @@ class AlarmScheduler(private val context: Context, private val quietHours: Quiet
     }
 
     // Host and task id live in the data URI so task, pre-alert and snooze alarms never replace each other.
-    private fun pendingIntent(taskId: String, host: String): PendingIntent {
+    private fun pendingIntent(taskId: String, host: String, due: Instant? = null): PendingIntent {
         val intent = Intent(context, AlarmReceiver::class.java).setData(Uri.parse("gamenotif://$host/$taskId"))
+        if (due != null) intent.putExtra(EXTRA_DUE, due.toEpochMilli())
         return PendingIntent.getBroadcast(
             context,
             0,
@@ -70,5 +71,6 @@ class AlarmScheduler(private val context: Context, private val quietHours: Quiet
         private const val TASK_HOST = "task"
         const val SNOOZE_HOST = "snooze"
         const val PRE_ALERT_HOST = "prealert"
+        const val EXTRA_DUE = "due"
     }
 }

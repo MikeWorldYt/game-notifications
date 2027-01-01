@@ -15,10 +15,14 @@ object NextFire {
         }
     }
 
-    fun preAlertAt(task: Task): Instant? {
-        val lead = task.params.preAlert
-        if (lead.isZero || lead.isNegative) return null
-        return task.nextFireAt?.minus(lead)
+    // Only the next one is returned; the caller asks again after it fires.
+    fun preAlertAt(task: Task, after: Instant): Instant? {
+        val fireAt = task.nextFireAt ?: return null
+        return task.params.preAlerts
+            .filter { it > Duration.ZERO }
+            .map { fireAt.minus(it) }
+            .filter { it.isAfter(after) }
+            .minOrNull()
     }
 
     fun resetNext(p: TaskParams.Reset, now: Instant): Instant {

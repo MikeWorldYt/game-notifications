@@ -21,7 +21,7 @@ import com.gamenotif.app.R
 import com.gamenotif.core.TaskType
 
 @Composable
-fun TaskParamsFields(form: TaskForm, fixedRate: Boolean, fixedReset: Boolean, onChange: (TaskForm) -> Unit) {
+fun TaskParamsFields(form: TaskForm, fixedReset: Boolean, onChange: (TaskForm) -> Unit) {
     when (form.type) {
         TaskType.RESET -> if (!fixedReset) ResetFields(form, onChange)
         TaskType.COOLDOWN -> CooldownFields(form, onChange)
@@ -39,21 +39,25 @@ fun TaskParamsFields(form: TaskForm, fixedRate: Boolean, fixedReset: Boolean, on
                 required = true,
                 ruleError = form.targetRangeError()?.let { stringResource(it) },
             ) { onChange(form.copy(rechargeTarget = it)) }
-            SectionLabel(stringResource(R.string.form_game_settings))
-            val capProblem = form.capError()?.let { stringResource(it) }
-            NumberField(stringResource(R.string.field_max_capacity), form.rechargeCap, required = true, ruleError = capProblem) {
-                onChange(form.copy(rechargeCap = it))
-            }
-            if (!fixedRate) {
-                NumberField(
-                    stringResource(R.string.field_seconds_per_unit),
-                    form.rechargeSecondsPerUnit,
-                    required = true,
-                    ruleError = form.secondsPerUnitError()?.let { stringResource(it) },
-                ) {
-                    onChange(form.copy(rechargeSecondsPerUnit = it))
-                }
-            }
+        }
+    }
+}
+
+@Composable
+fun RechargeGameFields(form: TaskForm, fixedRate: Boolean, onChange: (TaskForm) -> Unit) {
+    SubsectionLabel(stringResource(R.string.form_game_settings))
+    val capProblem = form.capError()?.let { stringResource(it) }
+    NumberField(stringResource(R.string.field_max_capacity), form.rechargeCap, required = true, ruleError = capProblem) {
+        onChange(form.copy(rechargeCap = it))
+    }
+    if (!fixedRate) {
+        NumberField(
+            stringResource(R.string.field_seconds_per_unit),
+            form.rechargeSecondsPerUnit,
+            required = true,
+            ruleError = form.secondsPerUnitError()?.let { stringResource(it) },
+        ) {
+            onChange(form.copy(rechargeSecondsPerUnit = it))
         }
     }
 }

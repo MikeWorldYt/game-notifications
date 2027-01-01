@@ -88,6 +88,25 @@ class NextFireTest {
     }
 
     @Test
+    fun preAlertsAreArmedOneAfterAnotherAndPastOnesSkipped() {
+        val fireAt = Instant.parse("2026-12-11T12:00:00Z")
+        val leads = listOf(Duration.ofMinutes(5), Duration.ofHours(1))
+        val task = Task(
+            id = "1", name = "Claim", game = "g", params = TaskParams.Cooldown(Duration.ofHours(3), leads),
+            state = TaskState.ACTIVE, nextFireAt = fireAt, lastCompletedAt = null, updatedAt = Instant.EPOCH,
+        )
+        val hourBefore = fireAt.minus(Duration.ofHours(1))
+        val fiveBefore = fireAt.minus(Duration.ofMinutes(5))
+
+        assertEquals(hourBefore, NextFire.preAlertAt(task, fireAt.minus(Duration.ofHours(2))))
+        assertEquals(fiveBefore, NextFire.preAlertAt(task, hourBefore))
+        assertEquals(fiveBefore, NextFire.preAlertAt(task, fireAt.minus(Duration.ofMinutes(30))))
+        assertNull(NextFire.preAlertAt(task, fiveBefore))
+        assertNull(NextFire.preAlertAt(task.copy(nextFireAt = null), Instant.EPOCH))
+        assertNull(NextFire.preAlertAt(task.copy(params = TaskParams.Cooldown(Duration.ofHours(3))), Instant.EPOCH))
+    }
+
+    @Test
     fun completedTaskHasNoFire() {
         val task = Task(
             id = "1", name = "Daily", game = "Blue Archive", params = blueArchive,

@@ -62,6 +62,24 @@ class TaskContractTest {
     }
 
     @Test
+    fun codecReadsSinglePreAlertAndKeepsItsKeyUntilThereAreSeveral() {
+        val one = TaskParams.Cooldown(Duration.ofHours(3), listOf(Duration.ofMinutes(15)))
+        val stored = """{"durationSeconds":10800,"preAlertSeconds":900}"""
+        assertEquals(one, TaskParamsCodec.decode(TaskType.COOLDOWN, stored))
+        assertEquals(stored, TaskParamsCodec.encode(one))
+
+        val several = one.copy(preAlerts = listOf(Duration.ofMinutes(5), Duration.ofHours(1)))
+        val encoded = TaskParamsCodec.encode(several)
+        assertEquals("""{"durationSeconds":10800,"preAlertsSeconds":[300,3600]}""", encoded)
+        assertEquals(several, TaskParamsCodec.decode(TaskType.COOLDOWN, encoded))
+        assertFailsWith<IllegalArgumentException> {
+            TaskParamsCodec.decode(TaskType.COOLDOWN, """{"durationSeconds":1,"preAlertsSeconds":[-1]}""")
+        }
+        val huge = """{"durationSeconds":10800,"preAlertSeconds":${Long.MAX_VALUE},"later":1}"""
+        assertEquals(one.copy(preAlerts = listOf(Duration.ofDays(365))), TaskParamsCodec.decode(TaskType.COOLDOWN, huge))
+    }
+
+    @Test
     fun claimAppliesPerTypeRule() {
         val cooldown = TaskActions.claim(task(TaskParams.Cooldown(Duration.ofHours(3))), now)
         assertEquals(now.plus(Duration.ofHours(3)), cooldown.nextFireAt)

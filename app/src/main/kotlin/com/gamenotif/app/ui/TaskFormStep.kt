@@ -61,47 +61,51 @@ fun TaskFormStep(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        FormField(stringResource(R.string.field_name), form.name, required = true) { onFormChange(form.copy(name = it)) }
-        val hints = preset?.nameHints.orEmpty()
-        if (hints.isNotEmpty()) NameHints(hints) { onFormChange(form.copy(name = it)) }
-        when {
-            onChangeGame == null -> GameRow(form.game, title, null)
-            game != null -> GameRow(game.name, title, onChangeGame)
-            else -> {
-                FormField(stringResource(R.string.field_game), form.game) { onFormChange(form.copy(game = it)) }
-                Text(title, style = MaterialTheme.typography.titleLarge)
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (onChangeGame == null) {
+                SectionTitle(gameHeading(form.game, title), Modifier.align(Alignment.CenterHorizontally))
+            }
+            FormField(stringResource(R.string.field_name), form.name, required = true) { onFormChange(form.copy(name = it)) }
+            val hints = preset?.nameHints.orEmpty()
+            if (hints.isNotEmpty()) NameHints(hints) { onFormChange(form.copy(name = it)) }
+            when {
+                onChangeGame == null -> Unit
+                game != null -> GameRow(game.name, title, onChangeGame)
+                else -> {
+                    FormField(stringResource(R.string.field_game), form.game) { onFormChange(form.copy(game = it)) }
+                    GameRow("", title, null)
+                }
             }
         }
-        if (preset != null && game != null && game.servers.isNotEmpty() && preset.values.usesServer()) {
-            SectionLabel(stringResource(R.string.form_server))
-            ServerChips(game.servers, serverIndex, onServerChange)
+        FormSection(stringResource(R.string.form_details)) {
+            if (preset != null && game != null && game.servers.isNotEmpty() && preset.values.usesServer()) {
+                SubsectionLabel(stringResource(R.string.form_server))
+                ServerChips(game.servers, serverIndex, onServerChange)
+            }
+            TaskParamsFields(form, fixedReset, onFormChange)
+            PreAlertField(form.preAlertMinutes) { onFormChange(form.copy(preAlertMinutes = it)) }
+            if (form.type == TaskType.RECHARGE) RechargeGameFields(form, fixedRate, onFormChange)
         }
-        SectionLabel(stringResource(R.string.form_details))
-        TaskParamsFields(form, fixedRate, fixedReset, onFormChange)
-        PreAlertField(form.preAlertMinutes) { onFormChange(form.copy(preAlertMinutes = it)) }
         ImageSection(game?.name ?: form.game, form.name, kind, imagePath, onImagePicked, onImageFramed, onImageRemoved)
         val sample = form.notificationSample(context, title, Instant.now())
         NotificationSection(notification, sample, imagePath, onNotificationChange)
     }
 }
 
-@Composable
-private fun GameRow(game: String, title: String, onChange: (() -> Unit)?) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        val heading = listOf(game.trim(), title).filter { it.isNotEmpty() }.joinToString(" • ")
-        Text(heading, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-        if (onChange != null) TextButton(onClick = onChange) { Text(stringResource(R.string.form_change_game)) }
-    }
-}
+private fun gameHeading(game: String, title: String): String =
+    listOf(game.trim(), title).filter { it.isNotEmpty() }.joinToString(" • ")
 
 @Composable
-internal fun SectionLabel(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(top = 4.dp),
-    )
+private fun GameRow(game: String, title: String, onChange: (() -> Unit)?) {
+    Row(Modifier.padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            gameHeading(game, title),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        if (onChange != null) TextButton(onClick = onChange) { Text(stringResource(R.string.form_change_game)) }
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)

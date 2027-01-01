@@ -74,11 +74,11 @@
     <string name="create_new_reminder">Nuevo recordatorio</string>
     <string name="create_other_game">Otro juego</string>
     <string name="edit_title">Editar recordatorio</string>
-    <string name="field_name">Nombre</string>
+    <string name="field_name">Título</string>
     <string name="field_game">Juego</string>
     <string name="form_change_game">Cambiar juego</string>
     <string name="form_server">Servidor</string>
-    <string name="form_details">Detalles</string>
+    <string name="form_details">Detalles del recordatorio</string>
     <string name="form_game_settings">Ajustes del juego</string>
     <string name="field_current_value">Valor actual</string>
     <string name="field_remind_at">Avisarme al llegar a</string>
@@ -98,7 +98,6 @@
     <string name="deadline_alerts">Avisos: %1$s</string>
     <string name="pre_alert_label">Avisarme antes</string>
     <string name="pre_alert_custom">Personalizado</string>
-    <string name="pre_alert_off">Nunca</string>
     <string name="unit_minutes">minutos</string>
     <string name="unit_hours">horas</string>
     <string name="unit_days">días</string>
@@ -188,7 +187,6 @@
     <string name="settings_general">General</string>
     <string name="settings_notifications">Notificaciones</string>
     <string name="settings_snooze">Posponer</string>
-    <string name="settings_snooze_summary">%1$s\nSe usa al posponer un recordatorio</string>
     <string name="snooze_custom">Personalizado</string>
     <string name="snooze_range">Entre %1$d y %2$d minutos</string>
     <string name="settings_sleep">Horas de sueño</string>
@@ -200,9 +198,7 @@
     <string name="sleep_note">Los recordatorios no suenan en este horario para que puedas dormir. Que descanses.</string>
     <string name="settings_time">Hora</string>
     <string name="settings_zone">Zona horaria</string>
-    <string name="settings_zone_summary">%1$s\nSe usa para la hora de reinicio de los nuevos recordatorios personalizados</string>
     <string name="zone_device">Zona horaria del dispositivo</string>
-    <string name="zone_device_current">%1$s (%2$s)</string>
     <string name="zone_search">Buscar, p. ej. Tokyo</string>
     <string name="zone_no_match">No hay zonas que coincidan</string>
 

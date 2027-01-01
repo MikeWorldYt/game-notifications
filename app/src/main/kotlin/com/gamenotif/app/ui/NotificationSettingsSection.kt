@@ -26,8 +26,7 @@ fun NotificationSettingsSection(
     var editingSleep by remember { mutableStateOf(false) }
 
     SettingsSection(stringResource(R.string.settings_notifications), divider = false) {
-        val snoozeSummary = stringResource(R.string.settings_snooze_summary, snoozeText(minutes))
-        SettingsNavRow(stringResource(R.string.settings_snooze), snoozeSummary, { editingSnooze = true })
+        SettingsNavRow(stringResource(R.string.settings_snooze), snoozeText(minutes), { editingSnooze = true })
         val sleepRow = stringResource(R.string.settings_sleep_summary, sleepSummary(window))
         SettingsNavRow(stringResource(R.string.settings_sleep), sleepRow, { editingSleep = true })
     }

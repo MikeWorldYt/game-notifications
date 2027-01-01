@@ -84,10 +84,10 @@ class TaskRepository(
         if (task.deleted) notificationPrefs.delete(task.id)
     }
 
-    fun rearm(task: Task) {
+    fun rearm(task: Task, after: Instant = Instant.now()) {
         val fireAt = task.nextFireAt
         if (!task.deleted && task.state == TaskState.ACTIVE && fireAt != null) {
-            scheduler.schedule(task.id, fireAt, NextFire.preAlertAt(task))
+            scheduler.schedule(task.id, fireAt, NextFire.preAlertAt(task, after))
         } else {
             scheduler.cancel(task.id)
         }
