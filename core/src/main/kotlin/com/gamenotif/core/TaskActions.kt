@@ -29,6 +29,13 @@ object TaskActions {
         }
     }
 
+    // The row and the instant as of its first notification: the earliest pre-alert, else the main alert once fired.
+    fun atFirstAlert(task: Task, now: Instant): Pair<Task, Instant> {
+        NextFire.preAlertAt(task, now)?.let { return task to it }
+        val fireAt = task.nextFireAt ?: return task to now
+        return schedule(task, fireAt) to fireAt
+    }
+
     // A task with nothing left to fire after `at` waits for the user instead of re-firing.
     fun schedule(task: Task, at: Instant): Task {
         val next = NextFire.compute(task, at)?.takeIf { it.isAfter(at) }

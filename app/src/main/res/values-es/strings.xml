@@ -125,13 +125,12 @@
     <string name="template_unknown_list">{%1$s} no existe. Usa %2$s</string>
 
     <!-- Image -->
-    <string name="image_title">Imagen</string>
+    <string name="image_title">Vista previa del banner</string>
     <string name="image_choose">Elegir imagen</string>
     <string name="image_adjust">Ajustar</string>
     <string name="image_change">Cambiar imagen</string>
-    <string name="image_use_banner">Usar banner del juego</string>
-    <string name="image_default_banner">Banner por defecto</string>
-    <string name="image_custom">Imagen personalizada</string>
+    <string name="image_use_default">Usar imagen por defecto</string>
+    <string name="image_preview_label">Vista previa</string>
     <string name="image_preview_name">Nombre del recordatorio</string>
     <string name="framer_title">Ajustar imagen</string>
     <string name="framer_hint">Arrastra para mover y pellizca para acercar. La esquina oscurecida se difumina detrás del texto de la tarjeta.</string>
@@ -151,6 +150,21 @@
     <string name="sound_custom">Sonido personalizado</string>
     <string name="sound_picker_title">Sonido del recordatorio</string>
     <string name="sound_picker_missing">No hay selector de sonido disponible</string>
+    <string name="sound_change">Cambiar</string>
+    <string name="sound_source_system">Sonidos del sistema</string>
+    <string name="sound_source_file">Archivo de audio del teléfono</string>
+    <string name="sound_source_link">Enlace de audio (HTTPS)</string>
+    <string name="sound_link_field">Enlace directo</string>
+    <string name="sound_download">Descargar</string>
+    <string name="sound_importing">Importando…</string>
+    <string name="sound_error_https">Usa un enlace directo https://</string>
+    <string name="sound_error_size">El audio pesa más de %1$d MB</string>
+    <string name="sound_error_audio">Eso no es un audio reproducible</string>
+    <string name="sound_error_http">La descarga falló (HTTP %1$d)</string>
+    <string name="sound_error_redirects">Demasiadas redirecciones</string>
+    <string name="sound_error_network">No se pudo descargar. Revisa el enlace y tu conexión</string>
+    <string name="sound_error_timeout">La descarga tardó demasiado</string>
+    <string name="sound_error_read">No se pudo leer el archivo</string>
     <string name="help_title">Texto de notificación personalizado</string>
     <string name="help_intro">Los marcadores entre llaves se sustituyen por los datos reales del recordatorio.</string>
     <string name="help_line">%1$s = %2$s, p. ej. %3$s</string>

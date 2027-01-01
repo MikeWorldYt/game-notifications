@@ -17,6 +17,7 @@ import com.gamenotif.app.data.SnoozeSettings
 import com.gamenotif.app.data.ZoneSettings
 import com.gamenotif.app.data.QuietWindow
 import com.gamenotif.app.data.ReminderImageStore
+import com.gamenotif.app.data.ReminderSoundStore
 import com.gamenotif.app.data.TaskRepository
 import com.gamenotif.app.hoyolab.HoyolabApi
 import com.gamenotif.app.hoyolab.HoyolabSync
@@ -42,9 +43,10 @@ class AppContainer(private val context: Context) {
     val languageSettings = LanguageSettings(context)
     private val scheduler = AlarmScheduler(context, quietHours)
     private val database = AppDatabase.build(context)
-    private val channels = NotificationChannels(context).also { it.ensureDefault() }
+    val sounds = ReminderSoundStore(context)
+    private val channels = NotificationChannels(context, sounds).also { it.ensureDefault() }
 
-    val notificationPrefs = NotificationPrefsRepository(database.notificationPrefsDao(), channels)
+    val notificationPrefs = NotificationPrefsRepository(database.notificationPrefsDao(), channels, sounds)
     val notifier = Notifier(context, channels, notificationPrefs, snoozeSettings) { database.taskDao().imagePath(it) }
     val repository = TaskRepository(database.taskDao(), scheduler, notificationPrefs)
     val images = ReminderImageStore(context)

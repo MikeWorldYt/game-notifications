@@ -123,6 +123,8 @@ class TasksViewModel(private val container: AppContainer) : ViewModel() {
         if (staged != original) container.images.delete(staged)
     }
 
+    fun pruneSounds() = launchLogged(TAG, "prune sounds") { container.notificationPrefs.pruneSounds() }
+
     // Called once the undo window is gone; a task restored or re-synced meanwhile keeps its image.
     fun purgeImage(id: String) = launchLogged(TAG, "purge image") {
         writes.withLock {

@@ -10,11 +10,13 @@ import android.net.Uri
 import android.util.Log
 import com.gamenotif.app.R
 import com.gamenotif.app.data.NotificationPrefs
+import com.gamenotif.app.data.ReminderSoundStore
+import com.gamenotif.app.data.importedSoundTitle
 import com.gamenotif.app.l10n.localized
 import java.io.IOException
 import java.security.MessageDigest
 
-class NotificationChannels(private val context: Context) {
+class NotificationChannels(private val context: Context, private val sounds: ReminderSoundStore) {
     private val manager = context.getSystemService(NotificationManager::class.java)
 
     fun ensureDefault() {
@@ -35,7 +37,7 @@ class NotificationChannels(private val context: Context) {
         val id = idFor(prefs)
         if (id == DEFAULT_ID) return DEFAULT_ID
         val uri = prefs.soundUri?.let(Uri::parse)
-        if (uri != null && !readable(uri)) return DEFAULT_ID
+        if (uri != null && !(readable(uri) && sounds.grantToSystem(uri))) return DEFAULT_ID
         if (manager.getNotificationChannel(id) == null) manager.createNotificationChannel(newChannel(id, uri))
         return id
     }
@@ -99,7 +101,7 @@ class NotificationChannels(private val context: Context) {
 }
 
 fun soundTitle(context: Context, uri: Uri): String? = try {
-    RingtoneManager.getRingtone(context, uri)?.getTitle(context)
+    importedSoundTitle(context, uri) ?: RingtoneManager.getRingtone(context, uri)?.getTitle(context)
 } catch (e: SecurityException) {
     Log.w("SoundTitle", "Could not read the title of $uri", e)
     null

@@ -127,13 +127,12 @@
     <string name="template_unknown_list">Unknown {%1$s} - use %2$s</string>
 
     <!-- Image -->
-    <string name="image_title">Image</string>
+    <string name="image_title">Banner preview</string>
     <string name="image_choose">Choose image</string>
     <string name="image_adjust">Adjust</string>
     <string name="image_change">Change image</string>
-    <string name="image_use_banner">Use game banner</string>
-    <string name="image_default_banner">Default banner</string>
-    <string name="image_custom">Custom image</string>
+    <string name="image_use_default">Use default image</string>
+    <string name="image_preview_label">Preview</string>
     <string name="image_preview_name">Reminder name</string>
     <string name="framer_title">Adjust image</string>
     <string name="framer_hint">Drag to move, pinch to zoom. The darkened corner fades out behind the card text.</string>
@@ -153,6 +152,21 @@
     <string name="sound_custom">Custom sound</string>
     <string name="sound_picker_title">Reminder sound</string>
     <string name="sound_picker_missing">No sound picker available</string>
+    <string name="sound_change">Change</string>
+    <string name="sound_source_system">System sounds</string>
+    <string name="sound_source_file">Audio file from phone</string>
+    <string name="sound_source_link">Audio link (HTTPS)</string>
+    <string name="sound_link_field">Direct link</string>
+    <string name="sound_download">Download</string>
+    <string name="sound_importing">Importing…</string>
+    <string name="sound_error_https">Use a direct https:// link</string>
+    <string name="sound_error_size">The audio is larger than %1$d MB</string>
+    <string name="sound_error_audio">That is not a playable audio file</string>
+    <string name="sound_error_http">Download failed (HTTP %1$d)</string>
+    <string name="sound_error_redirects">Too many redirects</string>
+    <string name="sound_error_network">Could not download. Check the link and your connection</string>
+    <string name="sound_error_timeout">The download took too long</string>
+    <string name="sound_error_read">Could not read the file</string>
     <string name="help_title">Custom notification text</string>
     <string name="help_intro">Placeholders in curly braces are replaced with the reminder\'s real values.</string>
     <string name="help_line">%1$s = %2$s, e.g. %3$s</string>

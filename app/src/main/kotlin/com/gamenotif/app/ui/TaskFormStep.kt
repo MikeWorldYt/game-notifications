@@ -86,7 +86,7 @@ fun TaskFormStep(
             PreAlertField(form.preAlertMinutes) { onFormChange(form.copy(preAlertMinutes = it)) }
             if (form.type == TaskType.RECHARGE) RechargeGameFields(form, fixedRate, onFormChange)
         }
-        ImageSection(game?.name ?: form.game, form.name, kind, imagePath, onImagePicked, onImageFramed, onImageRemoved)
+        ImageSection(game?.name ?: form.game, form, imagePath, onImagePicked, onImageFramed, onImageRemoved)
         val sample = form.notificationSample(context, title, Instant.now())
         NotificationSection(notification, sample, imagePath, onNotificationChange)
     }

@@ -27,6 +27,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Restored state may hold an unsaved form that still points at an unused sound.
+        if (savedInstanceState == null) viewModel.pruneSounds()
         setContent {
             GameNotifTheme {
                 GameNotifScreen(viewModel, syncViewModel, hoyolabViewModel, skportViewModel, updateViewModel)
