@@ -110,7 +110,7 @@ fun NotificationSection(
             Text(stringResource(R.string.custom_notification_image), modifier = Modifier.weight(1f))
             Switch(checked = prefs.useBannerImage, onCheckedChange = { onChange(prefs.copy(useBannerImage = it)) })
         }
-        TestButton(prefs, sample, imagePath)
+        ActionRow { TestButton(prefs, sample, imagePath) }
     }
 }
 
