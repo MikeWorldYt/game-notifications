@@ -135,7 +135,7 @@
     <string name="image_preview_label">Preview</string>
     <string name="image_preview_name">Reminder name</string>
     <string name="framer_title">Adjust image</string>
-    <string name="framer_hint">Drag to move, pinch to zoom. The darkened corner fades out behind the card text.</string>
+    <string name="framer_hint">Drag to move, pinch to zoom. Place the subject inside the outlined area: that is what the card shows, the rest fades behind the text.</string>
 
     <!-- Custom notification -->
     <string name="custom_notification_title">Custom Notification</string>

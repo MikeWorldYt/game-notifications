@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -27,6 +28,18 @@ const val CUT_TOP_X = 0.62f
 const val CUT_BOTTOM_X = 0.40f
 private const val FADE_WIDTH = 0.14f
 
+// Gradient across the cut: the first stop holds on and left of it, the last one from FADE_WIDTH past it.
+internal fun cutBrush(size: Size, vararg stops: Pair<Float, Color>): Brush {
+    // The unit normal of the cut points right-down.
+    val dx = (CUT_TOP_X - CUT_BOTTOM_X) * size.width
+    val len = hypot(size.height, dx)
+    val nx = size.height / len
+    val ny = dx / len
+    val cut = nx * CUT_TOP_X * size.width
+    val end = cut + FADE_WIDTH * size.width
+    return Brush.linearGradient(*stops, start = Offset(nx * cut, ny * cut), end = Offset(nx * end, ny * end))
+}
+
 @Composable
 fun BoxScope.TaskBannerBackdrop(game: String, imagePath: String?, cardColor: Color) {
     val image = bannerFor(game)
@@ -39,24 +52,8 @@ fun BoxScope.TaskBannerBackdrop(game: String, imagePath: String?, cardColor: Col
                 .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
                 .drawWithContent {
                     drawContent()
-                    // The unit normal of the cut points right-down; alpha is 0 on and left of the cut, so every
-                    // pixel of the layer's left edge is transparent.
-                    val w = size.width
-                    val h = size.height
-                    val dx = (CUT_TOP_X - CUT_BOTTOM_X) * w
-                    val len = hypot(h, dx)
-                    val nx = h / len
-                    val ny = dx / len
-                    val cut = (nx * CUT_TOP_X * w)
-                    val end = cut + FADE_WIDTH * w
                     drawRect(
-                        Brush.linearGradient(
-                            0f to Color.Transparent,
-                            0.5f to Color.Black.copy(alpha = 0.55f),
-                            1f to Color.Black,
-                            start = Offset(nx * cut, ny * cut),
-                            end = Offset(nx * end, ny * end),
-                        ),
+                        cutBrush(size, 0f to Color.Transparent, 0.5f to Color.Black.copy(alpha = 0.55f), 1f to Color.Black),
                         blendMode = BlendMode.DstIn,
                     )
                 },

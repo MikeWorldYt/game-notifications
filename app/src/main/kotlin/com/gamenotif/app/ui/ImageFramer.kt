@@ -1,4 +1,4 @@
-// Full-screen editor that frames a picture to the card banner's shape, with the card's diagonal cut as a hint.
+// Full-screen editor that frames a picture to the card banner's shape, marking the zone the card shows.
 package com.gamenotif.app.ui
 
 import android.graphics.BitmapFactory
@@ -29,30 +29,29 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.gamenotif.app.R
 import com.gamenotif.app.data.BANNER_ASPECT
 import com.gamenotif.app.data.ImageCrop
+import com.gamenotif.app.data.drawBannerPicture
 import com.gamenotif.app.data.sourceFileFor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlin.math.max
-import kotlin.math.roundToInt
 
 private const val TAG = "ImageFramer"
 private const val MAX_ZOOM = 6f
+private val SNAP = 8.dp
 
 @Composable
 fun ImageFramer(path: String, onCancel: () -> Unit, onDone: (ImageCrop) -> Unit) {
@@ -61,11 +60,14 @@ fun ImageFramer(path: String, onCancel: () -> Unit, onDone: (ImageCrop) -> Unit)
             BitmapFactory.decodeFile(sourceFileFor(path).path)?.asImageBitmap().also { if (it == null) Log.w(TAG, "Unreadable image $path") }
         }
     }
-    // Pan is the image center's shift from the frame center, in frame pixels; zoom is relative to covering the frame.
+    // Zoom is relative to covering the frame.
     var zoom by remember(path) { mutableFloatStateOf(1f) }
     var pan by remember(path) { mutableStateOf(Offset.Zero) }
     var frame by remember { mutableStateOf(Size.Zero) }
-    val cutColor = Color.Black.copy(alpha = 0.55f)
+    val cardColor = MaterialTheme.colorScheme.surfaceContainerHigh
+    val outline = MaterialTheme.colorScheme.primary
+    val snap = with(LocalDensity.current) { SNAP.toPx() }
+    fun sizeAt(image: ImageBitmap) = (frameCover(frame, image.width, image.height) * zoom).let { Size(image.width * it, image.height * it) }
 
     Dialog(onDismissRequest = onCancel, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize()) {
@@ -86,58 +88,35 @@ fun ImageFramer(path: String, onCancel: () -> Unit, onDone: (ImageCrop) -> Unit)
                             .onSizeChanged { frame = Size(it.width.toFloat(), it.height.toFloat()) }
                             .pointerInput(bitmap) {
                                 detectTransformGestures { centroid, drag, gestureZoom, _ ->
-                                    val newZoom = (zoom * gestureZoom).coerceIn(1f, MAX_ZOOM)
+                                    val lowest = minZoom(frame, bitmap.width, bitmap.height)
+                                    val newZoom = (zoom * gestureZoom).coerceIn(lowest, MAX_ZOOM)
                                     val around = centroid - Offset(frame.width / 2, frame.height / 2)
                                     val moved = (pan - around) * (newZoom / zoom) + around + drag
                                     zoom = newZoom
-                                    pan = clampPan(moved, frame, bitmap, cover(bitmap, frame) * newZoom)
+                                    pan = clampPan(moved, frame, sizeAt(bitmap))
                                 }
                             },
                     ) {
-                        val total = cover(bitmap, frame) * zoom
-                        val w = bitmap.width * total
-                        val h = bitmap.height * total
-                        drawImage(
-                            bitmap,
-                            dstOffset = IntOffset(((size.width - w) / 2 + pan.x).roundToInt(), ((size.height - h) / 2 + pan.y).roundToInt()),
-                            dstSize = IntSize(w.roundToInt(), h.roundToInt()),
-                        )
-                        val cut = Path().apply {
-                            moveTo(0f, 0f)
-                            lineTo(CUT_TOP_X * size.width, 0f)
-                            lineTo(CUT_BOTTOM_X * size.width, size.height)
-                            lineTo(0f, size.height)
-                            close()
-                        }
-                        drawPath(cut, cutColor)
-                        drawPath(cut, Color.White.copy(alpha = 0.6f), style = Stroke(width = 1.dp.toPx()))
+                        val picture = sizeAt(bitmap)
+                        val bounds = pictureBounds(size, picture, snapPan(pan, size, picture, snap))
+                        drawRect(cardColor)
+                        drawIntoCanvas { it.nativeCanvas.drawBannerPicture(bitmap.asAndroidBitmap(), bounds, size.width, size.height) }
+                        drawZoneGuide(cardColor, outline)
                     }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                     TextButton(onClick = onCancel) { Text(stringResource(R.string.action_cancel)) }
                     Button(
                         enabled = bitmap != null && frame.width > 0f,
-                        onClick = { bitmap?.let { onDone(cropOf(frame, it, cover(it, frame) * zoom, pan)) } },
+                        onClick = {
+                            bitmap?.let {
+                                val total = frameCover(frame, it.width, it.height) * zoom
+                                onDone(cropOf(frame, it.width, it.height, total, snapPan(pan, frame, sizeAt(it), snap)))
+                            }
+                        },
                     ) { Text(stringResource(R.string.action_done)) }
                 }
             }
         }
     }
-}
-
-private fun cover(image: ImageBitmap, frame: Size) = max(frame.width / image.width, frame.height / image.height)
-
-// Keeps the frame fully inside the scaled image so no empty space shows.
-private fun clampPan(pan: Offset, frame: Size, image: ImageBitmap, total: Float): Offset {
-    val maxX = ((image.width * total - frame.width) / 2).coerceAtLeast(0f)
-    val maxY = ((image.height * total - frame.height) / 2).coerceAtLeast(0f)
-    return Offset(pan.x.coerceIn(-maxX, maxX), pan.y.coerceIn(-maxY, maxY))
-}
-
-private fun cropOf(frame: Size, image: ImageBitmap, total: Float, pan: Offset): ImageCrop {
-    val centerX = image.width / 2f - pan.x / total
-    val centerY = image.height / 2f - pan.y / total
-    val halfW = frame.width / 2 / total
-    val halfH = frame.height / 2 / total
-    return ImageCrop(centerX - halfW, centerY - halfH, centerX + halfW, centerY + halfH)
 }

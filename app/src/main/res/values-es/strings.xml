@@ -133,7 +133,7 @@
     <string name="image_preview_label">Vista previa</string>
     <string name="image_preview_name">Nombre del recordatorio</string>
     <string name="framer_title">Ajustar imagen</string>
-    <string name="framer_hint">Arrastra para mover y pellizca para acercar. La esquina oscurecida se difumina detrás del texto de la tarjeta.</string>
+    <string name="framer_hint">Arrastra para mover y pellizca para acercar. Coloca lo importante dentro del área marcada: es lo que muestra la tarjeta, el resto se difumina detrás del texto.</string>
 
     <!-- Custom notification -->
     <string name="custom_notification_title">Notificación personalizada</string>
