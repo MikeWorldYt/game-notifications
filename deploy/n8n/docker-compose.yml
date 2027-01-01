@@ -1,0 +1,35 @@
+# Runs n8n on the VPS as its own project, apart from the GameNotif stack.
+name: n8n
+
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:3.7.9
+    restart: unless-stopped
+    environment:
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?set N8N_ENCRYPTION_KEY}
+      N8N_HOST: ${N8N_HOST:-localhost}
+      N8N_PROTOCOL: ${N8N_PROTOCOL:-http}
+      # WEBHOOK_URL is deprecated in favor of this name
+      N8N_WEBHOOK_URL: ${N8N_WEBHOOK_URL:-http://localhost:5678/}
+      N8N_PROXY_HOPS: ${N8N_PROXY_HOPS:-0}
+      # Chrome and Firefox accept secure cookies on http://localhost; Safari needs false over the tunnel
+      N8N_SECURE_COOKIE: ${N8N_SECURE_COOKIE:-true}
+      GENERIC_TIMEZONE: UTC
+      TZ: UTC
+    extra_hosts:
+      # Lets the SSH nodes reach the VPS that hosts this container
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:5678:5678"
+    volumes:
+      - data:/home/node/.n8n
+    healthcheck:
+      # Node is used because the image is not guaranteed to ship wget or curl
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5678/healthz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  data:

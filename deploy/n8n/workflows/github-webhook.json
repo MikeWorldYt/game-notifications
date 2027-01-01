@@ -1,0 +1,404 @@
+{
+  "name": "GameNotif - GitHub webhook",
+  "nodes": [
+    {
+      "id": "832f11ee-ce0f-5888-852f-d1b2563e20ab",
+      "name": "GitHub webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "gamenotif-github",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "webhookId": "4cc13892-26ef-55a1-b927-59fdd014698c"
+    },
+    {
+      "id": "c6f97544-1e29-5629-a2ad-6c22bb973df7",
+      "name": "Sign raw body",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "action": "hmac",
+        "binaryData": true,
+        "binaryPropertyName": "data",
+        "type": "SHA256",
+        "dataPropertyName": "signature",
+        "encoding": "hex"
+      },
+      "credentials": {
+        "crypto": {
+          "id": "REPLACE",
+          "name": "GitHub webhook secret"
+        }
+      }
+    },
+    {
+      "id": "0ea32289-6c49-5de1-a120-3129aacde666",
+      "name": "Signature matches",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0632df60-11f0-5a91-a13d-4f51e1fcb347",
+              "leftValue": "={{ $json.headers['x-hub-signature-256'] === 'sha256=' + $json.signature }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "8bd72ee3-ac9d-54d3-97bd-10564c0adf99",
+      "name": "Build failed",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        100
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2f121873-054d-5b39-9589-370067f57bc0",
+              "leftValue": "={{ $json.headers['x-github-event'] === 'workflow_run' && $json.body.action === 'completed' && $json.body.workflow_run?.conclusion === 'failure' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "6a7687f3-adca-5ad4-bb92-ee0ce621ea5c",
+      "name": "Notify failed build",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        100
+      ],
+      "parameters": {
+        "chatId": "REPLACE_TELEGRAM_CHAT_ID",
+        "text": "={{ String('Build FAILED: ' + $json.body.workflow_run.name + ' on ' + $json.body.workflow_run.head_branch + '\\n' + $json.body.workflow_run.html_url).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE",
+          "name": "Telegram bot"
+        }
+      }
+    },
+    {
+      "id": "729b04e0-2aae-54bf-a6bb-841e0d18faf6",
+      "name": "Release published",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ce9a919d-1f80-56e0-a402-92879e4a0b2e",
+              "leftValue": "={{ $json.headers['x-github-event'] === 'release' && $json.body.action === 'published' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "d86f4275-5cfe-5348-8e80-0131f153813f",
+      "name": "Notify release",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        300
+      ],
+      "parameters": {
+        "chatId": "REPLACE_TELEGRAM_CHAT_ID",
+        "text": "={{ String('Release published: ' + $json.body.release.tag_name + '\\n' + $json.body.release.html_url).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE",
+          "name": "Telegram bot"
+        }
+      }
+    },
+    {
+      "id": "074d3e33-b483-5917-974d-1b85cf9a63fc",
+      "name": "Release built",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        500
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0673086a-a5e8-543c-8833-34ea71021142",
+              "leftValue": "={{ $json.headers['x-github-event'] === 'workflow_run' && $json.body.action === 'completed' && $json.body.workflow_run?.conclusion === 'success' && $json.body.workflow_run.name === 'Release' && $json.body.workflow_run.event === 'push' && /^v\\d+\\.\\d+\\.\\d+$/.test($json.body.workflow_run.head_branch) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f8690d04-98b0-5e70-ab70-b00a761be628",
+      "name": "Version",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        500
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f2915bdc-312f-53fd-b410-52fa1bd841a1",
+              "name": "version",
+              "value": "={{ $json.body.workflow_run.head_branch.slice(1) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "3f6329b4-c9d7-58b6-87be-2c994c46dd75",
+      "name": "Deploy over SSH",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        500
+      ],
+      "parameters": {
+        "authentication": "privateKey",
+        "command": "={{ $json.version }}",
+        "cwd": "/"
+      },
+      "credentials": {
+        "sshPrivateKey": {
+          "id": "REPLACE",
+          "name": "VPS deploy key"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "a34eb2d7-e973-52c3-a16e-6295616c6ba7",
+      "name": "Notify deploy",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1320,
+        500
+      ],
+      "parameters": {
+        "chatId": "REPLACE_TELEGRAM_CHAT_ID",
+        "text": "={{ String(($json.code === 0 ? 'Deploy OK' : 'Deploy FAILED (exit ' + ($json.code ?? 'no connection') + ')') + ' for ' + $('Version').first().json.version + '\\n' + ($json.stdout || String($json.stderr || $json.error || '').slice(-1000))).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE",
+          "name": "Telegram bot"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "GitHub webhook": {
+      "main": [
+        [
+          {
+            "node": "Sign raw body",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sign raw body": {
+      "main": [
+        [
+          {
+            "node": "Signature matches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Signature matches": {
+      "main": [
+        [
+          {
+            "node": "Build failed",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Release published",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Release built",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build failed": {
+      "main": [
+        [
+          {
+            "node": "Notify failed build",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Release published": {
+      "main": [
+        [
+          {
+            "node": "Notify release",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Release built": {
+      "main": [
+        [
+          {
+            "node": "Version",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Version": {
+      "main": [
+        [
+          {
+            "node": "Deploy over SSH",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deploy over SSH": {
+      "main": [
+        [
+          {
+            "node": "Notify deploy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

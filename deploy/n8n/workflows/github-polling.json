@@ -1,0 +1,382 @@
+{
+  "name": "GameNotif - GitHub polling",
+  "nodes": [
+    {
+      "id": "8829e42b-e3c7-5990-bff1-a1192e9ac2f4",
+      "name": "Every 5 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "b8e2f0a3-e5f9-500e-9203-12626ece8980",
+      "name": "List runs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "url": "https://api.github.com/repos/MikeWorldYt/game-notifications/actions/runs?status=completed&per_page=20",
+        "options": {}
+      }
+    },
+    {
+      "id": "a3107d13-52b6-577d-bd4e-e7e1f55535cd",
+      "name": "Split runs",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "fieldToSplitOut": "workflow_runs",
+        "options": {}
+      }
+    },
+    {
+      "id": "a3ae3ff8-393c-524b-89fa-6a42432146b5",
+      "name": "Only new runs",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "logic": "removeItemsWithAlreadySeenKeyValues",
+        "dedupeValue": "={{ $json.id + '-' + $json.run_attempt }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "8bd72ee3-ac9d-54d3-97bd-10564c0adf99",
+      "name": "Build failed",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        150
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2f121873-054d-5b39-9589-370067f57bc0",
+              "leftValue": "={{ $json.conclusion === 'failure' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "6a7687f3-adca-5ad4-bb92-ee0ce621ea5c",
+      "name": "Notify failed build",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1100,
+        150
+      ],
+      "parameters": {
+        "chatId": "REPLACE_TELEGRAM_CHAT_ID",
+        "text": "={{ String('Build FAILED: ' + $json.name + ' on ' + $json.head_branch + '\\n' + $json.html_url).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE",
+          "name": "Telegram bot"
+        }
+      }
+    },
+    {
+      "id": "074d3e33-b483-5917-974d-1b85cf9a63fc",
+      "name": "Release built",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        450
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0673086a-a5e8-543c-8833-34ea71021142",
+              "leftValue": "={{ $json.conclusion === 'success' && $json.name === 'Release' && $json.event === 'push' && /^v\\d+\\.\\d+\\.\\d+$/.test($json.head_branch) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c324b2d5-c53b-5796-bcb8-301367d19b76",
+      "name": "Newest only",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        450
+      ],
+      "parameters": {
+        "maxItems": 1
+      }
+    },
+    {
+      "id": "d86f4275-5cfe-5348-8e80-0131f153813f",
+      "name": "Notify release",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1320,
+        300
+      ],
+      "parameters": {
+        "chatId": "REPLACE_TELEGRAM_CHAT_ID",
+        "text": "={{ String('Release published: ' + $json.head_branch + '\\nhttps://github.com/MikeWorldYt/game-notifications/releases/tag/' + $json.head_branch).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE",
+          "name": "Telegram bot"
+        }
+      }
+    },
+    {
+      "id": "f8690d04-98b0-5e70-ab70-b00a761be628",
+      "name": "Version",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1320,
+        450
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f2915bdc-312f-53fd-b410-52fa1bd841a1",
+              "name": "version",
+              "value": "={{ $json.head_branch.slice(1) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "3f6329b4-c9d7-58b6-87be-2c994c46dd75",
+      "name": "Deploy over SSH",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        450
+      ],
+      "parameters": {
+        "authentication": "privateKey",
+        "command": "={{ $json.version }}",
+        "cwd": "/"
+      },
+      "credentials": {
+        "sshPrivateKey": {
+          "id": "REPLACE",
+          "name": "VPS deploy key"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "a34eb2d7-e973-52c3-a16e-6295616c6ba7",
+      "name": "Notify deploy",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1760,
+        450
+      ],
+      "parameters": {
+        "chatId": "REPLACE_TELEGRAM_CHAT_ID",
+        "text": "={{ String(($json.code === 0 ? 'Deploy OK' : 'Deploy FAILED (exit ' + ($json.code ?? 'no connection') + ')') + ' for ' + $('Version').first().json.version + '\\n' + ($json.stdout || String($json.stderr || $json.error || '').slice(-1000))).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE",
+          "name": "Telegram bot"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every 5 minutes": {
+      "main": [
+        [
+          {
+            "node": "List runs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List runs": {
+      "main": [
+        [
+          {
+            "node": "Split runs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split runs": {
+      "main": [
+        [
+          {
+            "node": "Only new runs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only new runs": {
+      "main": [
+        [
+          {
+            "node": "Build failed",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Release built",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build failed": {
+      "main": [
+        [
+          {
+            "node": "Notify failed build",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Release built": {
+      "main": [
+        [
+          {
+            "node": "Newest only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Newest only": {
+      "main": [
+        [
+          {
+            "node": "Notify release",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Version",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Version": {
+      "main": [
+        [
+          {
+            "node": "Deploy over SSH",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deploy over SSH": {
+      "main": [
+        [
+          {
+            "node": "Notify deploy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

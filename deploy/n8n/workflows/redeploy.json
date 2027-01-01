@@ -1,0 +1,204 @@
+{
+  "name": "GameNotif - Redeploy version",
+  "nodes": [
+    {
+      "id": "dbb41038-c2ad-5b1b-afd1-63e185782022",
+      "name": "Ask version",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "authentication": "n8nUserAuth",
+        "formTitle": "Redeploy version",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Version (X.Y.Z)",
+              "fieldName": "version",
+              "fieldType": "text",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "webhookId": "7b1d2c5e-9a43-4f0b-8c6a-2e5d1f3a9b70"
+    },
+    {
+      "id": "5c0e8a14-6f2b-4d39-9b7e-1a4c3f8d2e61",
+      "name": "Valid version",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a9d3f6b2-1c84-4e57-8a0d-6b2f9c4e7d15",
+              "leftValue": "={{ /^\\d+\\.\\d+\\.\\d+$/.test($json.version) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f8690d04-98b0-5e70-ab70-b00a761be628",
+      "name": "Version",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f2915bdc-312f-53fd-b410-52fa1bd841a1",
+              "name": "version",
+              "value": "={{ $json.version }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "e2f7b9c1-3d56-4a82-b1e4-8c7a5d0f6294",
+      "name": "Reject version",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        440,
+        480
+      ],
+      "parameters": {
+        "errorMessage": "Invalid version: expected X.Y.Z"
+      }
+    },
+    {
+      "id": "3f6329b4-c9d7-58b6-87be-2c994c46dd75",
+      "name": "Deploy over SSH",
+      "type": "n8n-nodes-base.ssh",
+      "typeVersion": 1,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "authentication": "privateKey",
+        "command": "={{ $json.version }}",
+        "cwd": "/"
+      },
+      "credentials": {
+        "sshPrivateKey": {
+          "id": "REPLACE",
+          "name": "VPS deploy key"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "a34eb2d7-e973-52c3-a16e-6295616c6ba7",
+      "name": "Notify deploy",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        300
+      ],
+      "parameters": {
+        "chatId": "REPLACE_TELEGRAM_CHAT_ID",
+        "text": "={{ String(($json.code === 0 ? 'Deploy OK' : 'Deploy FAILED (exit ' + ($json.code ?? 'no connection') + ')') + ' for ' + $('Version').first().json.version + '\\n' + ($json.stdout || String($json.stderr || $json.error || '').slice(-1000))).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE",
+          "name": "Telegram bot"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Ask version": {
+      "main": [
+        [
+          {
+            "node": "Valid version",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid version": {
+      "main": [
+        [
+          {
+            "node": "Version",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject version",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Version": {
+      "main": [
+        [
+          {
+            "node": "Deploy over SSH",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deploy over SSH": {
+      "main": [
+        [
+          {
+            "node": "Notify deploy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

@@ -7,3 +7,6 @@ build/
 .idea/
 !.env.example
 .ant/
+deploy/backups/
+deploy/.deployed-version
+deploy/.deploy.lock
