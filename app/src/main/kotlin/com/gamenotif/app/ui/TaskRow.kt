@@ -11,7 +11,6 @@ import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -81,15 +80,15 @@ fun TaskRow(
                 Row(Modifier.align(Alignment.TopEnd)) {
                     if (done) {
                         IconButton(onClick = {}, enabled = false) {
-                            Icon(Icons.Filled.CheckCircle, contentDescription = stringResource(R.string.card_done_this_cycle), tint = statusColor(TaskTone.DONE))
+                            OverlayIcon(Icons.Filled.CheckCircle, stringResource(R.string.card_done_this_cycle), statusColor(TaskTone.DONE))
                         }
                     } else if (task.state != TaskState.COMPLETED) {
                         IconButton(onClick = claim, enabled = !locked) {
-                            Icon(Icons.Outlined.CheckCircle, contentDescription = stringResource(R.string.card_mark_done), tint = Color.White.copy(alpha = if (locked) 0.35f else 1f))
+                            OverlayIcon(Icons.Outlined.CheckCircle, stringResource(R.string.card_mark_done), Color.White.copy(alpha = if (locked) 0.35f else 1f))
                         }
                     }
                     IconButton(onClick = delete) {
-                        Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.card_delete, task.name), tint = Color.White)
+                        OverlayIcon(Icons.Outlined.Delete, stringResource(R.string.card_delete, task.name), Color.White)
                     }
                 }
             }

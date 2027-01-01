@@ -2,67 +2,45 @@
 package com.gamenotif.app.ui
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import kotlin.math.hypot
-
-// The cut runs from CUT_TOP_X at the top edge to CUT_BOTTOM_X at the bottom edge, as fractions of the card width.
-const val CUT_TOP_X = 0.62f
-const val CUT_BOTTOM_X = 0.40f
-private const val FADE_WIDTH = 0.14f
-
-// Gradient across the cut: the first stop holds on and left of it, the last one from FADE_WIDTH past it.
-internal fun cutBrush(size: Size, vararg stops: Pair<Float, Color>): Brush {
-    // The unit normal of the cut points right-down.
-    val dx = (CUT_TOP_X - CUT_BOTTOM_X) * size.width
-    val len = hypot(size.height, dx)
-    val nx = size.height / len
-    val ny = dx / len
-    val cut = nx * CUT_TOP_X * size.width
-    val end = cut + FADE_WIDTH * size.width
-    return Brush.linearGradient(*stops, start = Offset(nx * cut, ny * cut), end = Offset(nx * end, ny * end))
-}
+import com.gamenotif.app.data.BANNER_ASPECT
 
 @Composable
-fun BoxScope.TaskBannerBackdrop(game: String, imagePath: String?, cardColor: Color) {
+fun BoxScope.TaskBannerBackdrop(game: String, imagePath: String?) {
     val image = bannerFor(game)
     val custom = rememberFileImage(imagePath)
     // matchParentSize: a plain fillMaxHeight would wrap the image's intrinsic height inside a wrapping parent.
     Box(Modifier.matchParentSize()) {
+        // As tall as the card and right-aligned, so the cut crosses the picture exactly where the framer shows it.
         Box(
             Modifier
-                .matchParentSize()
+                .fillMaxSize()
+                .wrapContentWidth(Alignment.End, unbounded = true)
+                .aspectRatio(BANNER_ASPECT, matchHeightConstraintsFirst = true)
                 .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
                 .drawWithContent {
                     drawContent()
-                    drawRect(
-                        cutBrush(size, 0f to Color.Transparent, 0.5f to Color.Black.copy(alpha = 0.55f), 1f to Color.Black),
-                        blendMode = BlendMode.DstIn,
-                    )
+                    drawCutFade()
                 },
         ) {
             if (custom != null) {
                 Image(
                     bitmap = custom,
                     contentDescription = null,
-                    contentScale = ContentScale.Crop,
+                    // A picture framed short of the left side is narrower than the box.
+                    contentScale = ContentScale.FillHeight,
                     alignment = Alignment.CenterEnd,
                     modifier = Modifier.fillMaxSize(),
                 )
@@ -77,20 +55,6 @@ fun BoxScope.TaskBannerBackdrop(game: String, imagePath: String?, cardColor: Col
             } else {
                 AccentBackdrop(game)
             }
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .fillMaxHeight(0.45f)
-                    .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.45f), Color.Transparent))),
-            )
         }
-        // Outside the fade mask so the whole bottom row stays readable; card-colored for both themes.
-        Box(
-            Modifier
-                .align(Alignment.BottomEnd)
-                .fillMaxWidth()
-                .fillMaxHeight(0.7f)
-                .background(Brush.verticalGradient(listOf(Color.Transparent, cardColor.copy(alpha = 0.9f)))),
-        )
     }
 }

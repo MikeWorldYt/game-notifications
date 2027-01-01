@@ -156,25 +156,27 @@ private fun DoneRow(
     ) {
         // fillMaxWidth: a wrapping Box would shrink the banner backdrop (matchParentSize) to the text width.
         Box(Modifier.fillMaxWidth().heightIn(min = ROW_MIN_HEIGHT)) {
-            TaskBannerBackdrop(task.game, imagePath, cardColor)
-            Column(
-                Modifier
-                    .align(Alignment.CenterStart)
-                    .fillMaxWidth(NAME_FRACTION)
-                    .padding(start = 20.dp, top = 12.dp, bottom = 12.dp),
-            ) {
-                Text(task.name, style = MaterialTheme.typography.titleMedium)
-                task.lastCompletedAt?.let {
-                    Text(stringResource(R.string.done_at, absoluteText(LocalContext.current, it)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            TaskBannerBackdrop(task.game, imagePath)
+            TextHalo(cardColor) {
+                Column(
+                    Modifier
+                        .align(Alignment.CenterStart)
+                        .fillMaxWidth(NAME_FRACTION)
+                        .padding(start = 20.dp, top = 12.dp, bottom = 12.dp),
+                ) {
+                    Text(task.name, style = MaterialTheme.typography.titleMedium)
+                    task.lastCompletedAt?.let {
+                        Text(stringResource(R.string.done_at, absoluteText(LocalContext.current, it)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    if (hiddenFromHome) TextButton(onClick = { onShow(task.id) }) { Text(stringResource(R.string.done_show)) }
                 }
-                if (hiddenFromHome) TextButton(onClick = { onShow(task.id) }) { Text(stringResource(R.string.done_show)) }
             }
             Row(Modifier.align(Alignment.CenterEnd).padding(end = 4.dp)) {
                 IconButton(onClick = { onReopen(task) }) {
-                    Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.done_reopen), tint = Color.White)
+                    OverlayIcon(Icons.Outlined.Refresh, stringResource(R.string.done_reopen), Color.White)
                 }
                 IconButton(onClick = { onDelete(task) }) {
-                    Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.card_delete, task.name), tint = Color.White)
+                    OverlayIcon(Icons.Outlined.Delete, stringResource(R.string.card_delete, task.name), Color.White)
                 }
             }
         }

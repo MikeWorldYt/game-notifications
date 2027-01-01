@@ -47,42 +47,44 @@ fun BoxScope.TaskCardContent(
     done: Boolean = false,
 ) {
     val accent = statusColor(tone)
-    TaskBannerBackdrop(game, imagePath, MaterialTheme.colorScheme.surfaceContainerHigh)
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .drawBehind { drawRect(accent, size = Size(ACCENT_WIDTH.toPx(), size.height)) }
-            .padding(start = 20.dp, top = 12.dp, end = 4.dp, bottom = 16.dp),
-    ) {
-        Column(modifier = Modifier.fillMaxWidth(HEADER_FRACTION)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                // The banner already identifies the game; only games without one need the name.
-                if (bannerFor(game) == null) {
-                    Text(
-                        game.trim(),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
+    TaskBannerBackdrop(game, imagePath)
+    TextHalo(MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .drawBehind { drawRect(accent, size = Size(ACCENT_WIDTH.toPx(), size.height)) }
+                .padding(start = 20.dp, top = 12.dp, end = 4.dp, bottom = 16.dp),
+        ) {
+            Column(modifier = Modifier.fillMaxWidth(HEADER_FRACTION)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // The banner already identifies the game; only games without one need the name.
+                    if (bannerFor(game) == null) {
+                        Text(
+                            game.trim(),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                    }
+                    if (task?.state == TaskState.COMPLETED) StatusPill(task.state)
                 }
-                if (task?.state == TaskState.COMPLETED) StatusPill(task.state)
+                Text(name, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(type.labelRes()),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (task != null) {
+                    Spacer(Modifier.height(8.dp))
+                    NextFireText(task, now, done, toneTextColor(tone))
+                }
             }
-            Text(name, style = MaterialTheme.typography.titleMedium)
-            Text(
-                stringResource(type.labelRes()),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (task != null) {
-                Spacer(Modifier.height(8.dp))
-                NextFireText(task, now, done, toneTextColor(tone))
+            (task?.params as? TaskParams.Recharge)?.let {
+                Spacer(Modifier.height(12.dp))
+                Box(Modifier.padding(end = 16.dp)) { RechargeProgress(it, now) }
             }
-        }
-        (task?.params as? TaskParams.Recharge)?.let {
-            Spacer(Modifier.height(12.dp))
-            Box(Modifier.padding(end = 16.dp)) { RechargeProgress(it, now) }
         }
     }
 }

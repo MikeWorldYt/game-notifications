@@ -4,6 +4,7 @@ package com.gamenotif.app.ui
 import android.graphics.BitmapFactory
 import android.util.Log
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -29,29 +30,29 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.gamenotif.app.R
 import com.gamenotif.app.data.BANNER_ASPECT
 import com.gamenotif.app.data.ImageCrop
-import com.gamenotif.app.data.drawBannerPicture
 import com.gamenotif.app.data.sourceFileFor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlin.math.ceil
+import kotlin.math.floor
 
 private const val TAG = "ImageFramer"
 private const val MAX_ZOOM = 6f
-private val SNAP = 8.dp
 
 @Composable
 fun ImageFramer(path: String, onCancel: () -> Unit, onDone: (ImageCrop) -> Unit) {
@@ -66,7 +67,6 @@ fun ImageFramer(path: String, onCancel: () -> Unit, onDone: (ImageCrop) -> Unit)
     var frame by remember { mutableStateOf(Size.Zero) }
     val cardColor = MaterialTheme.colorScheme.surfaceContainerHigh
     val outline = MaterialTheme.colorScheme.primary
-    val snap = with(LocalDensity.current) { SNAP.toPx() }
     fun sizeAt(image: ImageBitmap) = (frameCover(frame, image.width, image.height) * zoom).let { Size(image.width * it, image.height * it) }
 
     Dialog(onDismissRequest = onCancel, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -85,6 +85,8 @@ fun ImageFramer(path: String, onCancel: () -> Unit, onDone: (ImageCrop) -> Unit)
                             .fillMaxWidth()
                             .aspectRatio(BANNER_ASPECT)
                             .clipToBounds()
+                            .background(cardColor)
+                            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
                             .onSizeChanged { frame = Size(it.width.toFloat(), it.height.toFloat()) }
                             .pointerInput(bitmap) {
                                 detectTransformGestures { centroid, drag, gestureZoom, _ ->
@@ -97,11 +99,13 @@ fun ImageFramer(path: String, onCancel: () -> Unit, onDone: (ImageCrop) -> Unit)
                                 }
                             },
                     ) {
-                        val picture = sizeAt(bitmap)
-                        val bounds = pictureBounds(size, picture, snapPan(pan, size, picture, snap))
-                        drawRect(cardColor)
-                        drawIntoCanvas { it.nativeCanvas.drawBannerPicture(bitmap.asAndroidBitmap(), bounds, size.width, size.height) }
-                        drawZoneGuide(cardColor, outline)
+                        val bounds = pictureBounds(size, sizeAt(bitmap), pan)
+                        // Rounded outward so no edge falls a pixel short.
+                        val topLeft = IntOffset(floor(bounds.left).toInt(), floor(bounds.top).toInt())
+                        val bottomRight = IntOffset(ceil(bounds.right).toInt(), ceil(bounds.bottom).toInt())
+                        drawImage(bitmap, dstOffset = topLeft, dstSize = IntSize(bottomRight.x - topLeft.x, bottomRight.y - topLeft.y))
+                        drawCutFade()
+                        drawZoneOutline(outline)
                     }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
@@ -111,7 +115,7 @@ fun ImageFramer(path: String, onCancel: () -> Unit, onDone: (ImageCrop) -> Unit)
                         onClick = {
                             bitmap?.let {
                                 val total = frameCover(frame, it.width, it.height) * zoom
-                                onDone(cropOf(frame, it.width, it.height, total, snapPan(pan, frame, sizeAt(it), snap)))
+                                onDone(cropOf(frame, it.width, it.height, total, pan))
                             }
                         },
                     ) { Text(stringResource(R.string.action_done)) }
