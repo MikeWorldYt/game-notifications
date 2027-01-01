@@ -18,7 +18,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.gamenotif.app.R
+import com.gamenotif.app.data.AppLanguage
+import com.gamenotif.app.data.LanguageSettings
 import com.gamenotif.app.data.SnoozeSettings
 import com.gamenotif.app.data.ZoneSettings
 
@@ -27,6 +31,8 @@ import com.gamenotif.app.data.ZoneSettings
 fun SettingsScreen(
     snooze: SnoozeSettings,
     zoneSettings: ZoneSettings,
+    language: LanguageSettings,
+    onLanguageSelected: (AppLanguage) -> Unit,
     accountsSummary: String,
     syncViewModel: SyncSettingsViewModel,
     updateViewModel: UpdateViewModel,
@@ -38,24 +44,25 @@ fun SettingsScreen(
     Column(modifier) {
         TopAppBar(
             windowInsets = WindowInsets(0),
-            title = { Text("Settings") },
+            title = { Text(stringResource(R.string.settings_title)) },
             navigationIcon = {
-                IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
+                IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back)) }
             },
         )
         Column(Modifier.verticalScroll(rememberScrollState())) {
             NotificationSettingsSection(snooze)
             ZoneSettingsSection(zoneSettings)
-            SettingsSection("Accounts") {
-                SettingsNavRow("Game accounts", accountsSummary, onOpenAccounts, chevron = true)
+            LanguageSettingsSection(language, onLanguageSelected)
+            SettingsSection(stringResource(R.string.settings_accounts)) {
+                SettingsNavRow(stringResource(R.string.settings_game_accounts), accountsSummary, onOpenAccounts, chevron = true)
             }
             UpdateSettingsSection(updateViewModel)
             ServerSyncSection(syncViewModel)
-            SettingsSection("About") {
+            SettingsSection(stringResource(R.string.settings_about)) {
                 ListItem(
                     modifier = SettingsRowModifier,
                     headlineContent = { Text("GameNotif") },
-                    supportingContent = { Text("Version ${updateViewModel.installedVersion}") },
+                    supportingContent = { Text(stringResource(R.string.settings_version, updateViewModel.installedVersion)) },
                 )
             }
             Spacer(Modifier.height(16.dp))

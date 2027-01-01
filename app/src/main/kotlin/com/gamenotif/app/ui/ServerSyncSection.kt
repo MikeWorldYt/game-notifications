@@ -27,26 +27,29 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.gamenotif.app.R
 
 @Composable
 fun ServerSyncSection(viewModel: SyncSettingsViewModel) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     var configured by remember { mutableStateOf(viewModel.isConfigured) }
 
-    SettingsSection("Advanced") {
+    SettingsSection(stringResource(R.string.sync_section)) {
         ListItem(
             modifier = SettingsRowModifier.clickable { expanded = !expanded },
-            headlineContent = { Text("Sync with your own server") },
-            supportingContent = { Text(if (configured) "On" else "Off") },
+            headlineContent = { Text(stringResource(R.string.sync_row)) },
+            supportingContent = { Text(stringResource(if (configured) R.string.state_on else R.string.state_off)) },
             trailingContent = {
                 Icon(
                     if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
-                    contentDescription = if (expanded) "Collapse" else "Expand",
+                    contentDescription = stringResource(if (expanded) R.string.sync_collapse else R.string.sync_expand),
                 )
             },
         )
@@ -61,7 +64,9 @@ private fun ServerSyncFields(viewModel: SyncSettingsViewModel, onSaved: () -> Un
     var showToken by remember { mutableStateOf(false) }
     val status by viewModel.syncStatus.collectAsStateWithLifecycle()
     val lastSyncAt = remember(status) { viewModel.lastSyncAt }
-    val shownStatus = status.ifEmpty { "Last sync: ${if (lastSyncAt > 0) settingsTimeText(lastSyncAt) else "never"}" }
+    val context = LocalContext.current
+    val lastSync = if (lastSyncAt > 0) settingsTimeText(context, lastSyncAt) else stringResource(R.string.sync_never)
+    val shownStatus = status?.resolve(context) ?: stringResource(R.string.sync_last, lastSync)
 
     fun save() {
         viewModel.saveSyncSettings(url, token)
@@ -70,14 +75,14 @@ private fun ServerSyncFields(viewModel: SyncSettingsViewModel, onSaved: () -> Un
 
     Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            "Optional. Connect your own GameNotif server to back up reminders. The app works fully offline without it.",
+            stringResource(R.string.sync_description),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         OutlinedTextField(
             value = url,
             onValueChange = { url = it },
-            label = { Text("Server address") },
+            label = { Text(stringResource(R.string.sync_address)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
             modifier = Modifier.fillMaxWidth(),
@@ -85,11 +90,11 @@ private fun ServerSyncFields(viewModel: SyncSettingsViewModel, onSaved: () -> Un
         OutlinedTextField(
             value = token,
             onValueChange = { token = it },
-            label = { Text("Access key") },
+            label = { Text(stringResource(R.string.sync_key)) },
             singleLine = true,
             visualTransformation = if (showToken) VisualTransformation.None else PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            trailingIcon = { TextButton(onClick = { showToken = !showToken }) { Text(if (showToken) "Hide" else "Show") } },
+            trailingIcon = { TextButton(onClick = { showToken = !showToken }) { Text(stringResource(if (showToken) R.string.sync_hide else R.string.sync_show)) } },
             modifier = Modifier.fillMaxWidth(),
         )
         Text(shownStatus, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -97,8 +102,8 @@ private fun ServerSyncFields(viewModel: SyncSettingsViewModel, onSaved: () -> Un
             OutlinedButton(onClick = {
                 save()
                 viewModel.syncNow()
-            }) { Text("Sync now") }
-            Button(onClick = { save() }) { Text("Save") }
+            }) { Text(stringResource(R.string.sync_now)) }
+            Button(onClick = { save() }) { Text(stringResource(R.string.action_save)) }
         }
     }
 }

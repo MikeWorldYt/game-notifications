@@ -1,0 +1,426 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Common -->
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_spanish" translatable="false">Español</string>
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_ok">OK</string>
+    <string name="action_save">Save</string>
+    <string name="action_done">Done</string>
+    <string name="action_undo">Undo</string>
+    <string name="state_on">On</string>
+    <string name="state_off">Off</string>
+    <string name="state_done">Done</string>
+    <string name="state_waiting">Waiting</string>
+    <string name="state_active">Active</string>
+
+    <!-- Time -->
+    <string name="time_now">now</string>
+    <string name="time_in">in %1$s</string>
+    <string name="time_day_hours">1 day %1$d h</string>
+    <string name="time_hours">%1$d h</string>
+    <string name="time_hours_minutes">%1$d h %2$d min</string>
+    <string name="time_minutes">%1$d min</string>
+    <string name="time_under_minute">&lt;1 min</string>
+    <string name="time_hours_chip">%1$dh</string>
+    <string name="unit_min">min</string>
+
+    <!-- Task types -->
+    <string name="type_reset">Daily reset</string>
+    <string name="type_cooldown">Cooldown</string>
+    <string name="type_deadline">Deadline</string>
+    <string name="type_recharge">Recharge</string>
+
+    <!-- Notifications -->
+    <string name="channel_reminders">Reminders</string>
+    <string name="channel_reminders_sound">Reminders – %1$s</string>
+    <string name="sound_silent">Silent</string>
+    <string name="notification_claimed">Claimed</string>
+    <string name="notification_remind_in">Remind me in %1$s</string>
+    <string name="notification_pre_alert_title">%1$s in %2$s</string>
+
+    <!-- Home -->
+    <string name="home_done">Done</string>
+    <string name="home_accounts">Accounts</string>
+    <string name="home_settings">Settings</string>
+    <string name="home_new_task">New task</string>
+    <string name="home_empty_title">No reminders yet</string>
+    <string name="home_empty_body">Tap New task to track a daily reset, cooldown, deadline or recharge.</string>
+    <string name="snackbar_marked_done">Marked done</string>
+    <string name="snackbar_skipped">Skipped</string>
+    <string name="snackbar_task_deleted">Task deleted</string>
+    <string name="snackbar_changes_saved">Changes saved</string>
+
+    <!-- Task card -->
+    <string name="card_edit">Edit %1$s</string>
+    <string name="card_delete">Delete %1$s</string>
+    <string name="card_done_this_cycle">Done this cycle</string>
+    <string name="card_mark_done">Mark done</string>
+    <string name="card_full">Full</string>
+    <string name="card_overdue">Overdue</string>
+    <string name="card_next">Next %1$s</string>
+    <string name="card_full_at">Full %1$s</string>
+    <string name="card_skip">Skip</string>
+
+    <!-- Done screen -->
+    <string name="done_title">Done for Today</string>
+    <string name="done_empty">Nothing done yet</string>
+    <string name="done_at">Done %1$s</string>
+    <string name="done_show">Show in list</string>
+    <string name="done_reopen">Mark as not done</string>
+
+    <!-- Create and edit -->
+    <string name="create_choose_game">Choose a game</string>
+    <string name="create_choose_kind">What do you need?</string>
+    <string name="create_new_reminder">New reminder</string>
+    <string name="create_other_game">Other game</string>
+    <string name="edit_title">Edit reminder</string>
+    <string name="field_name">Name</string>
+    <string name="field_game">Game</string>
+    <string name="form_change_game">Change game</string>
+    <string name="form_server">Server</string>
+    <string name="form_details">Details</string>
+    <string name="form_game_settings">Game settings</string>
+    <string name="field_current_value">Current value</string>
+    <string name="field_remind_at">Remind me at</string>
+    <string name="field_remind_at_hint" formatted="false">Amount or % of capacity, e.g. 80% or 9600</string>
+    <string name="field_max_capacity">Maximum capacity</string>
+    <string name="field_seconds_per_unit">Seconds per unit</string>
+    <string name="field_hours">Hours</string>
+    <string name="field_minutes">Minutes</string>
+    <string name="field_amount">Amount</string>
+    <string name="field_date">Date</string>
+    <string name="field_time">Time (24 h)</string>
+    <string name="field_reset_time">Reset time (24 h)</string>
+    <string name="reset_local_same_day">%1$s = %2$s your time</string>
+    <string name="reset_local_next_day">%1$s = %2$s your time (next day)</string>
+    <string name="reset_local_previous_day">%1$s = %2$s your time (previous day)</string>
+    <string name="deadline_preview">Deadline: %1$s</string>
+    <string name="deadline_alerts">Alerts: %1$s</string>
+    <string name="pre_alert_label">Remind me before</string>
+    <string name="pre_alert_custom">Custom</string>
+    <string name="pre_alert_off">Off</string>
+    <string name="unit_minutes">minutes</string>
+    <string name="unit_hours">hours</string>
+    <string name="unit_days">days</string>
+    <string name="recharge_dialog_title">Update %1$s</string>
+    <string name="recharge_dialog_invalid">Enter a value between 0 and %1$d</string>
+    <string name="recharge_dialog_range">Between 0 and %1$d</string>
+
+    <!-- Validation -->
+    <string name="error_required">%1$s is required</string>
+    <string name="error_time_format">Use HH:mm, e.g. 06:00</string>
+    <string name="error_unknown_zone">Unknown time zone</string>
+    <string name="error_date_format">Use yyyy-MM-dd, e.g. 2026-12-31</string>
+    <string name="error_whole_number">Enter a whole number</string>
+    <string name="error_target_format" formatted="false">Use an amount (9600) or a percent (80%)</string>
+    <string name="error_cap_zero">Maximum capacity must be greater than zero</string>
+    <string name="error_seconds_zero">Seconds per unit must be greater than zero</string>
+    <string name="error_current_range">Current value must be between 0 and the maximum capacity</string>
+    <string name="error_target_range">Remind me at must be between 0 and the maximum capacity</string>
+    <string name="error_cooldown_zero">Cooldown must be longer than zero</string>
+    <string name="error_deadline_past">Deadline is in the past</string>
+    <string name="template_unexpected_close">Unexpected } without a matching {</string>
+    <string name="template_unclosed">Missing } to close the { at position %1$d</string>
+    <string name="template_empty">Empty {} - put a name inside, like {game}</string>
+    <string name="template_unknown_suggestion">Unknown {%1$s} - did you mean {%2$s}?</string>
+    <string name="template_unknown_list">Unknown {%1$s} - use %2$s</string>
+
+    <!-- Image -->
+    <string name="image_title">Image</string>
+    <string name="image_choose">Choose image</string>
+    <string name="image_adjust">Adjust</string>
+    <string name="image_change">Change image</string>
+    <string name="image_use_banner">Use game banner</string>
+    <string name="image_default_banner">Default banner</string>
+    <string name="image_custom">Custom image</string>
+    <string name="image_preview_name">Reminder name</string>
+    <string name="framer_title">Adjust image</string>
+    <string name="framer_hint">Drag to move, pinch to zoom. The darkened corner fades out behind the card text.</string>
+
+    <!-- Custom notification -->
+    <string name="custom_notification_title">Custom Notification</string>
+    <string name="custom_notification_help">Placeholder help</string>
+    <string name="custom_notification_field_title">Title</string>
+    <string name="custom_notification_field_text">Text</string>
+    <string name="custom_notification_preview">Preview</string>
+    <string name="custom_notification_image">Image in notification</string>
+    <string name="custom_notification_disabled">Notifications are turned off for GameNotif</string>
+    <string name="custom_notification_test">Send test notification</string>
+    <string name="custom_notification_sample_game">Game</string>
+    <string name="sound_label">Sound</string>
+    <string name="sound_default">Default</string>
+    <string name="sound_custom">Custom sound</string>
+    <string name="sound_picker_title">Reminder sound</string>
+    <string name="sound_picker_missing">No sound picker available</string>
+    <string name="help_title">Custom notification text</string>
+    <string name="help_intro">Placeholders in curly braces are replaced with the reminder\'s real values.</string>
+    <string name="help_line">%1$s = %2$s, e.g. %3$s</string>
+    <string name="help_game">the game name</string>
+    <string name="help_task">the reminder name</string>
+    <string name="help_time">when it is due</string>
+    <string name="help_in">time left until it is due</string>
+    <string name="help_example">Example</string>
+    <string name="help_example_template">Time for {task} in {game}!</string>
+    <string name="help_sample_task">Daily commissions</string>
+    <string name="help_case">Names are case-sensitive: {game} works, {Game} does not.</string>
+    <string name="help_empty">Leave a field empty to use the default text.</string>
+    <string name="help_close">Got it</string>
+
+    <!-- Permissions -->
+    <string name="permission_notifications_title">Notifications are off</string>
+    <string name="permission_notifications_body">Reminders cannot be shown until notifications are allowed.</string>
+    <string name="permission_allow">Allow</string>
+    <string name="permission_alarms_title">Exact alarms are off</string>
+    <string name="permission_alarms_body">Without this, reminders can arrive minutes late.</string>
+    <string name="permission_open_settings">Open settings</string>
+    <string name="permission_battery_title">Battery optimization is on</string>
+    <string name="permission_battery_body">Some phones block alarms of optimized apps.</string>
+    <string name="permission_exclude">Exclude app</string>
+    <string name="permission_dismiss">Dismiss</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_accounts">Accounts</string>
+    <string name="settings_game_accounts">Game accounts</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_general">General</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_snooze">Snooze for</string>
+    <string name="settings_snooze_summary">%1$s\nUsed when you tap Snooze on a reminder</string>
+    <string name="snooze_custom">Custom</string>
+    <string name="snooze_range">Between %1$d and %2$d minutes</string>
+    <string name="settings_sleep">Sleep hours</string>
+    <string name="settings_sleep_summary">%1$s\nReminders stay silent so you can sleep</string>
+    <string name="sleep_silence">Silence reminders</string>
+    <string name="sleep_from">From</string>
+    <string name="sleep_until">Until</string>
+    <string name="sleep_same">Start and end must differ</string>
+    <string name="sleep_note">Reminders stay silent during these hours so you can sleep. Rest well.</string>
+    <string name="settings_time">Time</string>
+    <string name="settings_zone">Time zone</string>
+    <string name="settings_zone_summary">%1$s\nUsed for the reset time of new custom reminders</string>
+    <string name="zone_device">Device time zone</string>
+    <string name="zone_device_current">%1$s (%2$s)</string>
+    <string name="zone_search">Search, e.g. Tokyo</string>
+    <string name="zone_no_match">No matching zone</string>
+
+    <!-- Server sync -->
+    <string name="sync_section">Advanced</string>
+    <string name="sync_row">Sync with your own server</string>
+    <string name="sync_collapse">Collapse</string>
+    <string name="sync_expand">Expand</string>
+    <string name="sync_description">Optional. Connect your own GameNotif server to back up reminders. The app works fully offline without it.</string>
+    <string name="sync_address">Server address</string>
+    <string name="sync_key">Access key</string>
+    <string name="sync_hide">Hide</string>
+    <string name="sync_show">Show</string>
+    <string name="sync_now">Sync now</string>
+    <string name="sync_last">Last sync: %1$s</string>
+    <string name="sync_never">never</string>
+    <string name="sync_running">Syncing...</string>
+    <string name="sync_success">Synced: %1$d pulled, %2$d pushed</string>
+    <string name="sync_not_configured">Set the server URL and token first</string>
+    <string name="sync_failed">Failed: %1$s</string>
+    <string name="sync_failed_http">Failed: Server answered HTTP %1$d</string>
+
+    <!-- Updates -->
+    <string name="update_section">Updates</string>
+    <string name="update_auto">Check for updates automatically</string>
+    <string name="update_check_now">Check now</string>
+    <string name="update_last_checked">Last checked: %1$s</string>
+    <string name="update_never_checked">Never checked</string>
+    <string name="update_to">Update to %1$s</string>
+    <string name="update_installing">Installing...</string>
+    <string name="update_available_title">New version available</string>
+    <string name="update_versions">Current: %1$s\nAvailable: %2$s</string>
+    <string name="update_later">Later</string>
+    <string name="update_action">Update</string>
+    <string name="update_checking">Checking...</string>
+    <string name="update_version_available">Version %1$s is available</string>
+    <string name="update_up_to_date">You are up to date</string>
+    <string name="update_check_failed">Could not check for updates</string>
+    <string name="update_allow_installs">Allow installs from GameNotif in Settings, then tap Update again</string>
+    <string name="update_download_failed">Download failed, check your connection</string>
+    <string name="update_download_http">Download failed with HTTP %1$d</string>
+    <string name="update_redirects">Too many redirects while downloading</string>
+    <string name="update_untrusted">Refused to download from an untrusted address</string>
+    <string name="update_checksum">Downloaded file does not match its checksum</string>
+    <string name="update_unreadable">Downloaded update could not be read</string>
+    <string name="update_rate_limit">GitHub rate limit reached, try again later</string>
+    <string name="update_github_http">GitHub answered HTTP %1$d</string>
+    <string name="update_cancelled">Installation was cancelled</string>
+    <string name="update_install_failed">Installation failed: %1$s</string>
+    <string name="update_signature">This release is signed with a different key than the installed app. Uninstall the app once (this deletes local reminders) and install the release APK manually, after that updates will work.</string>
+
+    <!-- Accounts -->
+    <string name="accounts_title">Accounts</string>
+    <string name="account_connected">Connected</string>
+    <string name="account_not_connected">Not connected</string>
+    <string name="account_summary_connected">%1$s connected</string>
+    <string name="account_summary_not_connected">%1$s not connected</string>
+    <string name="link_connect">Connect account</string>
+    <string name="link_disconnect">Disconnect</string>
+    <string name="link_not_synced">Not synced yet</string>
+    <string name="link_hide_advanced">Hide advanced</string>
+    <string name="link_show_advanced">Advanced: paste manually</string>
+    <string name="link_secure_connection">Secure connection</string>
+    <string name="link_auto_update">Update automatically when the app opens</string>
+    <string name="link_sign_in_hint">Google or Apple sign-in often does not work here; use your email or username and password.</string>
+    <string name="link_connected_status">Account connected</string>
+    <string name="hoyolab_description">Keeps your Genshin Impact Original Resin and Zenless Zone Zero Battery Charge reminders matched to the real in-game value. It only reads your Real-Time Notes and never changes anything in your account.</string>
+    <string name="hoyolab_notice">You sign in on the official HoYoLAB website. The app keeps only the login session, encrypted on this phone, and never sends it to the GameNotif server. This is not an official HoYoverse tool; use it at your own risk.</string>
+    <string name="hoyolab_secret_label" translatable="false">Cookies (ltuid_v2, ltoken_v2, ltmid_v2)</string>
+    <string name="hoyolab_paste_error">Paste must contain ltuid_v2 and ltoken_v2</string>
+    <string name="hoyolab_save">Save cookies</string>
+    <string name="hoyolab_sync">Sync from HoYoLAB</string>
+    <string name="hoyolab_busy">Contacting HoYoLAB...</string>
+    <string name="skport_description">Keeps your Arknights: Endfield Sanity reminders matched to the real in-game value and cap. It only reads your game card and never changes anything in your account.</string>
+    <string name="skport_notice">You sign in on the official SKPORT website. The app keeps only the login session, encrypted on this phone, and never sends it to the GameNotif server. This is not an official SKPORT or GRYPHLINE tool; use it at your own risk.</string>
+    <string name="skport_secret_label">ACCOUNT_TOKEN (browser cookie on skport.com)</string>
+    <string name="skport_paste_error">Paste the ACCOUNT_TOKEN cookie value</string>
+    <string name="skport_save">Save token</string>
+    <string name="skport_sync">Sync from SKPORT</string>
+    <string name="skport_busy">Contacting SKPORT...</string>
+
+    <!-- Account sync results -->
+    <string name="hoyolab_missing">Connect your HoYoLAB account first</string>
+    <string name="hoyolab_connected_games">Connected: %1$s</string>
+    <string name="hoyolab_no_target">No Genshin resin or ZZZ battery reminder to update</string>
+    <string name="hoyolab_error_login">HoYoLAB cookies are invalid or expired. Copy them again from hoyolab.com.</string>
+    <string name="hoyolab_error_notes">Real-Time Notes are off or the Battle Chronicle is private. Turn them on in HoYoLAB > Battle Chronicle > Settings.</string>
+    <string name="hoyolab_error_verification">HoYoLAB asks for a verification (captcha). Open your Battle Chronicle on hoyolab.com once, then try again.</string>
+    <string name="hoyolab_error_rate">Too many requests to HoYoLAB. Try again later.</string>
+    <string name="hoyolab_error_account">No Genshin Impact or Zenless Zone Zero account found on this HoYoLAB profile.</string>
+    <string name="hoyolab_error_network">Could not reach HoYoLAB.</string>
+    <string name="hoyolab_error_unexpected">HoYoLAB returned an unexpected answer.</string>
+    <string name="skport_missing">Connect your SKPORT account first</string>
+    <string name="skport_connected">Connected: Arknights: Endfield character found</string>
+    <string name="skport_no_target">No Arknights: Endfield sanity reminder to update</string>
+    <string name="skport_error_token">SKPORT token is invalid or expired. Copy ACCOUNT_TOKEN again from skport.com.</string>
+    <string name="skport_error_session">SKPORT session expired and could not be renewed. Copy ACCOUNT_TOKEN again from skport.com.</string>
+    <string name="skport_error_role">No Arknights: Endfield character is bound to this SKPORT account.</string>
+    <string name="skport_error_network">Could not reach SKPORT.</string>
+    <string name="skport_error_unexpected">SKPORT returned an unexpected answer.</string>
+
+    <!-- Catalog: shared -->
+    <string name="server_america">America (UTC-5)</string>
+    <string name="server_europe">Europe (UTC+1)</string>
+    <string name="server_asia">Asia (UTC+8)</string>
+    <string name="server_tw_hk_mo" translatable="false">TW, HK, MO (UTC+8)</string>
+    <string name="preset_daily_reset">Daily reset</string>
+    <string name="preset_daily_missions">Daily missions</string>
+    <string name="preset_weekly_reset">Weekly reset</string>
+    <string name="preset_event_ends">Event ends</string>
+    <string name="preset_banner_ends">Banner ends</string>
+    <string name="preset_finish_tasks_desc">Finish tasks before it closes</string>
+    <string name="preset_pull_character_desc">Last chance to pull a character</string>
+    <string name="preset_custom_timer">Custom timer</string>
+    <string name="preset_custom_timer_desc">Count down to a launch, livestream or banner</string>
+    <string name="hint_game_launch">Game launch</string>
+    <string name="hint_livestream">Livestream</string>
+    <string name="hint_character_banner">Character banner</string>
+    <string name="preset_generic_daily_desc">Fires every day at a set time</string>
+    <string name="preset_generic_cooldown">Claim cooldown</string>
+    <string name="preset_generic_cooldown_desc">Restarts each time you claim</string>
+    <string name="preset_generic_deadline_desc">Alerts before an end date</string>
+    <string name="preset_generic_recharge_desc">Tells you when a resource reaches a target</string>
+
+    <!-- Catalog: Blue Archive -->
+    <string name="ba_daily_desc">Missions and daily rewards reset at 04:00 Japan time</string>
+    <string name="ba_weekly_desc">Weekly missions reset Mondays 04:00 Japan time</string>
+    <string name="ba_cafe">Cafe earnings</string>
+    <string name="ba_cafe_desc">Fills as 100 units, about 3 h from claim; edit to your cafe level</string>
+    <string name="ba_cafe_visit">Cafe second visit</string>
+    <string name="ba_cafe_visit_desc">Second student visit at 16:00 Japan time</string>
+    <string name="ba_ticket">Cafe invitation ticket</string>
+    <string name="ba_ticket_desc">Ready again about 20 h after use; sources conflict</string>
+    <string name="ba_ap" translatable="false">AP</string>
+    <string name="ba_ap_desc">1 AP every 6 min; set the capacity to your level</string>
+    <string name="ba_event_desc">Spend event currency before the shop closes</string>
+
+    <!-- Catalog: Arknights: Endfield -->
+    <string name="endfield_daily_desc">Dailies reset at 04:00 UTC+8 (15:00 UTC-5, 21:00 UTC+1)</string>
+    <string name="endfield_weekly_desc">Weekly activities reset Mondays 04:00</string>
+    <string name="endfield_sanity" translatable="false">Sanity</string>
+    <string name="endfield_sanity_desc">1 per 7 min 12 s (sources say 6 min too); capacity depends on Authority Level, 135 is a starting estimate</string>
+    <string name="endfield_banner_desc">Last chance to pull on the headhunting banner</string>
+    <string name="endfield_event_desc">Finish event stages before it closes</string>
+
+    <!-- Catalog: Genshin Impact -->
+    <string name="genshin_daily">Daily commissions</string>
+    <string name="genshin_daily_desc">Reset at 04:00 server time</string>
+    <string name="genshin_resin" translatable="false">Original Resin</string>
+    <string name="genshin_resin_desc">1 resin every 8 min, capacity 200</string>
+    <string name="genshin_transformer" translatable="false">Parametric Transformer</string>
+    <string name="genshin_transformer_desc">Ready again 6 d 22 h after use</string>
+    <string name="genshin_realm">Realm currency</string>
+    <string name="genshin_realm_desc">Max rate 30/h; the capacity depends on Trust Rank, edit it</string>
+    <string name="genshin_weekly_desc">Weekly bosses and Trounce rewards reset Mondays 04:00 server time</string>
+    <string name="genshin_pass">Battle Pass or event ends</string>
+    <string name="genshin_abyss">Spiral Abyss reset</string>
+    <string name="genshin_abyss_desc">Resets on the 16th at 04:00 server time</string>
+    <string name="genshin_theater">Imaginarium Theater reset</string>
+    <string name="genshin_theater_desc">Resets on the 1st at 04:00 server time</string>
+
+    <!-- Catalog: Limbus Company -->
+    <string name="limbus_daily_desc">Reset at 06:00 Korea time; from player reports</string>
+    <string name="limbus_enkephalin" translatable="false">Enkephalin</string>
+    <string name="limbus_enkephalin_desc">1 every 6 min; the capacity grows with level, edit it</string>
+    <string name="limbus_weekly">Weekly Mirror Dungeon bonus</string>
+    <string name="limbus_weekly_desc">3 bonus charges recharge on the weekly reset</string>
+    <string name="limbus_event">Event or season ends</string>
+    <string name="limbus_event_desc">Finish event missions before it closes</string>
+    <string name="limbus_banner_desc">Last chance to pull an Identity or E.G.O</string>
+
+    <!-- Catalog: Mudae -->
+    <string name="mudae_daily" translatable="false">$daily</string>
+    <string name="mudae_daily_desc">Daily roll reset, usable every 20 h</string>
+    <string name="mudae_dk">$dk (daily kakera)</string>
+    <string name="mudae_dk_desc">Kakera bonus every 20 h</string>
+    <string name="mudae_vote" translatable="false">$vote</string>
+    <string name="mudae_vote_desc">Vote on top.gg every 12 h for a roll reset</string>
+    <string name="mudae_claim">Claim reset</string>
+    <string name="mudae_claim_desc">Default every 3 h but set per server; check with $tu, edit it</string>
+    <string name="mudae_rolls">Roll reset</string>
+    <string name="mudae_rolls_desc">Default 10 rolls refreshed every hour, set per server</string>
+    <string name="mudae_rt">$rt (claim reset)</string>
+    <string name="mudae_rt_desc">Resets your claim timer every 20 h</string>
+
+    <!-- Catalog: Uma Musume -->
+    <string name="uma_daily_desc">Reset at midnight Japan time</string>
+    <string name="uma_tp" translatable="false">Training Points (TP)</string>
+    <string name="uma_tp_desc">1 TP every 10 min, capacity 100; a career run costs 30</string>
+    <string name="uma_rp" translatable="false">Team Trials RP</string>
+    <string name="uma_rp_desc">1 RP every 2 h, capacity 5; each Team Trials race costs 1</string>
+    <string name="uma_legend">Legend Race tickets</string>
+    <string name="uma_legend_desc">3 daily tickets refresh with the daily reset</string>
+    <string name="uma_trials">Team Trials or event ends</string>
+    <string name="uma_trials_desc">Play your runs before it closes</string>
+    <string name="uma_banner_desc">Last chance to scout a character</string>
+
+    <!-- Catalog: Wplace -->
+    <string name="wplace_pixels">Pixels</string>
+    <string name="wplace_pixels_desc">1 pixel every 30 s, capacity 12,000</string>
+
+    <!-- Catalog: Zenless Zone Zero -->
+    <string name="zzz_daily_desc">Daily activity, free coffee and missions reset at 04:00 server time</string>
+    <string name="zzz_battery" translatable="false">Battery Charge</string>
+    <string name="zzz_battery_desc">1 charge every 6 min, capacity 240</string>
+    <string name="zzz_weekly_desc">Weekly bosses and Hollow Zero reset Mondays 04:00 server time</string>
+    <string name="zzz_shiyu">Shiyu Defense reset</string>
+    <string name="zzz_shiyu_desc">Critical Node resets on a multi-week cycle; sources conflict, check the in-game timer</string>
+    <string name="zzz_event">Event or Battle Pass ends</string>
+
+    <plurals name="days">
+        <item quantity="one">1 day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="link_synced">
+        <item quantity="one">Synced: %1$d reminder updated</item>
+        <item quantity="other">Synced: %1$d reminders updated</item>
+    </plurals>
+</resources>

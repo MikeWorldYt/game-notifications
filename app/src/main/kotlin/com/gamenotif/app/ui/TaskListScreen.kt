@@ -27,8 +27,10 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.gamenotif.app.R
 import com.gamenotif.core.Task
 import com.gamenotif.core.TaskTone
 import kotlinx.coroutines.delay
@@ -103,10 +105,10 @@ private fun EmptyState(modifier: Modifier) {
             )
         }
         Spacer(Modifier.height(16.dp))
-        Text("No reminders yet", style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(R.string.home_empty_title), style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(8.dp))
         Text(
-            "Tap New task to track a daily reset, cooldown, deadline or recharge.",
+            stringResource(R.string.home_empty_body),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,

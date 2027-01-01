@@ -21,7 +21,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.gamenotif.app.R
 import com.gamenotif.app.data.catalog.CatalogGame
 import com.gamenotif.app.data.catalog.GameCatalog
 
@@ -59,7 +61,7 @@ private fun OtherGameCard(onClick: () -> Unit) {
         ) {
             Icon(Icons.Default.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(8.dp))
-            Text("Other game", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.create_other_game), style = MaterialTheme.typography.titleMedium)
         }
     }
 }

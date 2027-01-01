@@ -1,16 +1,18 @@
-// User-facing HoYoLAB failures; messages carry no cookie or account data so they are safe to show and store.
+// User-facing HoYoLAB failures; their details carry no cookie or account data so they are safe to show and store.
 package com.gamenotif.app.hoyolab
 
 import com.gamenotif.app.link.LinkException
+import com.gamenotif.app.link.LinkMessage
+import com.gamenotif.app.link.LinkStatus
 
-enum class HoyolabError(val message: String) {
-    NOT_LOGGED_IN("HoYoLAB cookies are invalid or expired. Copy them again from hoyolab.com."),
-    NOTES_DISABLED("Real-Time Notes are off or the Battle Chronicle is private. Turn them on in HoYoLAB > Battle Chronicle > Settings."),
-    VERIFICATION("HoYoLAB asks for a verification (captcha). Open your Battle Chronicle on hoyolab.com once, then try again."),
-    RATE_LIMITED("Too many requests to HoYoLAB. Try again later."),
-    NO_ACCOUNT("No Genshin Impact or Zenless Zone Zero account found on this HoYoLAB profile."),
-    NETWORK("Could not reach HoYoLAB."),
-    UNEXPECTED("HoYoLAB returned an unexpected answer.");
+enum class HoyolabError(val message: LinkMessage) {
+    NOT_LOGGED_IN(LinkMessage.HOYOLAB_NOT_LOGGED_IN),
+    NOTES_DISABLED(LinkMessage.HOYOLAB_NOTES_DISABLED),
+    VERIFICATION(LinkMessage.HOYOLAB_VERIFICATION),
+    RATE_LIMITED(LinkMessage.HOYOLAB_RATE_LIMITED),
+    NO_ACCOUNT(LinkMessage.HOYOLAB_NO_ACCOUNT),
+    NETWORK(LinkMessage.HOYOLAB_NETWORK),
+    UNEXPECTED(LinkMessage.HOYOLAB_UNEXPECTED);
 
     companion object {
         // Codes as documented by the open-source genshin.py client; anything else is reported as unexpected.
@@ -26,4 +28,4 @@ enum class HoyolabError(val message: String) {
 }
 
 class HoyolabException(val error: HoyolabError, detail: String? = null) :
-    LinkException(error.name, if (detail == null) error.message else "${error.message} ($detail)")
+    LinkException(error.name, LinkStatus(error.message, detail.orEmpty()))

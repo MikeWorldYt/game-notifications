@@ -17,6 +17,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.gamenotif.app.R
 
 const val HOYOLAB = "hoyolab"
 const val SKPORT = "skport"
@@ -29,8 +31,10 @@ val ACCOUNTS = listOf(
     AccountEntry(SKPORT, "SKPORT", "Arknights: Endfield", false),
 )
 
-fun accountsSummary(accounts: List<AccountEntry>): String =
-    accounts.joinToString(" \u00B7 ") { "${it.name} ${if (it.connected) "connected" else "not connected"}" }
+@Composable
+fun accountsSummary(accounts: List<AccountEntry>): String = accounts
+    .map { stringResource(if (it.connected) R.string.account_summary_connected else R.string.account_summary_not_connected, it.name) }
+    .joinToString(" \u00B7 ")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -44,9 +48,9 @@ fun AccountsScreen(
     Column(modifier) {
         TopAppBar(
             windowInsets = WindowInsets(0),
-            title = { Text("Accounts") },
+            title = { Text(stringResource(R.string.accounts_title)) },
             navigationIcon = {
-                IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
+                IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back)) }
             },
         )
         accounts.forEach { account ->
@@ -56,7 +60,7 @@ fun AccountsScreen(
                 supportingContent = { Text(account.games) },
                 trailingContent = {
                     Text(
-                        if (account.connected) "Connected" else "Not connected",
+                        stringResource(if (account.connected) R.string.account_connected else R.string.account_not_connected),
                         style = MaterialTheme.typography.labelMedium,
                         color = if (account.connected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     )

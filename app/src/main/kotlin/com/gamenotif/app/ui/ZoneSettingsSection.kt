@@ -6,6 +6,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import com.gamenotif.app.R
 import com.gamenotif.app.data.ZoneSettings
 import java.time.ZoneId
 
@@ -13,10 +15,12 @@ import java.time.ZoneId
 fun ZoneSettingsSection(settings: ZoneSettings) {
     var zoneId by remember { mutableStateOf(settings.zoneId) }
     var picking by remember { mutableStateOf(false) }
-    val shown = zoneId?.let(::zoneLabel) ?: "$DEVICE_ZONE_LABEL (${zoneLabel(ZoneId.systemDefault().id)})"
+    val shown = zoneId?.let(::zoneLabel)
+        ?: stringResource(R.string.zone_device_current, stringResource(R.string.zone_device), zoneLabel(ZoneId.systemDefault().id))
 
-    SettingsSection("Time") {
-        SettingsNavRow("Time zone", "$shown\nUsed for the reset time of new custom reminders", { picking = true })
+    SettingsSection(stringResource(R.string.settings_time)) {
+        val summary = stringResource(R.string.settings_zone_summary, shown)
+        SettingsNavRow(stringResource(R.string.settings_zone), summary, { picking = true })
     }
 
     if (picking) {

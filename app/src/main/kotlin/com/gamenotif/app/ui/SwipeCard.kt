@@ -28,7 +28,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.gamenotif.app.R
 
 private const val SWIPE_THRESHOLD = 0.4f
 
@@ -92,7 +94,7 @@ fun SwipeCard(
                 if (skipping) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(Icons.Outlined.CheckCircle, contentDescription = null, tint = onContainer)
-                        Text("Skip", color = onContainer, style = MaterialTheme.typography.labelLarge)
+                        Text(stringResource(R.string.card_skip), color = onContainer, style = MaterialTheme.typography.labelLarge)
                     }
                 } else {
                     Icon(Icons.Outlined.Delete, contentDescription = null, tint = onContainer)

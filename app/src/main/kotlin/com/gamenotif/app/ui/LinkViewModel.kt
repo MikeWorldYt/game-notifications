@@ -10,6 +10,8 @@ import com.gamenotif.app.hoyolab.HoyolabCookies
 import com.gamenotif.app.hoyolab.HoyolabGame
 import com.gamenotif.app.link.HOYOLAB_LOGIN
 import com.gamenotif.app.link.LinkConfig
+import com.gamenotif.app.link.LinkMessage
+import com.gamenotif.app.link.LinkStatus
 import com.gamenotif.app.link.SKPORT_LOGIN
 import com.gamenotif.app.link.WebLogin
 import com.gamenotif.app.skport.EndfieldSanity
@@ -22,7 +24,8 @@ data class EditLink(
     val texts: LinkTexts,
     val canSync: (Task) -> Boolean,
     val sync: (onDone: () -> Unit) -> Unit,
-    val status: String,
+    val busy: Boolean,
+    val status: LinkStatus?,
 )
 
 class LinkViewModel(
@@ -30,14 +33,14 @@ class LinkViewModel(
     val login: WebLogin,
     private val config: LinkConfig,
     private val normalize: (String) -> String?,
-    private val test: suspend () -> String,
+    private val test: suspend () -> LinkStatus,
     private val sync: suspend () -> Int,
     private val matches: (Task) -> Boolean,
 ) : ViewModel() {
     data class UiState(
         val enabled: Boolean = false,
         val hasSecret: Boolean = false,
-        val status: String = "",
+        val status: LinkStatus? = null,
         val lastSyncAt: Long = 0L,
         val busy: Boolean = false,
     )
@@ -64,7 +67,7 @@ class LinkViewModel(
     fun connect(secret: String) {
         config.secret = secret
         config.enabled = true
-        config.lastStatus = texts.savedStatus
+        config.lastStatus = LinkStatus(LinkMessage.ACCOUNT_CONNECTED)
         reload()
         run("connect ${texts.title}") {
             val before = config.lastSyncAt
@@ -88,7 +91,7 @@ class LinkViewModel(
     fun canSync(task: Task): Boolean = config.isReady && matches(task)
 
     fun editLink(state: UiState): EditLink =
-        EditLink(texts, ::canSync, ::syncNow, if (state.busy) texts.busy else state.status)
+        EditLink(texts, ::canSync, ::syncNow, state.busy, state.status)
 
     private fun run(action: String, block: suspend () -> Unit) {
         if (_state.value.busy) return

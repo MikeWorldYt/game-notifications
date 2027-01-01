@@ -31,7 +31,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.gamenotif.app.R
 
 private const val TAG = "PermissionsPanel"
 private const val PREFS = "permissions_ui"
@@ -49,7 +51,12 @@ fun PermissionsPanel(status: PermissionStatus, onChanged: () -> Unit) {
     var batteryDismissed by remember { mutableStateOf(prefs.getBoolean(KEY_BATTERY_DISMISSED, false)) }
     Column(modifier = Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (!status.notifications) {
-            PermissionCard("Notifications are off", "Reminders cannot be shown until notifications are allowed.", "Allow", ButtonStyle.Primary) {
+            PermissionCard(
+                stringResource(R.string.permission_notifications_title),
+                stringResource(R.string.permission_notifications_body),
+                stringResource(R.string.permission_allow),
+                ButtonStyle.Primary,
+            ) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                 } else {
@@ -58,15 +65,20 @@ fun PermissionsPanel(status: PermissionStatus, onChanged: () -> Unit) {
             }
         }
         if (!status.exactAlarms) {
-            PermissionCard("Exact alarms are off", "Without this, reminders can arrive minutes late.", "Open settings", ButtonStyle.Tonal) {
+            PermissionCard(
+                stringResource(R.string.permission_alarms_title),
+                stringResource(R.string.permission_alarms_body),
+                stringResource(R.string.permission_open_settings),
+                ButtonStyle.Tonal,
+            ) {
                 context.openSettings(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, packageUri(context)))
             }
         }
         if (!status.batteryUnrestricted && !batteryDismissed) {
             PermissionCard(
-                "Battery optimization is on",
-                "Some phones block alarms of optimized apps.",
-                "Exclude app",
+                stringResource(R.string.permission_battery_title),
+                stringResource(R.string.permission_battery_body),
+                stringResource(R.string.permission_exclude),
                 ButtonStyle.Outlined,
                 onDismiss = {
                     prefs.edit().putBoolean(KEY_BATTERY_DISMISSED, true).apply()
@@ -100,7 +112,7 @@ private fun PermissionCard(
                     ButtonStyle.Tonal -> FilledTonalButton(onClick = onClick) { Text(action) }
                     ButtonStyle.Outlined -> OutlinedButton(onClick = onClick) { Text(action) }
                 }
-                if (onDismiss != null) TextButton(onClick = onDismiss) { Text("Dismiss") }
+                if (onDismiss != null) TextButton(onClick = onDismiss) { Text(stringResource(R.string.permission_dismiss)) }
             }
         }
     }

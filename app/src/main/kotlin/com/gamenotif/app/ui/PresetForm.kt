@@ -18,9 +18,16 @@ import kotlin.math.abs
 private val HOUR_MINUTE: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
 // Catalog-less games and hint-driven timers start unnamed so the user names them.
-fun GamePreset.toForm(game: CatalogGame?, gameName: String, server: GameServer?, defaultZone: String, now: Instant): TaskForm =
+fun GamePreset.toForm(
+    defaultName: String,
+    game: CatalogGame?,
+    gameName: String,
+    server: GameServer?,
+    defaultZone: String,
+    now: Instant,
+): TaskForm =
     TaskForm(
-        name = if (game == null || nameHints.isNotEmpty()) "" else title,
+        name = if (game == null || nameHints.isNotEmpty()) "" else defaultName,
         game = gameName,
         type = kind.taskType,
         resetZone = defaultZone,

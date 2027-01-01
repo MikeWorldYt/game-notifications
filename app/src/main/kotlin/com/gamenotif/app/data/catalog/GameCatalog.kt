@@ -1,6 +1,8 @@
 // Built-in games and the reminders each one usually needs; preset values only prefill the editable form.
 package com.gamenotif.app.data.catalog
 
+import androidx.annotation.StringRes
+import com.gamenotif.app.R
 import com.gamenotif.core.TaskType
 import java.time.Duration
 import java.time.LocalTime
@@ -13,7 +15,7 @@ enum class ReminderKind(val taskType: TaskType) {
     CUSTOM_TIMER(TaskType.DEADLINE),
 }
 
-data class GameServer(val label: String, val zoneId: String)
+data class GameServer(@StringRes val label: Int, val zoneId: String)
 
 sealed interface PresetValues {
     // A null zone means the zone of the server picked in the form.
@@ -30,11 +32,11 @@ sealed interface PresetValues {
 data class GamePreset(
     val id: String,
     val kind: ReminderKind,
-    val title: String,
-    val description: String,
+    @StringRes val title: Int,
+    @StringRes val description: Int,
     val verified: Boolean,
     val values: PresetValues? = null,
-    val nameHints: List<String> = emptyList(),
+    val nameHints: List<Int> = emptyList(),
 )
 
 data class CatalogGame(
@@ -51,18 +53,18 @@ object GameCatalog {
     private val customTimer = GamePreset(
         id = "custom-timer",
         kind = ReminderKind.CUSTOM_TIMER,
-        title = "Custom timer",
-        description = "Count down to a launch, livestream or banner",
+        title = R.string.preset_custom_timer,
+        description = R.string.preset_custom_timer_desc,
         verified = true,
-        nameHints = listOf("Game launch", "Livestream", "Character banner"),
+        nameHints = listOf(R.string.hint_game_launch, R.string.hint_livestream, R.string.hint_character_banner),
     )
 
     // Offered for games outside the catalog, so they start empty like the old free form.
     private val genericPresets = listOf(
-        GamePreset("generic-reset", ReminderKind.DAILY_RESET, "Daily reset", "Fires every day at a set time", verified = true),
-        GamePreset("generic-cooldown", ReminderKind.COOLDOWN, "Claim cooldown", "Restarts each time you claim", verified = true),
-        GamePreset("generic-deadline", ReminderKind.DEADLINE, "Deadline", "Alerts before an end date", verified = true),
-        GamePreset("generic-recharge", ReminderKind.RECHARGE, "Recharge", "Tells you when a resource reaches a target", verified = true),
+        GamePreset("generic-reset", ReminderKind.DAILY_RESET, R.string.preset_daily_reset, R.string.preset_generic_daily_desc, verified = true),
+        GamePreset("generic-cooldown", ReminderKind.COOLDOWN, R.string.preset_generic_cooldown, R.string.preset_generic_cooldown_desc, verified = true),
+        GamePreset("generic-deadline", ReminderKind.DEADLINE, R.string.type_deadline, R.string.preset_generic_deadline_desc, verified = true),
+        GamePreset("generic-recharge", ReminderKind.RECHARGE, R.string.type_recharge, R.string.preset_generic_recharge_desc, verified = true),
     )
 
     fun find(id: String?): CatalogGame? = games.firstOrNull { it.id == id }

@@ -37,8 +37,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.gamenotif.app.R
 import com.gamenotif.core.Task
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -60,6 +63,8 @@ fun DoneRoute(
     val images by viewModel.images.collectAsStateWithLifecycle()
     val skipped by viewModel.skipped.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
+    val deletedText = stringResource(R.string.snackbar_task_deleted)
+    val undoLabel = stringResource(R.string.action_undo)
     DoneScreen(
         tasks = tasks,
         images = images,
@@ -70,7 +75,7 @@ fun DoneRoute(
         onDelete = { task ->
             viewModel.delete(task.id)
             scope.launch {
-                if (snackbarHostState.showUndo("Task deleted")) viewModel.restore(task) else viewModel.purgeImage(task.id)
+                if (snackbarHostState.showUndo(deletedText, undoLabel)) viewModel.restore(task) else viewModel.purgeImage(task.id)
             }
         },
         onEdit = { task ->
@@ -108,14 +113,14 @@ private fun DoneScreen(
         Column(Modifier.fillMaxSize()) {
             TopAppBar(
                 windowInsets = WindowInsets(0),
-                title = { Text("Done for Today") },
+                title = { Text(stringResource(R.string.done_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
+                    IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back)) }
                 },
             )
             if (done.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Nothing done yet", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.done_empty), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             } else {
                 LazyColumn(
@@ -160,16 +165,16 @@ private fun DoneRow(
             ) {
                 Text(task.name, style = MaterialTheme.typography.titleMedium)
                 task.lastCompletedAt?.let {
-                    Text("Done ${absoluteText(it)}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.done_at, absoluteText(LocalContext.current, it)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                if (hiddenFromHome) TextButton(onClick = { onShow(task.id) }) { Text("Show in list") }
+                if (hiddenFromHome) TextButton(onClick = { onShow(task.id) }) { Text(stringResource(R.string.done_show)) }
             }
             Row(Modifier.align(Alignment.CenterEnd).padding(end = 4.dp)) {
                 IconButton(onClick = { onReopen(task) }) {
-                    Icon(Icons.Outlined.Refresh, contentDescription = "Mark as not done", tint = Color.White)
+                    Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.done_reopen), tint = Color.White)
                 }
                 IconButton(onClick = { onDelete(task) }) {
-                    Icon(Icons.Outlined.Delete, contentDescription = "Delete ${task.name}", tint = Color.White)
+                    Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.card_delete, task.name), tint = Color.White)
                 }
             }
         }

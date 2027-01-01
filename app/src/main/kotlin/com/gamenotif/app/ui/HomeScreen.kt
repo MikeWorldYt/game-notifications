@@ -20,6 +20,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import com.gamenotif.app.R
 import com.gamenotif.app.update.UpdateState
 import com.gamenotif.core.Task
 
@@ -55,13 +57,13 @@ fun HomeScreen(
                 title = { Text("GameNotif") },
                 actions = {
                     IconButton(onClick = onOpenDone) {
-                        Icon(Icons.Filled.CheckCircle, contentDescription = "Done")
+                        Icon(Icons.Filled.CheckCircle, contentDescription = stringResource(R.string.home_done))
                     }
                     IconButton(onClick = onOpenAccounts) {
-                        Icon(Icons.Filled.AccountCircle, contentDescription = "Accounts")
+                        Icon(Icons.Filled.AccountCircle, contentDescription = stringResource(R.string.home_accounts))
                     }
                     IconButton(onClick = onOpenSettings) {
-                        Icon(Icons.Filled.Settings, contentDescription = "Settings")
+                        Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.home_settings))
                     }
                 },
             )
@@ -72,7 +74,7 @@ fun HomeScreen(
                 containerColor = FAB_VIOLET,
                 contentColor = Color.White,
                 icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                text = { Text("New task") },
+                text = { Text(stringResource(R.string.home_new_task)) },
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },

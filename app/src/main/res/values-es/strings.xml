@@ -1,0 +1,412 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Common -->
+    <string name="action_back">Atrás</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_ok">Aceptar</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_done">Listo</string>
+    <string name="action_undo">Deshacer</string>
+    <string name="state_on">Activado</string>
+    <string name="state_off">Desactivado</string>
+    <string name="state_done">Hecha</string>
+    <string name="state_waiting">En espera</string>
+    <string name="state_active">Activa</string>
+
+    <!-- Time -->
+    <string name="time_now">ahora</string>
+    <string name="time_in">en %1$s</string>
+    <string name="time_day_hours">1 día %1$d h</string>
+    <string name="time_hours">%1$d h</string>
+    <string name="time_hours_minutes">%1$d h %2$d min</string>
+    <string name="time_minutes">%1$d min</string>
+    <string name="time_under_minute">&lt;1 min</string>
+    <string name="time_hours_chip">%1$d h</string>
+    <string name="unit_min">min</string>
+
+    <!-- Task types -->
+    <string name="type_reset">Reinicio diario</string>
+    <string name="type_cooldown">Enfriamiento</string>
+    <string name="type_deadline">Fecha límite</string>
+    <string name="type_recharge">Recarga</string>
+
+    <!-- Notifications -->
+    <string name="channel_reminders">Recordatorios</string>
+    <string name="channel_reminders_sound">Recordatorios – %1$s</string>
+    <string name="sound_silent">Silencio</string>
+    <string name="notification_claimed">Reclamado</string>
+    <string name="notification_remind_in">Recordar en %1$s</string>
+    <string name="notification_pre_alert_title">%1$s en %2$s</string>
+
+    <!-- Home -->
+    <string name="home_done">Hechas</string>
+    <string name="home_accounts">Cuentas</string>
+    <string name="home_settings">Ajustes</string>
+    <string name="home_new_task">Nueva tarea</string>
+    <string name="home_empty_title">Aún no hay recordatorios</string>
+    <string name="home_empty_body">Toca Nueva tarea para seguir un reinicio diario, enfriamiento, fecha límite o recarga.</string>
+    <string name="snackbar_marked_done">Marcada como hecha</string>
+    <string name="snackbar_skipped">Omitida</string>
+    <string name="snackbar_task_deleted">Tarea eliminada</string>
+    <string name="snackbar_changes_saved">Cambios guardados</string>
+
+    <!-- Task card -->
+    <string name="card_edit">Editar %1$s</string>
+    <string name="card_delete">Eliminar %1$s</string>
+    <string name="card_done_this_cycle">Hecha en este ciclo</string>
+    <string name="card_mark_done">Marcar como hecha</string>
+    <string name="card_full">Lleno</string>
+    <string name="card_overdue">Vencida</string>
+    <string name="card_next">Siguiente %1$s</string>
+    <string name="card_full_at">Lleno %1$s</string>
+    <string name="card_skip">Omitir</string>
+
+    <!-- Done screen -->
+    <string name="done_title">Hechas hoy</string>
+    <string name="done_empty">Aún no hay nada hecho</string>
+    <string name="done_at">Hecha %1$s</string>
+    <string name="done_show">Mostrar en la lista</string>
+    <string name="done_reopen">Marcar como no hecha</string>
+
+    <!-- Create and edit -->
+    <string name="create_choose_game">Elige un juego</string>
+    <string name="create_choose_kind">¿Qué necesitas?</string>
+    <string name="create_new_reminder">Nuevo recordatorio</string>
+    <string name="create_other_game">Otro juego</string>
+    <string name="edit_title">Editar recordatorio</string>
+    <string name="field_name">Nombre</string>
+    <string name="field_game">Juego</string>
+    <string name="form_change_game">Cambiar juego</string>
+    <string name="form_server">Servidor</string>
+    <string name="form_details">Detalles</string>
+    <string name="form_game_settings">Ajustes del juego</string>
+    <string name="field_current_value">Valor actual</string>
+    <string name="field_remind_at">Avisarme al llegar a</string>
+    <string name="field_remind_at_hint" formatted="false">Cantidad o % de la capacidad, p. ej. 80% o 9600</string>
+    <string name="field_max_capacity">Capacidad máxima</string>
+    <string name="field_seconds_per_unit">Segundos por unidad</string>
+    <string name="field_hours">Horas</string>
+    <string name="field_minutes">Minutos</string>
+    <string name="field_amount">Cantidad</string>
+    <string name="field_date">Fecha</string>
+    <string name="field_time">Hora (24 h)</string>
+    <string name="field_reset_time">Hora de reinicio (24 h)</string>
+    <string name="reset_local_same_day">%1$s = %2$s en tu hora</string>
+    <string name="reset_local_next_day">%1$s = %2$s en tu hora (día siguiente)</string>
+    <string name="reset_local_previous_day">%1$s = %2$s en tu hora (día anterior)</string>
+    <string name="deadline_preview">Fecha límite: %1$s</string>
+    <string name="deadline_alerts">Avisos: %1$s</string>
+    <string name="pre_alert_label">Avisarme antes</string>
+    <string name="pre_alert_custom">Personalizado</string>
+    <string name="pre_alert_off">Nunca</string>
+    <string name="unit_minutes">minutos</string>
+    <string name="unit_hours">horas</string>
+    <string name="unit_days">días</string>
+    <string name="recharge_dialog_title">Actualizar %1$s</string>
+    <string name="recharge_dialog_invalid">Ingresa un valor entre 0 y %1$d</string>
+    <string name="recharge_dialog_range">Entre 0 y %1$d</string>
+
+    <!-- Validation -->
+    <string name="error_required">Campo obligatorio: %1$s</string>
+    <string name="error_time_format">Usa HH:mm, p. ej. 06:00</string>
+    <string name="error_unknown_zone">Zona horaria desconocida</string>
+    <string name="error_date_format">Usa aaaa-MM-dd, p. ej. 2026-12-31</string>
+    <string name="error_whole_number">Ingresa un número entero</string>
+    <string name="error_target_format" formatted="false">Usa una cantidad (9600) o un porcentaje (80%)</string>
+    <string name="error_cap_zero">La capacidad máxima debe ser mayor que cero</string>
+    <string name="error_seconds_zero">Los segundos por unidad deben ser mayores que cero</string>
+    <string name="error_current_range">El valor actual debe estar entre 0 y la capacidad máxima</string>
+    <string name="error_target_range">El valor de aviso debe estar entre 0 y la capacidad máxima</string>
+    <string name="error_cooldown_zero">El enfriamiento debe ser mayor que cero</string>
+    <string name="error_deadline_past">La fecha límite ya pasó</string>
+    <string name="template_unexpected_close">Hay un } sin su {</string>
+    <string name="template_unclosed">Falta } para cerrar el { en la posición %1$d</string>
+    <string name="template_empty">{} vacío: escribe un nombre dentro, como {game}</string>
+    <string name="template_unknown_suggestion">{%1$s} no existe. ¿Quisiste decir {%2$s}?</string>
+    <string name="template_unknown_list">{%1$s} no existe. Usa %2$s</string>
+
+    <!-- Image -->
+    <string name="image_title">Imagen</string>
+    <string name="image_choose">Elegir imagen</string>
+    <string name="image_adjust">Ajustar</string>
+    <string name="image_change">Cambiar imagen</string>
+    <string name="image_use_banner">Usar banner del juego</string>
+    <string name="image_default_banner">Banner por defecto</string>
+    <string name="image_custom">Imagen personalizada</string>
+    <string name="image_preview_name">Nombre del recordatorio</string>
+    <string name="framer_title">Ajustar imagen</string>
+    <string name="framer_hint">Arrastra para mover y pellizca para acercar. La esquina oscurecida se difumina detrás del texto de la tarjeta.</string>
+
+    <!-- Custom notification -->
+    <string name="custom_notification_title">Notificación personalizada</string>
+    <string name="custom_notification_help">Ayuda de marcadores</string>
+    <string name="custom_notification_field_title">Título</string>
+    <string name="custom_notification_field_text">Texto</string>
+    <string name="custom_notification_preview">Vista previa</string>
+    <string name="custom_notification_image">Imagen en la notificación</string>
+    <string name="custom_notification_disabled">Las notificaciones de GameNotif están desactivadas</string>
+    <string name="custom_notification_test">Enviar notificación de prueba</string>
+    <string name="custom_notification_sample_game">Juego</string>
+    <string name="sound_label">Sonido</string>
+    <string name="sound_default">Predeterminado</string>
+    <string name="sound_custom">Sonido personalizado</string>
+    <string name="sound_picker_title">Sonido del recordatorio</string>
+    <string name="sound_picker_missing">No hay selector de sonido disponible</string>
+    <string name="help_title">Texto de notificación personalizado</string>
+    <string name="help_intro">Los marcadores entre llaves se sustituyen por los datos reales del recordatorio.</string>
+    <string name="help_line">%1$s = %2$s, p. ej. %3$s</string>
+    <string name="help_game">el nombre del juego</string>
+    <string name="help_task">el nombre del recordatorio</string>
+    <string name="help_time">cuándo vence</string>
+    <string name="help_in">tiempo que falta para que venza</string>
+    <string name="help_example">Ejemplo</string>
+    <string name="help_example_template">¡Hora de {task} en {game}!</string>
+    <string name="help_sample_task">Comisiones diarias</string>
+    <string name="help_case">Los nombres distinguen mayúsculas: {game} funciona, {Game} no.</string>
+    <string name="help_empty">Deja un campo vacío para usar el texto predeterminado.</string>
+    <string name="help_close">Entendido</string>
+
+    <!-- Permissions -->
+    <string name="permission_notifications_title">Las notificaciones están desactivadas</string>
+    <string name="permission_notifications_body">No se pueden mostrar recordatorios hasta permitir las notificaciones.</string>
+    <string name="permission_allow">Permitir</string>
+    <string name="permission_alarms_title">Las alarmas exactas están desactivadas</string>
+    <string name="permission_alarms_body">Sin esto, los recordatorios pueden llegar minutos tarde.</string>
+    <string name="permission_open_settings">Abrir ajustes</string>
+    <string name="permission_battery_title">La optimización de batería está activada</string>
+    <string name="permission_battery_body">Algunos teléfonos bloquean las alarmas de las apps optimizadas.</string>
+    <string name="permission_exclude">Excluir app</string>
+    <string name="permission_dismiss">Descartar</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_accounts">Cuentas</string>
+    <string name="settings_game_accounts">Cuentas de juego</string>
+    <string name="settings_about">Acerca de</string>
+    <string name="settings_version">Versión %1$s</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_general">General</string>
+    <string name="settings_notifications">Notificaciones</string>
+    <string name="settings_snooze">Posponer</string>
+    <string name="settings_snooze_summary">%1$s\nSe usa al posponer un recordatorio</string>
+    <string name="snooze_custom">Personalizado</string>
+    <string name="snooze_range">Entre %1$d y %2$d minutos</string>
+    <string name="settings_sleep">Horas de sueño</string>
+    <string name="settings_sleep_summary">%1$s\nLos recordatorios esperan para que puedas dormir</string>
+    <string name="sleep_silence">Silenciar recordatorios</string>
+    <string name="sleep_from">Desde</string>
+    <string name="sleep_until">Hasta</string>
+    <string name="sleep_same">El inicio y el fin deben ser distintos</string>
+    <string name="sleep_note">Los recordatorios no suenan en este horario para que puedas dormir. Que descanses.</string>
+    <string name="settings_time">Hora</string>
+    <string name="settings_zone">Zona horaria</string>
+    <string name="settings_zone_summary">%1$s\nSe usa para la hora de reinicio de los nuevos recordatorios personalizados</string>
+    <string name="zone_device">Zona horaria del dispositivo</string>
+    <string name="zone_device_current">%1$s (%2$s)</string>
+    <string name="zone_search">Buscar, p. ej. Tokyo</string>
+    <string name="zone_no_match">No hay zonas que coincidan</string>
+
+    <!-- Server sync -->
+    <string name="sync_section">Avanzado</string>
+    <string name="sync_row">Sincronizar con tu propio servidor</string>
+    <string name="sync_collapse">Contraer</string>
+    <string name="sync_expand">Expandir</string>
+    <string name="sync_description">Opcional. Conecta tu propio servidor GameNotif para respaldar los recordatorios. Sin él, la app funciona por completo sin conexión.</string>
+    <string name="sync_address">Dirección del servidor</string>
+    <string name="sync_key">Clave de acceso</string>
+    <string name="sync_hide">Ocultar</string>
+    <string name="sync_show">Mostrar</string>
+    <string name="sync_now">Sincronizar ahora</string>
+    <string name="sync_last">Última sincronización: %1$s</string>
+    <string name="sync_never">nunca</string>
+    <string name="sync_running">Sincronizando...</string>
+    <string name="sync_success">Sincronizado: %1$d recibidas, %2$d enviadas</string>
+    <string name="sync_not_configured">Primero configura la dirección y la clave del servidor</string>
+    <string name="sync_failed">Error: %1$s</string>
+    <string name="sync_failed_http">Error: el servidor respondió HTTP %1$d</string>
+
+    <!-- Updates -->
+    <string name="update_section">Actualizaciones</string>
+    <string name="update_auto">Buscar actualizaciones automáticamente</string>
+    <string name="update_check_now">Buscar ahora</string>
+    <string name="update_last_checked">Última búsqueda: %1$s</string>
+    <string name="update_never_checked">Nunca se ha buscado</string>
+    <string name="update_to">Actualizar a %1$s</string>
+    <string name="update_installing">Instalando...</string>
+    <string name="update_available_title">Nueva versión disponible</string>
+    <string name="update_versions">Actual: %1$s\nDisponible: %2$s</string>
+    <string name="update_later">Después</string>
+    <string name="update_action">Actualizar</string>
+    <string name="update_checking">Buscando...</string>
+    <string name="update_version_available">La versión %1$s está disponible</string>
+    <string name="update_up_to_date">Ya tienes la última versión</string>
+    <string name="update_check_failed">No se pudo buscar actualizaciones</string>
+    <string name="update_allow_installs">Permite instalar desde GameNotif en Ajustes y vuelve a tocar Actualizar</string>
+    <string name="update_download_failed">La descarga falló, revisa tu conexión</string>
+    <string name="update_download_http">La descarga falló con HTTP %1$d</string>
+    <string name="update_redirects">Demasiadas redirecciones durante la descarga</string>
+    <string name="update_untrusted">Se rechazó la descarga desde una dirección no confiable</string>
+    <string name="update_checksum">El archivo descargado no coincide con su suma de verificación</string>
+    <string name="update_unreadable">No se pudo leer la actualización descargada</string>
+    <string name="update_rate_limit">Se alcanzó el límite de GitHub, inténtalo más tarde</string>
+    <string name="update_github_http">GitHub respondió HTTP %1$d</string>
+    <string name="update_cancelled">Se canceló la instalación</string>
+    <string name="update_install_failed">La instalación falló: %1$s</string>
+    <string name="update_signature">Esta versión está firmada con una clave distinta a la de la app instalada. Desinstala la app una vez (esto borra los recordatorios locales) e instala el APK manualmente; después las actualizaciones funcionarán.</string>
+
+    <!-- Accounts -->
+    <string name="accounts_title">Cuentas</string>
+    <string name="account_connected">Conectada</string>
+    <string name="account_not_connected">No conectada</string>
+    <string name="account_summary_connected">%1$s conectada</string>
+    <string name="account_summary_not_connected">%1$s no conectada</string>
+    <string name="link_connect">Conectar cuenta</string>
+    <string name="link_disconnect">Desconectar</string>
+    <string name="link_not_synced">Aún sin sincronizar</string>
+    <string name="link_hide_advanced">Ocultar avanzado</string>
+    <string name="link_show_advanced">Avanzado: pegar manualmente</string>
+    <string name="link_secure_connection">Conexión segura</string>
+    <string name="link_auto_update">Actualizar automáticamente al abrir la app</string>
+    <string name="link_sign_in_hint">El acceso con Google o Apple suele fallar aquí; usa tu correo o usuario y contraseña.</string>
+    <string name="link_connected_status">Cuenta conectada</string>
+    <string name="hoyolab_description">Mantiene tus recordatorios de Original Resin de Genshin Impact y Battery Charge de Zenless Zone Zero igualados al valor real del juego. Solo lee tus notas en tiempo real y nunca cambia nada en tu cuenta.</string>
+    <string name="hoyolab_notice">Inicias sesión en el sitio oficial de HoYoLAB. La app solo guarda la sesión, cifrada en este teléfono, y nunca la envía al servidor de GameNotif. No es una herramienta oficial de HoYoverse; úsala bajo tu responsabilidad.</string>
+    <string name="hoyolab_paste_error">El texto debe contener ltuid_v2 y ltoken_v2</string>
+    <string name="hoyolab_save">Guardar cookies</string>
+    <string name="hoyolab_sync">Sincronizar desde HoYoLAB</string>
+    <string name="hoyolab_busy">Contactando a HoYoLAB...</string>
+    <string name="skport_description">Mantiene tus recordatorios de Sanity de Arknights: Endfield igualados al valor y capacidad reales del juego. Solo lee tu tarjeta de juego y nunca cambia nada en tu cuenta.</string>
+    <string name="skport_notice">Inicias sesión en el sitio oficial de SKPORT. La app solo guarda la sesión, cifrada en este teléfono, y nunca la envía al servidor de GameNotif. No es una herramienta oficial de SKPORT ni de GRYPHLINE; úsala bajo tu responsabilidad.</string>
+    <string name="skport_secret_label">ACCOUNT_TOKEN (cookie del navegador en skport.com)</string>
+    <string name="skport_paste_error">Pega el valor de la cookie ACCOUNT_TOKEN</string>
+    <string name="skport_save">Guardar token</string>
+    <string name="skport_sync">Sincronizar desde SKPORT</string>
+    <string name="skport_busy">Contactando a SKPORT...</string>
+
+    <!-- Account sync results -->
+    <string name="hoyolab_missing">Primero conecta tu cuenta de HoYoLAB</string>
+    <string name="hoyolab_connected_games">Conectado: %1$s</string>
+    <string name="hoyolab_no_target">No hay recordatorios de resina de Genshin o batería de ZZZ que actualizar</string>
+    <string name="hoyolab_error_login">Las cookies de HoYoLAB no son válidas o vencieron. Cópialas de nuevo desde hoyolab.com.</string>
+    <string name="hoyolab_error_notes">Las notas en tiempo real están desactivadas o el Battle Chronicle es privado. Actívalas en HoYoLAB > Battle Chronicle > Ajustes.</string>
+    <string name="hoyolab_error_verification">HoYoLAB pide una verificación (captcha). Abre tu Battle Chronicle en hoyolab.com una vez y vuelve a intentarlo.</string>
+    <string name="hoyolab_error_rate">Demasiadas solicitudes a HoYoLAB. Inténtalo más tarde.</string>
+    <string name="hoyolab_error_account">No hay ninguna cuenta de Genshin Impact o Zenless Zone Zero en este perfil de HoYoLAB.</string>
+    <string name="hoyolab_error_network">No se pudo conectar con HoYoLAB.</string>
+    <string name="hoyolab_error_unexpected">HoYoLAB devolvió una respuesta inesperada.</string>
+    <string name="skport_missing">Primero conecta tu cuenta de SKPORT</string>
+    <string name="skport_connected">Conectado: se encontró el personaje de Arknights: Endfield</string>
+    <string name="skport_no_target">No hay recordatorios de Sanity de Arknights: Endfield que actualizar</string>
+    <string name="skport_error_token">El token de SKPORT no es válido o venció. Copia de nuevo ACCOUNT_TOKEN desde skport.com.</string>
+    <string name="skport_error_session">La sesión de SKPORT venció y no se pudo renovar. Copia de nuevo ACCOUNT_TOKEN desde skport.com.</string>
+    <string name="skport_error_role">Esta cuenta de SKPORT no tiene un personaje de Arknights: Endfield vinculado.</string>
+    <string name="skport_error_network">No se pudo conectar con SKPORT.</string>
+    <string name="skport_error_unexpected">SKPORT devolvió una respuesta inesperada.</string>
+
+    <!-- Catalog: shared -->
+    <string name="server_america">América (UTC-5)</string>
+    <string name="server_europe">Europa (UTC+1)</string>
+    <string name="server_asia">Asia (UTC+8)</string>
+    <string name="preset_daily_reset">Reinicio diario</string>
+    <string name="preset_daily_missions">Misiones diarias</string>
+    <string name="preset_weekly_reset">Reinicio semanal</string>
+    <string name="preset_event_ends">Fin del evento</string>
+    <string name="preset_banner_ends">Fin del banner</string>
+    <string name="preset_finish_tasks_desc">Completa las tareas antes de que cierre</string>
+    <string name="preset_pull_character_desc">Última oportunidad de tirar por un personaje</string>
+    <string name="preset_custom_timer">Temporizador personalizado</string>
+    <string name="preset_custom_timer_desc">Cuenta regresiva para un lanzamiento, directo o banner</string>
+    <string name="hint_game_launch">Lanzamiento del juego</string>
+    <string name="hint_livestream">Directo</string>
+    <string name="hint_character_banner">Banner de personaje</string>
+    <string name="preset_generic_daily_desc">Suena cada día a una hora fija</string>
+    <string name="preset_generic_cooldown">Enfriamiento de reclamo</string>
+    <string name="preset_generic_cooldown_desc">Se reinicia cada vez que reclamas</string>
+    <string name="preset_generic_deadline_desc">Avisa antes de una fecha de cierre</string>
+    <string name="preset_generic_recharge_desc">Avisa cuando un recurso llega a un objetivo</string>
+
+    <!-- Catalog: Blue Archive -->
+    <string name="ba_daily_desc">Las misiones y recompensas diarias se reinician a las 04:00, hora de Japón</string>
+    <string name="ba_weekly_desc">Las misiones semanales se reinician los lunes a las 04:00, hora de Japón</string>
+    <string name="ba_cafe">Ganancias del café</string>
+    <string name="ba_cafe_desc">Se llena como 100 unidades, unas 3 h desde el reclamo; ajústalo a tu nivel de café</string>
+    <string name="ba_cafe_visit">Segunda visita al café</string>
+    <string name="ba_cafe_visit_desc">Segunda visita de estudiantes a las 16:00, hora de Japón</string>
+    <string name="ba_ticket">Boleto de invitación al café</string>
+    <string name="ba_ticket_desc">Disponible unas 20 h después de usarlo; las fuentes no coinciden</string>
+    <string name="ba_ap_desc">1 AP cada 6 min; ajusta la capacidad a tu nivel</string>
+    <string name="ba_event_desc">Gasta la moneda del evento antes de que cierre la tienda</string>
+
+    <!-- Catalog: Arknights: Endfield -->
+    <string name="endfield_daily_desc">Las diarias se reinician a las 04:00 UTC+8 (15:00 UTC-5, 21:00 UTC+1)</string>
+    <string name="endfield_weekly_desc">Las actividades semanales se reinician los lunes a las 04:00</string>
+    <string name="endfield_sanity_desc">1 cada 7 min 12 s (algunas fuentes dicen 6 min); la capacidad depende del Authority Level, 135 es una estimación inicial</string>
+    <string name="endfield_banner_desc">Última oportunidad de tirar en el banner de reclutamiento</string>
+    <string name="endfield_event_desc">Completa las fases del evento antes de que cierre</string>
+
+    <!-- Catalog: Genshin Impact -->
+    <string name="genshin_daily">Comisiones diarias</string>
+    <string name="genshin_daily_desc">Se reinician a las 04:00, hora del servidor</string>
+    <string name="genshin_resin_desc">1 de resina cada 8 min, capacidad 200</string>
+    <string name="genshin_transformer_desc">Disponible 6 d 22 h después de usarlo</string>
+    <string name="genshin_realm">Moneda del reino</string>
+    <string name="genshin_realm_desc">Máximo 30/h; la capacidad depende del rango de confianza, ajústala</string>
+    <string name="genshin_weekly_desc">Los jefes semanales y sus recompensas se reinician los lunes a las 04:00, hora del servidor</string>
+    <string name="genshin_pass">Fin del pase de batalla o evento</string>
+    <string name="genshin_abyss">Reinicio del Spiral Abyss</string>
+    <string name="genshin_abyss_desc">Se reinicia el día 16 a las 04:00, hora del servidor</string>
+    <string name="genshin_theater">Reinicio del Imaginarium Theater</string>
+    <string name="genshin_theater_desc">Se reinicia el día 1 a las 04:00, hora del servidor</string>
+
+    <!-- Catalog: Limbus Company -->
+    <string name="limbus_daily_desc">Se reinician a las 06:00, hora de Corea; según reportes de jugadores</string>
+    <string name="limbus_enkephalin_desc">1 cada 6 min; la capacidad crece con el nivel, ajústala</string>
+    <string name="limbus_weekly">Bono semanal de Mirror Dungeon</string>
+    <string name="limbus_weekly_desc">3 cargas de bono se recuperan en el reinicio semanal</string>
+    <string name="limbus_event">Fin del evento o temporada</string>
+    <string name="limbus_event_desc">Completa las misiones del evento antes de que cierre</string>
+    <string name="limbus_banner_desc">Última oportunidad de tirar por una Identity o E.G.O</string>
+
+    <!-- Catalog: Mudae -->
+    <string name="mudae_daily_desc">Reinicio diario de tiradas, disponible cada 20 h</string>
+    <string name="mudae_dk">$dk (kakera diario)</string>
+    <string name="mudae_dk_desc">Bono de kakera cada 20 h</string>
+    <string name="mudae_vote_desc">Vota en top.gg cada 12 h para reiniciar tus tiradas</string>
+    <string name="mudae_claim">Reinicio de reclamo</string>
+    <string name="mudae_claim_desc">Por defecto cada 3 h, pero cada servidor lo ajusta; revisa con $tu y edítalo</string>
+    <string name="mudae_rolls">Reinicio de tiradas</string>
+    <string name="mudae_rolls_desc">Por defecto 10 tiradas cada hora, cada servidor lo ajusta</string>
+    <string name="mudae_rt">$rt (reinicio de reclamo)</string>
+    <string name="mudae_rt_desc">Reinicia tu temporizador de reclamo cada 20 h</string>
+
+    <!-- Catalog: Uma Musume -->
+    <string name="uma_daily_desc">Se reinician a medianoche, hora de Japón</string>
+    <string name="uma_tp_desc">1 TP cada 10 min, capacidad 100; una carrera cuesta 30</string>
+    <string name="uma_rp_desc">1 RP cada 2 h, capacidad 5; cada carrera de Team Trials cuesta 1</string>
+    <string name="uma_legend">Boletos de Legend Race</string>
+    <string name="uma_legend_desc">3 boletos diarios se renuevan con el reinicio diario</string>
+    <string name="uma_trials">Fin de Team Trials o evento</string>
+    <string name="uma_trials_desc">Juega tus carreras antes de que cierre</string>
+    <string name="uma_banner_desc">Última oportunidad de reclutar un personaje</string>
+
+    <!-- Catalog: Wplace -->
+    <string name="wplace_pixels">Píxeles</string>
+    <string name="wplace_pixels_desc">1 píxel cada 30 s, capacidad 12.000</string>
+
+    <!-- Catalog: Zenless Zone Zero -->
+    <string name="zzz_daily_desc">La actividad diaria, el café gratis y las misiones se reinician a las 04:00, hora del servidor</string>
+    <string name="zzz_battery_desc">1 carga cada 6 min, capacidad 240</string>
+    <string name="zzz_weekly_desc">Los jefes semanales y Hollow Zero se reinician los lunes a las 04:00, hora del servidor</string>
+    <string name="zzz_shiyu">Reinicio de Shiyu Defense</string>
+    <string name="zzz_shiyu_desc">Critical Node se reinicia en ciclos de varias semanas; las fuentes no coinciden, revisa el contador del juego</string>
+    <string name="zzz_event">Fin del evento o pase de batalla</string>
+
+    <plurals name="days">
+        <item quantity="one">1 día</item>
+        <item quantity="other">%1$d días</item>
+    </plurals>
+    <plurals name="link_synced">
+        <item quantity="one">Sincronizado: %1$d recordatorio actualizado</item>
+        <item quantity="other">Sincronizado: %1$d recordatorios actualizados</item>
+    </plurals>
+</resources>

@@ -1,6 +1,10 @@
 // Inline field checks and the save gate; blank fields block Save and are flagged only once touched.
 package com.gamenotif.app.ui
 
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.gamenotif.app.R
 import com.gamenotif.core.TaskParams
 import com.gamenotif.core.TaskType
 import java.time.DateTimeException
@@ -23,26 +27,32 @@ fun parseTimeOrNull(raw: String): LocalTime? = try {
     null
 }
 
-fun timeError(raw: String): String? =
-    if (raw.isBlank() || parseTimeOrNull(raw) != null) null else "Use HH:mm, e.g. 06:00"
+@StringRes
+fun timeError(raw: String): Int? =
+    if (raw.isBlank() || parseTimeOrNull(raw) != null) null else R.string.error_time_format
 
-fun zoneError(raw: String): String? =
-    if (raw.isBlank() || raw.trim() in AVAILABLE_ZONES) null else "Unknown time zone"
+@StringRes
+fun zoneError(raw: String): Int? =
+    if (raw.isBlank() || raw.trim() in AVAILABLE_ZONES) null else R.string.error_unknown_zone
 
+@Composable
 fun requiredError(label: String, raw: String, required: Boolean, touched: Boolean): String? =
-    if (required && touched && raw.isBlank()) "$label is required" else null
+    if (required && touched && raw.isBlank()) stringResource(R.string.error_required, label) else null
 
-fun dateError(raw: String): String? = try {
+@StringRes
+fun dateError(raw: String): Int? = try {
     if (raw.isNotBlank()) LocalDate.parse(raw.trim())
     null
 } catch (e: DateTimeParseException) {
-    "Use yyyy-MM-dd, e.g. 2026-12-31"
+    R.string.error_date_format
 }
 
-fun wholeNumberError(raw: String): String? =
-    if (raw.isBlank() || (raw.trim().toLongOrNull() ?: -1) >= 0) null else "Enter a whole number"
+@StringRes
+fun wholeNumberError(raw: String): Int? =
+    if (raw.isBlank() || (raw.trim().toLongOrNull() ?: -1) >= 0) null else R.string.error_whole_number
 
-fun targetError(raw: String): String? {
+@StringRes
+fun targetError(raw: String): Int? {
     val value = raw.trim()
     if (value.isEmpty()) return null
     val ok = if (value.endsWith("%")) {
@@ -50,31 +60,36 @@ fun targetError(raw: String): String? {
     } else {
         (value.toLongOrNull() ?: -1) >= 0
     }
-    return if (ok) null else "Use an amount (9600) or a percent (80%)"
+    return if (ok) null else R.string.error_target_format
 }
 
-fun TaskForm.capError(): String? =
-    if (rechargeCap.trim().toLongOrNull() == 0L) "Maximum capacity must be greater than zero" else null
+@StringRes
+fun TaskForm.capError(): Int? =
+    if (rechargeCap.trim().toLongOrNull() == 0L) R.string.error_cap_zero else null
 
-fun TaskForm.secondsPerUnitError(): String? =
-    if (rechargeSecondsPerUnit.trim().toLongOrNull() == 0L) "Seconds per unit must be greater than zero" else null
+@StringRes
+fun TaskForm.secondsPerUnitError(): Int? =
+    if (rechargeSecondsPerUnit.trim().toLongOrNull() == 0L) R.string.error_seconds_zero else null
 
-fun TaskForm.currentError(): String? {
+@StringRes
+fun TaskForm.currentError(): Int? {
     val cap = rechargeCap.trim().toLongOrNull() ?: return null
     val current = rechargeCurrent.trim().toLongOrNull() ?: return null
-    return if (current > cap) "Current value must be between 0 and the maximum capacity" else null
+    return if (current > cap) R.string.error_current_range else null
 }
 
-fun TaskForm.targetRangeError(): String? {
+@StringRes
+fun TaskForm.targetRangeError(): Int? {
     val cap = rechargeCap.trim().toLongOrNull() ?: return null
     val target = rechargeTarget.trim().toLongOrNull() ?: return null
-    return if (target > cap) "Remind me at must be between 0 and the maximum capacity" else null
+    return if (target > cap) R.string.error_target_range else null
 }
 
-fun TaskForm.cooldownZeroError(): String? {
+@StringRes
+fun TaskForm.cooldownZeroError(): Int? {
     if (wholeNumberError(cooldownHours) != null || wholeNumberError(cooldownMinutes) != null) return null
     val total = (cooldownHours.trim().toLongOrNull() ?: 0) * 60 + (cooldownMinutes.trim().toLongOrNull() ?: 0)
-    return if (total == 0L) "Cooldown must be longer than zero" else null
+    return if (total == 0L) R.string.error_cooldown_zero else null
 }
 
 fun TaskForm.check(now: Instant): FormCheck {
@@ -103,7 +118,7 @@ private fun TaskForm.missingField(): String? = when (type) {
     )
 }.plus("Name" to name).firstOrNull { it.second.isBlank() }?.first
 
-private fun TaskForm.fieldErrors(): List<String?> = when (type) {
+private fun TaskForm.fieldErrors(): List<Int?> = when (type) {
     TaskType.RESET -> listOf(timeError(resetTime), zoneError(resetZone))
     TaskType.COOLDOWN -> listOf(wholeNumberError(cooldownHours), wholeNumberError(cooldownMinutes))
     TaskType.DEADLINE -> listOf(dateError(deadlineDate), timeError(deadlineTime))

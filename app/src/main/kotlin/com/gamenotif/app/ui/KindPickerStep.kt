@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.gamenotif.app.data.catalog.CatalogGame
 import com.gamenotif.app.data.catalog.GameCatalog
@@ -63,9 +64,9 @@ private fun KindCard(preset: GamePreset, onClick: () -> Unit) {
                 )
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(preset.title, style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(preset.title), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    preset.description,
+                    stringResource(preset.description),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

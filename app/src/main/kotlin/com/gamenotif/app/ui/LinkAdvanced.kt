@@ -15,8 +15,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.gamenotif.app.R
 
 @Composable
 fun LinkAdvanced(texts: LinkTexts, onSave: (String) -> Boolean) {
@@ -27,7 +29,7 @@ fun LinkAdvanced(texts: LinkTexts, onSave: (String) -> Boolean) {
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         TextButton(onClick = { expanded = !expanded }) {
-            Text(if (expanded) "Hide advanced" else "Advanced: paste manually")
+            Text(stringResource(if (expanded) R.string.link_hide_advanced else R.string.link_show_advanced))
         }
         if (!expanded) return@Column
         OutlinedTextField(
@@ -36,14 +38,14 @@ fun LinkAdvanced(texts: LinkTexts, onSave: (String) -> Boolean) {
                 paste = it
                 pasteError = false
             },
-            label = { Text(texts.secretLabel) },
+            label = { Text(stringResource(texts.secretLabel)) },
             isError = pasteError,
-            supportingText = { if (pasteError) Text(texts.pasteError) },
+            supportingText = { if (pasteError) Text(stringResource(texts.pasteError)) },
             visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth(),
         )
         Button(onClick = { if (onSave(paste)) paste = "" else pasteError = true }, enabled = paste.isNotBlank()) {
-            Text(texts.save)
+            Text(stringResource(texts.save))
         }
     }
 }

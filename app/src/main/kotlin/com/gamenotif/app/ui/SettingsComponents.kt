@@ -1,6 +1,7 @@
 // Shared pieces of the settings screen so every section has the same label, row height and spacing.
 package com.gamenotif.app.ui
 
+import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -14,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.gamenotif.app.l10n.appLocale
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -23,8 +25,8 @@ private val SETTINGS_TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofLocali
 
 val SettingsRowModifier = Modifier.heightIn(min = 56.dp)
 
-fun settingsTimeText(epochMillis: Long): String =
-    SETTINGS_TIME_FORMAT.format(Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault()))
+fun settingsTimeText(context: Context, epochMillis: Long): String =
+    SETTINGS_TIME_FORMAT.withLocale(context.appLocale).format(Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault()))
 
 @Composable
 fun SettingsSection(title: String, divider: Boolean = true, content: @Composable () -> Unit) {

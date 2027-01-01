@@ -8,7 +8,9 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.gamenotif.app.R
 
 private val PRESET_HOURS = listOf(1, 3, 6, 12, 24)
 
@@ -20,11 +22,11 @@ fun CooldownFields(form: TaskForm, onChange: (TaskForm) -> Unit) {
             FilterChip(
                 selected = form.cooldownHours.trim() == hours.toString() && (form.cooldownMinutes.trim().toIntOrNull() ?: 0) == 0,
                 onClick = { onChange(form.copy(cooldownHours = hours.toString(), cooldownMinutes = "")) },
-                label = { Text("${hours}h") },
+                label = { Text(stringResource(R.string.time_hours_chip, hours)) },
             )
         }
     }
-    val zeroError = form.cooldownZeroError()
-    NumberField("Hours", form.cooldownHours, ruleError = zeroError) { onChange(form.copy(cooldownHours = it)) }
-    NumberField("Minutes", form.cooldownMinutes, ruleError = zeroError) { onChange(form.copy(cooldownMinutes = it)) }
+    val zeroError = form.cooldownZeroError()?.let { stringResource(it) }
+    NumberField(stringResource(R.string.field_hours), form.cooldownHours, ruleError = zeroError) { onChange(form.copy(cooldownHours = it)) }
+    NumberField(stringResource(R.string.field_minutes), form.cooldownMinutes, ruleError = zeroError) { onChange(form.copy(cooldownMinutes = it)) }
 }

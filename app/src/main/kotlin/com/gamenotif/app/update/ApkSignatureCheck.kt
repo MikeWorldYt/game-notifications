@@ -6,13 +6,15 @@ import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.content.pm.Signature
 import android.os.Build
+import com.gamenotif.app.R
+import com.gamenotif.app.l10n.UiText
 import java.io.File
 import java.security.MessageDigest
 
 class ApkSignatureCheck(private val context: Context) {
     fun matchesInstalled(apk: File): Boolean {
         val pm = context.packageManager
-        val archive = archiveInfo(pm, apk) ?: throw UpdateException("Downloaded update could not be read")
+        val archive = archiveInfo(pm, apk) ?: throw UpdateException(UiText(R.string.update_unreadable))
         val installed = pm.getPackageInfo(context.packageName, flags())
         val installedCerts = current(installed)
         val archiveCerts = history(archive)

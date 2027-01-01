@@ -29,20 +29,18 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
-
-private val LAST_SYNC_FORMAT: DateTimeFormatter = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
+import com.gamenotif.app.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LinkScreen(viewModel: LinkViewModel, onClose: () -> Unit, modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val texts = viewModel.texts
+    val context = LocalContext.current
     var signingIn by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(Unit) { viewModel.reload() }
@@ -52,7 +50,7 @@ fun LinkScreen(viewModel: LinkViewModel, onClose: () -> Unit, modifier: Modifier
         if (signingIn) {
             LoginWebView(
                 viewModel.login,
-                texts.signInHint,
+                stringResource(texts.signInHint),
                 onCredential = {
                     signingIn = false
                     viewModel.connect(it)
@@ -65,38 +63,41 @@ fun LinkScreen(viewModel: LinkViewModel, onClose: () -> Unit, modifier: Modifier
             windowInsets = WindowInsets(0),
             title = { Text(texts.title) },
             navigationIcon = {
-                IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
+                IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back)) }
             },
         )
         Column(
             Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(texts.description, style = MaterialTheme.typography.bodyMedium)
-            Text(texts.notice, style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(texts.description), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(texts.notice), style = MaterialTheme.typography.bodySmall)
             if (state.hasSecret) {
-                Text("Connected", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-                Text(if (state.lastSyncAt > 0) "Last sync: ${formatLastSync(state.lastSyncAt)}" else "Not synced yet")
+                Text(stringResource(R.string.account_connected), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                Text(
+                    if (state.lastSyncAt > 0) {
+                        stringResource(R.string.sync_last, settingsTimeText(context, state.lastSyncAt))
+                    } else {
+                        stringResource(R.string.link_not_synced)
+                    },
+                )
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(texts.toggle, Modifier.weight(1f))
+                    Text(stringResource(texts.toggle), Modifier.weight(1f))
                     Switch(checked = state.enabled, onCheckedChange = viewModel::setEnabled)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { viewModel.syncNow() }, enabled = !state.busy) { Text("Sync now") }
-                    OutlinedButton(onClick = viewModel::disconnect, enabled = !state.busy) { Text("Disconnect") }
+                    OutlinedButton(onClick = { viewModel.syncNow() }, enabled = !state.busy) { Text(stringResource(R.string.sync_now)) }
+                    OutlinedButton(onClick = viewModel::disconnect, enabled = !state.busy) { Text(stringResource(R.string.link_disconnect)) }
                 }
             } else {
                 Button(onClick = { signingIn = true }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
-                    Text("Connect account")
+                    Text(stringResource(R.string.link_connect))
                 }
-                Text(texts.signInHint, style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(texts.signInHint), style = MaterialTheme.typography.bodySmall)
             }
-            if (state.busy) Text(texts.busy)
-            if (state.status.isNotEmpty()) Text(state.status)
+            if (state.busy) Text(stringResource(texts.busy))
+            state.status?.let { Text(it.resolve(context)) }
             LinkAdvanced(texts, onSave = viewModel::saveSecret)
         }
     }
 }
-
-private fun formatLastSync(epochMillis: Long): String =
-    Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault()).format(LAST_SYNC_FORMAT)

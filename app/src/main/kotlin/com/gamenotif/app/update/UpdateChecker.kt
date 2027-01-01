@@ -1,6 +1,8 @@
 // Asks the public GitHub releases API for the latest release; sends no token and no user data.
 package com.gamenotif.app.update
 
+import com.gamenotif.app.R
+import com.gamenotif.app.l10n.UiText
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -15,8 +17,8 @@ class UpdateChecker {
             connection.setRequestProperty("Accept", "application/vnd.github+json")
             connection.setRequestProperty("User-Agent", "GameNotif-Updater")
             val code = connection.responseCode
-            if (code == HttpURLConnection.HTTP_FORBIDDEN || code == 429) throw UpdateException("GitHub rate limit reached, try again later")
-            if (code !in 200..299) throw UpdateException("GitHub answered HTTP $code")
+            if (code == HttpURLConnection.HTTP_FORBIDDEN || code == 429) throw UpdateException(UiText(R.string.update_rate_limit))
+            if (code !in 200..299) throw UpdateException(UiText(R.string.update_github_http, listOf(code)))
             return parse(JSONObject(connection.inputStream.use { it.readBytes().toString(Charsets.UTF_8) }))
         } finally {
             connection.disconnect()

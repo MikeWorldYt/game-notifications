@@ -17,8 +17,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.gamenotif.app.R
 import com.gamenotif.app.data.QuietWindow
 import java.time.format.DateTimeFormatter
 
@@ -37,16 +39,16 @@ fun QuietHoursDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Sleep hours") },
+        title = { Text(stringResource(R.string.settings_sleep)) },
         text = { QuietHoursContent(window, onChange = { window = it }, onPick = { picking = it }) },
         confirmButton = {
             TextButton(onClick = {
                 viewModel.save(window)
                 onSaved(window)
                 onDismiss()
-            }) { Text("Save") }
+            }) { Text(stringResource(R.string.action_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 
     picking?.let { edge ->
@@ -65,18 +67,18 @@ fun QuietHoursDialog(
 private fun QuietHoursContent(window: QuietWindow, onChange: (QuietWindow) -> Unit, onPick: (QuietEdge) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("Silence reminders", Modifier.weight(1f))
+            Text(stringResource(R.string.sleep_silence), Modifier.weight(1f))
             Switch(checked = window.enabled, onCheckedChange = { onChange(window.copy(enabled = it)) })
         }
         if (window.enabled) {
-            PickerField("From", window.start.format(QUIET_TIME_FORMAT)) { onPick(QuietEdge.START) }
+            PickerField(stringResource(R.string.sleep_from), window.start.format(QUIET_TIME_FORMAT)) { onPick(QuietEdge.START) }
             PickerField(
-                label = "Until",
+                label = stringResource(R.string.sleep_until),
                 value = window.end.format(QUIET_TIME_FORMAT),
-                error = if (window.start == window.end) "Start and end must differ" else null,
+                error = if (window.start == window.end) stringResource(R.string.sleep_same) else null,
             ) { onPick(QuietEdge.END) }
             Text(
-                "Reminders stay silent during these hours so you can sleep. Rest well.",
+                stringResource(R.string.sleep_note),
                 style = MaterialTheme.typography.bodySmall,
             )
         }

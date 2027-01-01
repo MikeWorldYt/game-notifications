@@ -1,6 +1,8 @@
 // Streams a release APK to disk over HTTPS, following redirects only inside GitHub's own hosts, and checks its sha256.
 package com.gamenotif.app.update
 
+import com.gamenotif.app.R
+import com.gamenotif.app.l10n.UiText
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
@@ -29,7 +31,7 @@ class ApkDownloader {
             val actual = digest.digest().joinToString("") { "%02x".format(it) }
             if (expectedSha256 != null && actual != expectedSha256) {
                 target.delete()
-                throw UpdateException("Downloaded file does not match its checksum")
+                throw UpdateException(UiText(R.string.update_checksum))
             }
         } catch (e: Exception) {
             target.delete()
@@ -52,17 +54,17 @@ class ApkDownloader {
             if (code in 200..299) return connection
             val location = connection.getHeaderField("Location")
             connection.disconnect()
-            if (code !in REDIRECT_CODES || location == null) throw UpdateException("Download failed with HTTP $code")
+            if (code !in REDIRECT_CODES || location == null) throw UpdateException(UiText(R.string.update_download_http, listOf(code)))
             url = URL(URL(url), location).toString()
         }
-        throw UpdateException("Too many redirects while downloading")
+        throw UpdateException(UiText(R.string.update_redirects))
     }
 
     private fun requireTrusted(url: String) {
         val parsed = URL(url)
         val host = parsed.host.lowercase()
         val trusted = TRUSTED_HOSTS.any { host == it || host.endsWith(".$it") }
-        if (parsed.protocol != "https" || !trusted) throw UpdateException("Refused to download from an untrusted address")
+        if (parsed.protocol != "https" || !trusted) throw UpdateException(UiText(R.string.update_untrusted))
     }
 
     private companion object {

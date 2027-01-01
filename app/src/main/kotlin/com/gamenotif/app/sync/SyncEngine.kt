@@ -2,7 +2,9 @@
 package com.gamenotif.app.sync
 
 import android.util.Log
+import com.gamenotif.app.R
 import com.gamenotif.app.data.TaskRepository
+import com.gamenotif.app.l10n.UiText
 import com.gamenotif.core.TaskSync
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -19,7 +21,7 @@ class SyncEngine(
         return try {
             withContext(Dispatchers.IO) { run() }
         } catch (e: SyncException) {
-            failure(e)
+            failure(e, UiText(R.string.sync_failed_http, listOf(e.code)))
         } catch (e: IOException) {
             failure(e)
         } catch (e: JSONException) {
@@ -54,9 +56,12 @@ class SyncEngine(
         return changed
     }
 
-    private fun failure(e: Exception): SyncResult.Failure {
+    private fun failure(
+        e: Exception,
+        message: UiText = UiText(R.string.sync_failed, listOf(e.message ?: e::class.java.simpleName)),
+    ): SyncResult.Failure {
         Log.w(TAG, "Sync failed", e)
-        return SyncResult.Failure(e.message ?: e::class.java.simpleName)
+        return SyncResult.Failure(message)
     }
 
     private companion object {

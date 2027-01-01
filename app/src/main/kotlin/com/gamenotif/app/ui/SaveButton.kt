@@ -6,7 +6,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.gamenotif.app.R
 import com.gamenotif.app.data.NotificationPrefs
 import com.gamenotif.core.TaskParams
 import com.gamenotif.core.TemplateCheck
@@ -31,5 +33,5 @@ fun SaveButton(
         enabled = form.check(Instant.now()) is FormCheck.Valid &&
             TemplateCheck.problems(notification.titleTemplate).isEmpty() &&
             TemplateCheck.problems(notification.bodyTemplate).isEmpty(),
-    ) { Text("Save") }
+    ) { Text(stringResource(R.string.action_save)) }
 }

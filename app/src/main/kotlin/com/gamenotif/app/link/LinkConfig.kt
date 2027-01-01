@@ -27,9 +27,9 @@ class LinkConfig(
         get() = prefs.getLong(KEY_LAST_SYNC_AT, 0L)
         set(value) = prefs.edit().putLong(KEY_LAST_SYNC_AT, value).apply()
 
-    var lastStatus: String
-        get() = prefs.getString(KEY_LAST_STATUS, "").orEmpty()
-        set(value) = prefs.edit().putString(KEY_LAST_STATUS, value).apply()
+    var lastStatus: LinkStatus?
+        get() = LinkStatus.decode(prefs.getString(KEY_LAST_STATUS, "").orEmpty())
+        set(value) = prefs.edit().putString(KEY_LAST_STATUS, value?.encode()).apply()
 
     val hasSecret: Boolean get() = secret.isNotEmpty()
 

@@ -3,7 +3,9 @@ package com.gamenotif.app.hoyolab
 
 import com.gamenotif.app.data.TaskRepository
 import com.gamenotif.app.link.LinkConfig
+import com.gamenotif.app.link.LinkMessage
 import com.gamenotif.app.link.LinkRunner
+import com.gamenotif.app.link.LinkStatus
 import com.gamenotif.app.link.correctRecharge
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -17,14 +19,14 @@ class HoyolabSync(
     private val onTasksChanged: () -> Unit,
 ) {
     private val runner = LinkRunner(
-        config, TAG, "Connect your HoYoLAB account first", HoyolabError.NETWORK.message, HoyolabError.UNEXPECTED.message,
+        config, TAG, LinkMessage.HOYOLAB_MISSING, HoyolabError.NETWORK.message, HoyolabError.UNEXPECTED.message,
     )
 
     // Reads the account's games only, without touching any reminder.
-    suspend fun test(): String = runner.guard {
+    suspend fun test(): LinkStatus = runner.guard {
         val games = withContext(Dispatchers.IO) { api.roles(config.secret) }.map { it.game }.distinct()
         if (games.isEmpty()) throw HoyolabException(HoyolabError.NO_ACCOUNT)
-        "Connected: ${games.joinToString { it.label }}"
+        LinkStatus(LinkMessage.HOYOLAB_CONNECTED, games.joinToString { it.label })
     }
 
     // Returns how many reminders changed; failures are kept as the last status and never thrown.
@@ -32,7 +34,7 @@ class HoyolabSync(
         var updated = 0
         runner.guard {
             val targets = repository.observeTasks().first().mapNotNull { task -> HoyolabGame.of(task)?.let { it to task } }
-            if (targets.isEmpty()) return@guard "No Genshin resin or ZZZ battery reminder to update"
+            if (targets.isEmpty()) return@guard LinkStatus(LinkMessage.HOYOLAB_NO_TARGET)
             val roles = withContext(Dispatchers.IO) { api.roles(config.secret) }
             var firstError: HoyolabException? = null
             for ((game, tasks) in targets.groupBy({ it.first }, { it.second })) {
@@ -46,7 +48,7 @@ class HoyolabSync(
             }
             firstError?.let { throw it }
             if (roles.none { role -> targets.any { it.first == role.game } }) throw HoyolabException(HoyolabError.NO_ACCOUNT)
-            "Synced: $updated reminder(s) updated"
+            LinkStatus(LinkMessage.SYNCED, updated.toString())
         }
         if (updated > 0) onTasksChanged()
         return updated

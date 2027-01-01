@@ -3,6 +3,7 @@ package com.gamenotif.app.ui
 
 import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ContentTransform
@@ -29,6 +30,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.gamenotif.app.R
 import com.gamenotif.app.data.ImageCrop
 import com.gamenotif.app.data.NotificationPrefs
 import com.gamenotif.app.data.catalog.GameCatalog
@@ -58,6 +62,7 @@ fun CreateTaskScreen(
     var form by rememberSaveable(stateSaver = TaskFormSaver) { mutableStateOf(TaskForm()) }
     var notification by rememberSaveable(stateSaver = NotificationPrefsSaver) { mutableStateOf(NotificationPrefs()) }
     var imagePath by rememberSaveable { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
     val game = GameCatalog.find(gameId)
     val preset = GameCatalog.presetsFor(game).firstOrNull { it.id == presetId }
 
@@ -76,13 +81,13 @@ fun CreateTaskScreen(
     Column(modifier) {
         TopAppBar(
             windowInsets = WindowInsets(0),
-            title = { Text(step.title()) },
+            title = { Text(stringResource(step.titleRes())) },
             navigationIcon = {
                 IconButton(onClick = back) {
                     if (step == CreateStep.GAME) {
-                        Icon(Icons.Default.Close, contentDescription = "Cancel")
+                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.action_cancel))
                     } else {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                     }
                 }
             },
@@ -108,7 +113,7 @@ fun CreateTaskScreen(
                     val servers = game?.servers.orEmpty()
                     serverIndex = defaultServerIndex(servers, now)
                     presetId = picked.id
-                    form = picked.toForm(game, game?.name ?: form.game, servers.getOrNull(serverIndex), defaultZone, now)
+                    form = picked.toForm(context.getString(picked.title), game, game?.name ?: form.game, servers.getOrNull(serverIndex), defaultZone, now)
                     step = CreateStep.FORM
                 })
                 CreateStep.FORM -> if (preset != null) {
@@ -139,10 +144,11 @@ fun CreateTaskScreen(
     }
 }
 
-private fun CreateStep.title(): String = when (this) {
-    CreateStep.GAME -> "Choose a game"
-    CreateStep.KIND -> "What do you need?"
-    CreateStep.FORM -> "New reminder"
+@StringRes
+private fun CreateStep.titleRes(): Int = when (this) {
+    CreateStep.GAME -> R.string.create_choose_game
+    CreateStep.KIND -> R.string.create_choose_kind
+    CreateStep.FORM -> R.string.create_new_reminder
 }
 
 private fun AnimatedContentTransitionScope<CreateStep>.stepTransition(): ContentTransform {

@@ -26,11 +26,14 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.gamenotif.app.R
 import com.gamenotif.core.NextFire
 import com.gamenotif.core.Task
 import com.gamenotif.core.TaskCycle
@@ -77,12 +80,13 @@ fun TaskRow(
     val tone = TaskTone.of(task, now, graced)
     val accent = statusColor(tone)
     val cardColor = MaterialTheme.colorScheme.surfaceContainerHigh
+    val editLabel = stringResource(R.string.card_edit, task.name)
     SwipeCard(onDelete = delete, onSkip = skip, leaving = leaving, staysOnSkip = task.params !is TaskParams.Deadline, modifier = modifier) {
         Card(
             onClick = { onEdit(task) },
             modifier = Modifier
                 .fillMaxWidth()
-                .semantics { contentDescription = "Edit ${task.name}" },
+                .semantics { contentDescription = editLabel },
             colors = CardDefaults.cardColors(containerColor = cardColor),
         ) {
             Box {
@@ -110,7 +114,7 @@ fun TaskRow(
                         }
                         Text(task.name, style = MaterialTheme.typography.titleMedium)
                         Text(
-                            TaskType.of(task.params).label(),
+                            stringResource(TaskType.of(task.params).labelRes()),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -125,15 +129,15 @@ fun TaskRow(
                 Row(Modifier.align(Alignment.TopEnd)) {
                     if (done) {
                         IconButton(onClick = {}, enabled = false) {
-                            Icon(Icons.Filled.CheckCircle, contentDescription = "Done this cycle", tint = statusColor(TaskTone.DONE))
+                            Icon(Icons.Filled.CheckCircle, contentDescription = stringResource(R.string.card_done_this_cycle), tint = statusColor(TaskTone.DONE))
                         }
                     } else if (task.state != TaskState.COMPLETED) {
                         IconButton(onClick = claim, enabled = !locked) {
-                            Icon(Icons.Outlined.CheckCircle, contentDescription = "Mark done", tint = Color.White.copy(alpha = if (locked) 0.35f else 1f))
+                            Icon(Icons.Outlined.CheckCircle, contentDescription = stringResource(R.string.card_mark_done), tint = Color.White.copy(alpha = if (locked) 0.35f else 1f))
                         }
                     }
                     IconButton(onClick = delete) {
-                        Icon(Icons.Outlined.Delete, contentDescription = "Delete ${task.name}", tint = Color.White)
+                        Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.card_delete, task.name), tint = Color.White)
                     }
                 }
             }
@@ -143,12 +147,15 @@ fun TaskRow(
 
 @Composable
 private fun NextFireText(task: Task, now: Instant, done: Boolean, toneColor: Color?) {
+    val context = LocalContext.current
     val at = task.nextFireAt
     val p = task.params
     val full = p is TaskParams.Recharge && task.state != TaskState.COMPLETED && NextFire.rechargeValueAt(p, now) >= p.cap
     if (at == null) {
         Text(
-            if (task.state == TaskState.COMPLETED) "Done" else if (full) "Full" else "Waiting",
+            stringResource(
+                if (task.state == TaskState.COMPLETED) R.string.state_done else if (full) R.string.card_full else R.string.state_waiting,
+            ),
             style = MaterialTheme.typography.headlineSmall,
             color = toneColor ?: if (task.state == TaskState.COMPLETED) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
         )
@@ -157,7 +164,12 @@ private fun NextFireText(task: Task, now: Instant, done: Boolean, toneColor: Col
     }
     val overdue = !at.isAfter(now)
     Text(
-        if (full) "Full" else if (overdue) "Overdue" else if (done) "Next ${relativeText(at, now)}" else relativeText(at, now),
+        when {
+            full -> stringResource(R.string.card_full)
+            overdue -> stringResource(R.string.card_overdue)
+            done -> stringResource(R.string.card_next, relativeText(context, at, now))
+            else -> relativeText(context, at, now)
+        },
         style = if (done) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineMedium,
         color = when {
             toneColor != null -> toneColor
@@ -166,7 +178,7 @@ private fun NextFireText(task: Task, now: Instant, done: Boolean, toneColor: Col
         },
     )
     if (overdue && p is TaskParams.Recharge && !full) FullAtText(task, now, false) else Text(
-        absoluteText(at),
+        absoluteText(context, at),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -178,7 +190,7 @@ private fun FullAtText(task: Task, now: Instant, full: Boolean) {
     if (p !is TaskParams.Recharge || full || task.state == TaskState.COMPLETED) return
     val fullAt = p.currentAt.plusSeconds((p.cap - p.current).coerceAtLeast(0) * p.secondsPerUnit)
     Text(
-        "Full ${relativeText(fullAt, now)}",
+        stringResource(R.string.card_full_at, relativeText(LocalContext.current, fullAt, now)),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

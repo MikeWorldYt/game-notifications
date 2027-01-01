@@ -21,7 +21,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.gamenotif.app.R
 import com.gamenotif.app.ui.theme.ActiveGreenDark
 import com.gamenotif.app.ui.theme.ActiveGreenLight
 import com.gamenotif.app.ui.theme.UpcomingCelesteDark
@@ -57,7 +59,7 @@ fun StatusPill(state: TaskState, modifier: Modifier = Modifier) {
         TaskState.WAITING -> TaskTone.NEAR
         TaskState.COMPLETED -> TaskTone.COMPLETED
     }
-    Pill(label, icon, statusColor(tone), modifier)
+    Pill(stringResource(label), icon, statusColor(tone), modifier)
 }
 
 @Composable
@@ -76,8 +78,8 @@ private fun Pill(label: String, icon: ImageVector, color: Color, modifier: Modif
     }
 }
 
-private fun statusOf(state: TaskState): Pair<String, ImageVector> = when (state) {
-    TaskState.ACTIVE -> "Active" to Icons.Filled.Notifications
-    TaskState.WAITING -> "Waiting" to Icons.Filled.DateRange
-    TaskState.COMPLETED -> "Done" to Icons.Filled.CheckCircle
+private fun statusOf(state: TaskState): Pair<Int, ImageVector> = when (state) {
+    TaskState.ACTIVE -> R.string.state_active to Icons.Filled.Notifications
+    TaskState.WAITING -> R.string.state_waiting to Icons.Filled.DateRange
+    TaskState.COMPLETED -> R.string.state_done to Icons.Filled.CheckCircle
 }

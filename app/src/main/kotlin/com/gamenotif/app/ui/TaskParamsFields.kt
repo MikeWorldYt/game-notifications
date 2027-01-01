@@ -14,8 +14,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import com.gamenotif.app.R
 import com.gamenotif.core.TaskType
 
 @Composable
@@ -25,27 +27,29 @@ fun TaskParamsFields(form: TaskForm, fixedRate: Boolean, fixedReset: Boolean, on
         TaskType.COOLDOWN -> CooldownFields(form, onChange)
         TaskType.DEADLINE -> DeadlineFields(form, onChange)
         TaskType.RECHARGE -> {
-            NumberField("Current value", form.rechargeCurrent, required = true, ruleError = form.currentError()) {
+            val currentProblem = form.currentError()?.let { stringResource(it) }
+            NumberField(stringResource(R.string.field_current_value), form.rechargeCurrent, required = true, ruleError = currentProblem) {
                 onChange(form.copy(rechargeCurrent = it))
             }
             FormField(
-                label = "Remind me at",
+                label = stringResource(R.string.field_remind_at),
                 value = form.rechargeTarget,
-                error = targetError(form.rechargeTarget),
-                supporting = "Amount or % of capacity, e.g. 80% or 9600",
+                error = targetError(form.rechargeTarget)?.let { stringResource(it) },
+                supporting = stringResource(R.string.field_remind_at_hint),
                 required = true,
-                ruleError = form.targetRangeError(),
+                ruleError = form.targetRangeError()?.let { stringResource(it) },
             ) { onChange(form.copy(rechargeTarget = it)) }
-            SectionLabel("Game settings")
-            NumberField("Maximum capacity", form.rechargeCap, required = true, ruleError = form.capError()) {
+            SectionLabel(stringResource(R.string.form_game_settings))
+            val capProblem = form.capError()?.let { stringResource(it) }
+            NumberField(stringResource(R.string.field_max_capacity), form.rechargeCap, required = true, ruleError = capProblem) {
                 onChange(form.copy(rechargeCap = it))
             }
             if (!fixedRate) {
                 NumberField(
-                    "Seconds per unit",
+                    stringResource(R.string.field_seconds_per_unit),
                     form.rechargeSecondsPerUnit,
                     required = true,
-                    ruleError = form.secondsPerUnitError(),
+                    ruleError = form.secondsPerUnitError()?.let { stringResource(it) },
                 ) {
                     onChange(form.copy(rechargeSecondsPerUnit = it))
                 }
@@ -66,7 +70,7 @@ fun NumberField(
         label,
         value,
         numeric = true,
-        error = wholeNumberError(value),
+        error = wholeNumberError(value)?.let { stringResource(it) },
         required = required,
         ruleError = ruleError,
         onValueChange = onValueChange,

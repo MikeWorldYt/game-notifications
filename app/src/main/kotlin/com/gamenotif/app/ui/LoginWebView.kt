@@ -35,9 +35,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.gamenotif.app.R
 import com.gamenotif.app.link.WebLogin
 import kotlinx.coroutines.delay
 
@@ -86,11 +88,11 @@ fun LoginWebView(login: WebLogin, hint: String, onCredential: (String) -> Unit, 
         TopAppBar(
             windowInsets = WindowInsets(0),
             navigationIcon = {
-                IconButton(onClick = onCancel) { Icon(Icons.Filled.Close, contentDescription = "Cancel") }
+                IconButton(onClick = onCancel) { Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.action_cancel)) }
             },
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.Lock, contentDescription = "Secure connection", Modifier.size(16.dp))
+                    Icon(Icons.Filled.Lock, contentDescription = stringResource(R.string.link_secure_connection), Modifier.size(16.dp))
                     Text(host, Modifier.padding(start = 6.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             },

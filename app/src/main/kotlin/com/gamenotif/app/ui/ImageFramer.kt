@@ -36,11 +36,13 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.gamenotif.app.R
 import com.gamenotif.app.data.BANNER_ASPECT
 import com.gamenotif.app.data.ImageCrop
 import com.gamenotif.app.data.sourceFileFor
@@ -68,9 +70,9 @@ fun ImageFramer(path: String, onCancel: () -> Unit, onDone: (ImageCrop) -> Unit)
     Dialog(onDismissRequest = onCancel, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize()) {
             Column(Modifier.systemBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text("Adjust image", style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.framer_title), style = MaterialTheme.typography.titleLarge)
                 Text(
-                    "Drag to move, pinch to zoom. The darkened corner fades out behind the card text.",
+                    stringResource(R.string.framer_hint),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -112,11 +114,11 @@ fun ImageFramer(path: String, onCancel: () -> Unit, onDone: (ImageCrop) -> Unit)
                     }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = onCancel) { Text("Cancel") }
+                    TextButton(onClick = onCancel) { Text(stringResource(R.string.action_cancel)) }
                     Button(
                         enabled = bitmap != null && frame.width > 0f,
                         onClick = { bitmap?.let { onDone(cropOf(frame, it, cover(it, frame) * zoom, pan)) } },
-                    ) { Text("Done") }
+                    ) { Text(stringResource(R.string.action_done)) }
                 }
             }
         }

@@ -10,11 +10,11 @@ import kotlinx.coroutines.withTimeoutOrNull
 private const val UNDO_WINDOW_MS = 8_000L
 private const val TAG = "DeleteUndo"
 
-suspend fun SnackbarHostState.showUndo(message: String): Boolean {
+suspend fun SnackbarHostState.showUndo(message: String, undoLabel: String): Boolean {
     // A queued snackbar would burn its window before becoming visible.
     currentSnackbarData?.dismiss()
     val result = withTimeoutOrNull(UNDO_WINDOW_MS) {
-        showSnackbar(message, actionLabel = "Undo", duration = SnackbarDuration.Indefinite)
+        showSnackbar(message, actionLabel = undoLabel, duration = SnackbarDuration.Indefinite)
     }
     if (result != SnackbarResult.ActionPerformed) Log.w(TAG, "Undo not taken for '$message': ${result ?: "timed out"}")
     return result == SnackbarResult.ActionPerformed

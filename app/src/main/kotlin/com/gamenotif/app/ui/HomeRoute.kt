@@ -8,7 +8,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.gamenotif.app.R
 import com.gamenotif.core.NextFire
 import com.gamenotif.core.Task
 import com.gamenotif.core.TaskParams
@@ -35,13 +37,17 @@ fun HomeRoute(
     val leaving by viewModel.leaving.collectAsStateWithLifecycle()
     val updateState by updateViewModel.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
+    val markedDone = stringResource(R.string.snackbar_marked_done)
+    val skippedText = stringResource(R.string.snackbar_skipped)
+    val deletedText = stringResource(R.string.snackbar_task_deleted)
+    val undoLabel = stringResource(R.string.action_undo)
     // The task awaiting a value and whether it came from the swipe (skip) rather than the check button.
     var pendingRecharge by remember { mutableStateOf<Pair<Task, Boolean>?>(null) }
 
     fun completeClaim(task: Task, value: Long = 0) {
         viewModel.claim(task.id, value)
         scope.launch {
-            if (snackbarHostState.showUndo("Marked done")) viewModel.restore(task)
+            if (snackbarHostState.showUndo(markedDone, undoLabel)) viewModel.restore(task)
         }
     }
 
@@ -49,8 +55,8 @@ fun HomeRoute(
         viewModel.skip(task.id, value)
         scope.launch {
             // A recurring card stays on home as the next cycle's card, so it reads as done rather than skipped.
-            val message = if (task.params is TaskParams.Deadline) "Skipped" else "Marked done"
-            if (snackbarHostState.showUndo(message)) viewModel.restore(task)
+            val message = if (task.params is TaskParams.Deadline) skippedText else markedDone
+            if (snackbarHostState.showUndo(message, undoLabel)) viewModel.restore(task)
         }
     }
 
@@ -87,7 +93,7 @@ fun HomeRoute(
         onDelete = { task ->
             viewModel.delete(task.id)
             scope.launch {
-                if (snackbarHostState.showUndo("Task deleted")) viewModel.restore(task) else viewModel.purgeImage(task.id)
+                if (snackbarHostState.showUndo(deletedText, undoLabel)) viewModel.restore(task) else viewModel.purgeImage(task.id)
             }
         },
         onClaim = { task ->

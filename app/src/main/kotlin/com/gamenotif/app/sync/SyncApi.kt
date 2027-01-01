@@ -6,7 +6,7 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 
-class SyncException(message: String) : Exception(message)
+class SyncException(val code: Int) : Exception("Server answered HTTP $code")
 
 class SyncApi(private val config: SyncConfig) {
     fun pull(since: Long): List<TaskDto> = parse(request("GET", "/sync?since=$since", null))
@@ -35,7 +35,7 @@ class SyncApi(private val config: SyncConfig) {
                 connection.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
             }
             val code = connection.responseCode
-            if (code !in 200..299) throw SyncException("Server answered HTTP $code")
+            if (code !in 200..299) throw SyncException(code)
             return connection.inputStream.use { it.readBytes().toString(Charsets.UTF_8) }
         } finally {
             connection.disconnect()

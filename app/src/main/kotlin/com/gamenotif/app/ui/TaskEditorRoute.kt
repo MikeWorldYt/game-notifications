@@ -10,7 +10,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import com.gamenotif.app.GameNotifApp
+import com.gamenotif.app.R
 import kotlinx.coroutines.launch
 
 @Composable
@@ -43,13 +45,14 @@ fun EditRoute(
     onClose: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
+    val savedText = stringResource(R.string.snackbar_changes_saved)
     Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { padding ->
         EditTaskScreen(
             taskId = taskId,
             load = viewModel::loadForEdit,
             onSave = { name, params, notification, image ->
                 viewModel.update(taskId, name, params, notification, image) {
-                    scope.launch { snackbarHostState.showSnackbar("Changes saved") }
+                    scope.launch { snackbarHostState.showSnackbar(savedText) }
                 }
                 onSaved()
             },

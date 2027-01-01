@@ -21,8 +21,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.IntentCompat
+import com.gamenotif.app.R
 import com.gamenotif.app.alarm.soundTitle
 import com.gamenotif.app.data.NotificationPrefs
 
@@ -35,11 +37,12 @@ fun SoundPickerRow(prefs: NotificationPrefs, onChange: (NotificationPrefs) -> Un
         val data = result.data
         if (result.resultCode == Activity.RESULT_OK && data != null) onChange(prefs.withPicked(pickedUri(data)))
     }
+    val pickerTitle = stringResource(R.string.sound_picker_title)
     val label = remember(prefs.soundUri, prefs.silent) {
         when {
-            prefs.silent -> "Silent"
-            prefs.soundUri == null -> "Default"
-            else -> soundTitle(context, Uri.parse(prefs.soundUri)) ?: "Custom sound"
+            prefs.silent -> context.getString(R.string.sound_silent)
+            prefs.soundUri == null -> context.getString(R.string.sound_default)
+            else -> soundTitle(context, Uri.parse(prefs.soundUri)) ?: context.getString(R.string.sound_custom)
         }
     }
     Column(
@@ -47,20 +50,20 @@ fun SoundPickerRow(prefs: NotificationPrefs, onChange: (NotificationPrefs) -> Un
             .fillMaxWidth()
             .clickable {
                 try {
-                    launcher.launch(pickerIntent(prefs))
+                    launcher.launch(pickerIntent(prefs, pickerTitle))
                 } catch (e: ActivityNotFoundException) {
                     Log.w(TAG, "No ringtone picker on this device", e)
-                    Toast.makeText(context, "No sound picker available", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, R.string.sound_picker_missing, Toast.LENGTH_SHORT).show()
                 }
             }
             .padding(vertical = 4.dp),
     ) {
-        Text("Sound", style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.sound_label), style = MaterialTheme.typography.bodyMedium)
         Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
-private fun pickerIntent(prefs: NotificationPrefs): Intent {
+private fun pickerIntent(prefs: NotificationPrefs, title: String): Intent {
     val existing: Uri? = when {
         prefs.silent -> null
         prefs.soundUri == null -> Settings.System.DEFAULT_NOTIFICATION_URI
@@ -71,7 +74,7 @@ private fun pickerIntent(prefs: NotificationPrefs): Intent {
             RingtoneManager.EXTRA_RINGTONE_TYPE,
             RingtoneManager.TYPE_NOTIFICATION or RingtoneManager.TYPE_ALARM or RingtoneManager.TYPE_RINGTONE,
         )
-        .putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Reminder sound")
+        .putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, title)
         .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
         .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, true)
         .putExtra(RingtoneManager.EXTRA_RINGTONE_DEFAULT_URI, Settings.System.DEFAULT_NOTIFICATION_URI)

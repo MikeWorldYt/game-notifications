@@ -1,6 +1,7 @@
 // Optional per-reminder notification look in the create form; left untouched, reminders notify exactly as before.
 package com.gamenotif.app.ui
 
+import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -26,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
@@ -33,6 +35,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import com.gamenotif.app.GameNotifApp
+import com.gamenotif.app.R
 import com.gamenotif.app.alarm.NotificationTemplate
 import com.gamenotif.app.alarm.TemplateInput
 import com.gamenotif.app.data.NotificationPrefs
@@ -55,12 +58,13 @@ fun NotificationSection(
     // Fields keep their own cursor so a chip inserts where the user was typing, not at the end.
     var title by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(prefs.titleTemplate)) }
     var body by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(prefs.bodyTemplate)) }
+    val helpLabel = stringResource(R.string.custom_notification_help)
     OutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Custom Notification", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.custom_notification_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 IconButton(onClick = { showHelp = true }) {
-                    Text("?", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { contentDescription = "Placeholder help" })
+                    Text("?", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { contentDescription = helpLabel })
                 }
             }
             if (showHelp) PlaceholderHelpDialog { showHelp = false }
@@ -73,10 +77,10 @@ fun NotificationSection(
                     title = it.limited(NotificationTemplate.TITLE_MAX)
                     onChange(prefs.copy(titleTemplate = title.text))
                 },
-                label = { Text("Title") },
+                label = { Text(stringResource(R.string.custom_notification_field_title)) },
                 placeholder = { Text("{task}") },
                 isError = titleProblem != null,
-                supportingText = titleProblem?.let { { Text(it) } },
+                supportingText = titleProblem?.let { { Text(it.text()) } },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().onFocusChanged { if (it.isFocused) bodyTarget = false },
             )
@@ -86,10 +90,10 @@ fun NotificationSection(
                     body = it.limited(NotificationTemplate.BODY_MAX)
                     onChange(prefs.copy(bodyTemplate = body.text))
                 },
-                label = { Text("Text") },
+                label = { Text(stringResource(R.string.custom_notification_field_text)) },
                 placeholder = { Text("{game}") },
                 isError = bodyProblem != null,
-                supportingText = bodyProblem?.let { { Text(it) } },
+                supportingText = bodyProblem?.let { { Text(it.text()) } },
                 modifier = Modifier.fillMaxWidth().onFocusChanged { if (it.isFocused) bodyTarget = true },
             )
             PlaceholderChips { token ->
@@ -103,7 +107,7 @@ fun NotificationSection(
             }
             NotificationPreview(prefs, sample)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Image in notification", modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.custom_notification_image), modifier = Modifier.weight(1f))
                 Switch(checked = prefs.useBannerImage, onCheckedChange = { onChange(prefs.copy(useBannerImage = it)) })
             }
             TestButton(prefs, sample, imagePath)
@@ -133,7 +137,7 @@ private fun PlaceholderChips(onInsert: (String) -> Unit) {
 private fun NotificationPreview(prefs: NotificationPrefs, sample: TemplateInput) {
     val values = NotificationTemplate.values(sample, ZoneId.systemDefault())
     Column {
-        Text("Preview", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.custom_notification_preview), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
             NotificationTemplate.render(prefs.titleTemplate, values, sample.task, NotificationTemplate.TITLE_MAX),
             style = MaterialTheme.typography.titleSmall,
@@ -151,18 +155,24 @@ private fun TestButton(prefs: NotificationPrefs, sample: TemplateInput, imagePat
     OutlinedButton(
         onClick = {
             if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) {
-                Toast.makeText(context, "Notifications are turned off for GameNotif", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, R.string.custom_notification_disabled, Toast.LENGTH_SHORT).show()
             } else {
                 (context.applicationContext as GameNotifApp).container.notifier.showTest(sample, prefs, imagePath)
             }
         },
-    ) { Text("Send test notification") }
+    ) { Text(stringResource(R.string.custom_notification_test)) }
 }
 
 // Preview values come from the form itself when it is valid, otherwise from a plausible stand-in.
-fun TaskForm.notificationSample(fallbackName: String, now: Instant): TemplateInput {
+fun TaskForm.notificationSample(context: Context, fallbackName: String, now: Instant): TemplateInput {
     val fireAt = (check(now) as? FormCheck.Valid)?.let { TaskFactory.create("preview", name, game, it.params, now).nextFireAt }
         ?: now.plus(Duration.ofHours(1))
     val lead = Duration.ofMinutes(if (preAlertMinutes > 0) preAlertMinutes else DEFAULT_PRE_ALERT_MINUTES)
-    return TemplateInput(game.ifBlank { "Game" }, name.ifBlank { fallbackName }, type.label(), fireAt, durationText(lead))
+    return TemplateInput(
+        game.ifBlank { context.getString(R.string.custom_notification_sample_game) },
+        name.ifBlank { fallbackName },
+        context.getString(type.labelRes()),
+        fireAt,
+        durationText(context, lead),
+    )
 }

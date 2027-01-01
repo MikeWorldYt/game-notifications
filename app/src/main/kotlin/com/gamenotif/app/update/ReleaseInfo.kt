@@ -1,13 +1,15 @@
 // A GitHub release that can be installed, plus the version ordering used to decide if it is newer.
 package com.gamenotif.app.update
 
+import com.gamenotif.app.l10n.UiText
+
 data class ReleaseInfo(
     val version: String,
     val apkUrl: String,
     val sha256: String?,
 )
 
-class UpdateException(message: String) : Exception(message)
+class UpdateException(val text: UiText) : Exception(text.toString())
 
 internal object Versions {
     fun isNewer(remote: String, installed: String): Boolean {

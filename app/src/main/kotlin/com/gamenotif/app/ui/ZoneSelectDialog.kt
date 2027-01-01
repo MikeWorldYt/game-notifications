@@ -18,7 +18,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.gamenotif.app.R
 
 @Composable
 fun ZoneSelectDialog(onDismiss: () -> Unit, onSelect: (String) -> Unit, onDevice: (() -> Unit)? = null) {
@@ -30,23 +32,23 @@ fun ZoneSelectDialog(onDismiss: () -> Unit, onSelect: (String) -> Unit, onDevice
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
-        title = { Text("Time zone") },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        title = { Text(stringResource(R.string.settings_zone)) },
         text = {
             Column {
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
-                    label = { Text("Search, e.g. Tokyo") },
+                    label = { Text(stringResource(R.string.zone_search)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                if (matches.isEmpty()) Text("No matching zone", Modifier.padding(vertical = 12.dp))
+                if (matches.isEmpty()) Text(stringResource(R.string.zone_no_match), Modifier.padding(vertical = 12.dp))
                 LazyColumn(Modifier.heightIn(max = 320.dp)) {
                     if (onDevice != null && query.isBlank()) {
                         item {
                             Text(
-                                text = DEVICE_ZONE_LABEL,
+                                text = stringResource(R.string.zone_device),
                                 modifier = Modifier.fillMaxWidth().clickable { onDevice() }.padding(vertical = 12.dp),
                             )
                         }

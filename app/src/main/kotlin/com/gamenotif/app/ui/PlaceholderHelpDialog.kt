@@ -11,46 +11,48 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.gamenotif.app.R
 import com.gamenotif.app.alarm.NotificationTemplate
 import com.gamenotif.app.alarm.TemplateInput
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
 
-private const val EXAMPLE_TEMPLATE = "Time for {task} in {game}!"
-
 @Composable
 fun PlaceholderHelpDialog(onDismiss: () -> Unit) {
     val sample = TemplateInput(
         "Genshin Impact",
-        "Daily commissions",
-        "Daily",
+        stringResource(R.string.help_sample_task),
+        stringResource(R.string.type_reset),
         Instant.parse("2026-01-01T04:00:00Z"),
-        durationText(Duration.ofMinutes(15)),
+        durationText(LocalContext.current, Duration.ofMinutes(15)),
     )
+    val example = stringResource(R.string.help_example_template)
     val values = NotificationTemplate.values(sample, ZoneOffset.UTC)
     val lines = listOf(
-        "{game}" to "the game name",
-        "{task}" to "the reminder name",
-        "{time}" to "when it is due",
-        "{in}" to "time left until it is due",
+        "{game}" to stringResource(R.string.help_game),
+        "{task}" to stringResource(R.string.help_task),
+        "{time}" to stringResource(R.string.help_time),
+        "{in}" to stringResource(R.string.help_in),
     )
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Custom notification text") },
+        title = { Text(stringResource(R.string.help_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Placeholders in curly braces are replaced with the reminder's real values.")
+                Text(stringResource(R.string.help_intro))
                 lines.forEach { (token, meaning) ->
-                    Text("$token = $meaning, e.g. ${values.getValue(token.trim('{', '}'))}")
+                    Text(stringResource(R.string.help_line, token, meaning, values.getValue(token.trim('{', '}'))))
                 }
-                Text("Example", style = MaterialTheme.typography.labelLarge)
-                Text("$EXAMPLE_TEMPLATE\n-> ${NotificationTemplate.render(EXAMPLE_TEMPLATE, values, "", NotificationTemplate.BODY_MAX)}")
-                Text("Names are case-sensitive: {game} works, {Game} does not.")
-                Text("Leave a field empty to use the default text.")
+                Text(stringResource(R.string.help_example), style = MaterialTheme.typography.labelLarge)
+                Text("$example\n-> ${NotificationTemplate.render(example, values, "", NotificationTemplate.BODY_MAX)}")
+                Text(stringResource(R.string.help_case))
+                Text(stringResource(R.string.help_empty))
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Got it") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.help_close)) } },
     )
 }

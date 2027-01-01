@@ -19,7 +19,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.gamenotif.app.R
 import com.gamenotif.app.data.ImageCrop
 import com.gamenotif.app.data.NotificationPrefs
 import com.gamenotif.app.data.catalog.CatalogGame
@@ -48,7 +51,9 @@ fun TaskFormStep(
     fixedRate: Boolean = preset?.values is PresetValues.RechargeTo,
     fixedReset: Boolean = preset?.values is PresetValues.ResetAt,
 ) {
-    val title = preset?.title ?: form.type.label()
+    val context = LocalContext.current
+    val kind = stringResource(form.type.labelRes())
+    val title = preset?.let { stringResource(it.title) } ?: kind
     Column(
         modifier = modifier
             .imePadding()
@@ -56,26 +61,27 @@ fun TaskFormStep(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        FormField("Name", form.name, required = true) { onFormChange(form.copy(name = it)) }
+        FormField(stringResource(R.string.field_name), form.name, required = true) { onFormChange(form.copy(name = it)) }
         val hints = preset?.nameHints.orEmpty()
         if (hints.isNotEmpty()) NameHints(hints) { onFormChange(form.copy(name = it)) }
         when {
             onChangeGame == null -> GameRow(form.game, title, null)
             game != null -> GameRow(game.name, title, onChangeGame)
             else -> {
-                FormField("Game", form.game) { onFormChange(form.copy(game = it)) }
+                FormField(stringResource(R.string.field_game), form.game) { onFormChange(form.copy(game = it)) }
                 Text(title, style = MaterialTheme.typography.titleLarge)
             }
         }
         if (preset != null && game != null && game.servers.isNotEmpty() && preset.values.usesServer()) {
-            SectionLabel("Server")
+            SectionLabel(stringResource(R.string.form_server))
             ServerChips(game.servers, serverIndex, onServerChange)
         }
-        SectionLabel("Details")
+        SectionLabel(stringResource(R.string.form_details))
         TaskParamsFields(form, fixedRate, fixedReset, onFormChange)
         PreAlertField(form.preAlertMinutes) { onFormChange(form.copy(preAlertMinutes = it)) }
-        ImageSection(game?.name ?: form.game, form.name, form.type.label(), imagePath, onImagePicked, onImageFramed, onImageRemoved)
-        NotificationSection(notification, form.notificationSample(title, Instant.now()), imagePath, onNotificationChange)
+        ImageSection(game?.name ?: form.game, form.name, kind, imagePath, onImagePicked, onImageFramed, onImageRemoved)
+        val sample = form.notificationSample(context, title, Instant.now())
+        NotificationSection(notification, sample, imagePath, onNotificationChange)
     }
 }
 
@@ -84,7 +90,7 @@ private fun GameRow(game: String, title: String, onChange: (() -> Unit)?) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         val heading = listOf(game.trim(), title).filter { it.isNotEmpty() }.joinToString(" • ")
         Text(heading, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-        if (onChange != null) TextButton(onClick = onChange) { Text("Change game") }
+        if (onChange != null) TextButton(onClick = onChange) { Text(stringResource(R.string.form_change_game)) }
     }
 }
 
@@ -103,15 +109,18 @@ internal fun SectionLabel(text: String) {
 private fun ServerChips(servers: List<GameServer>, selected: Int, onSelect: (Int) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         servers.forEachIndexed { index, server ->
-            FilterChip(selected = index == selected, onClick = { onSelect(index) }, label = { Text(server.label) })
+            FilterChip(selected = index == selected, onClick = { onSelect(index) }, label = { Text(stringResource(server.label)) })
         }
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun NameHints(hints: List<String>, onPick: (String) -> Unit) {
+private fun NameHints(hints: List<Int>, onPick: (String) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        hints.forEach { hint -> AssistChip(onClick = { onPick(hint) }, label = { Text(hint) }) }
+        hints.forEach { res ->
+            val hint = stringResource(res)
+            AssistChip(onClick = { onPick(hint) }, label = { Text(hint) })
+        }
     }
 }

@@ -15,8 +15,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.gamenotif.app.R
 
 @Composable
 fun ImagePreviewCard(game: String, imagePath: String?, name: String, kind: String) {
@@ -26,7 +28,7 @@ fun ImagePreviewCard(game: String, imagePath: String?, name: String, kind: Strin
             TaskBannerBackdrop(game, imagePath, cardColor)
             Column(Modifier.align(Alignment.BottomStart).padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) {
                 Text(
-                    name.trim().ifEmpty { "Reminder name" },
+                    name.trim().ifEmpty { stringResource(R.string.image_preview_name) },
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -39,7 +41,7 @@ fun ImagePreviewCard(game: String, imagePath: String?, name: String, kind: Strin
                 color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
             ) {
                 Text(
-                    if (imagePath == null) "Default banner" else "Custom image",
+                    stringResource(if (imagePath == null) R.string.image_default_banner else R.string.image_custom),
                     style = MaterialTheme.typography.labelSmall,
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                 )

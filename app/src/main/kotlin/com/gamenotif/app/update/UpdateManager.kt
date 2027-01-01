@@ -4,6 +4,8 @@ package com.gamenotif.app.update
 import android.content.Context
 import android.content.pm.PackageInstaller
 import android.util.Log
+import com.gamenotif.app.R
+import com.gamenotif.app.l10n.UiText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -17,7 +19,7 @@ sealed interface UpdateState {
     data class Available(val release: ReleaseInfo) : UpdateState
     data class Downloading(val release: ReleaseInfo, val progress: Float) : UpdateState
     data class Installing(val release: ReleaseInfo) : UpdateState
-    data class Failed(val release: ReleaseInfo, val message: String) : UpdateState
+    data class Failed(val release: ReleaseInfo, val message: UiText) : UpdateState
 }
 
 class UpdateManager(
@@ -32,8 +34,8 @@ class UpdateManager(
     private val apk = File(context.cacheDir, "update.apk")
     private val _state = MutableStateFlow<UpdateState>(UpdateState.Idle)
     val state: StateFlow<UpdateState> = _state
-    private val _status = MutableStateFlow("")
-    val status: StateFlow<String> = _status
+    private val _status = MutableStateFlow<UiText?>(null)
+    val status: StateFlow<UiText?> = _status
     private val _checking = MutableStateFlow(false)
     val checking: StateFlow<Boolean> = _checking
 
@@ -60,7 +62,7 @@ class UpdateManager(
         }
         if (!installer.canInstall) {
             installer.openInstallPermissionSettings()
-            _state.value = UpdateState.Failed(release, "Allow installs from GameNotif in Settings, then tap Update again")
+            _state.value = UpdateState.Failed(release, UiText(R.string.update_allow_installs))
             return
         }
         scope.launch { download(release) }
@@ -78,19 +80,25 @@ class UpdateManager(
     private fun check(nowMillis: Long, manual: Boolean) {
         config.lastCheckAt = nowMillis
         scope.launch {
-            if (manual) _status.value = "Checking..."
+            if (manual) _status.value = UiText(R.string.update_checking)
             _checking.value = true
             try {
                 val release = checker.latest()
                 val newer = release != null && Versions.isNewer(release.version, installedVersion())
-                if (manual) _status.value = if (newer) "Version ${release?.version} is available" else "You are up to date"
+                if (manual) {
+                    _status.value = if (newer) {
+                        UiText(R.string.update_version_available, listOf(release?.version.orEmpty()))
+                    } else {
+                        UiText(R.string.update_up_to_date)
+                    }
+                }
                 if (manual) config.dismissedVersion = ""
                 if (newer && release != null && release.version != config.dismissedVersion) {
                     _state.compareAndSet(UpdateState.Idle, UpdateState.Available(release))
                 }
             } catch (e: Exception) {
                 Log.w(TAG, "Update check failed", e)
-                if (manual) _status.value = "Could not check for updates"
+                if (manual) _status.value = UiText(R.string.update_check_failed)
             } finally {
                 _checking.value = false
             }
@@ -111,8 +119,8 @@ class UpdateManager(
         } catch (e: Exception) {
             Log.w(TAG, "Update failed", e)
             apk.delete()
-            val reason = if (e is UpdateException) e.message else "Download failed, check your connection"
-            _state.value = UpdateState.Failed(release, reason.orEmpty())
+            val reason = if (e is UpdateException) e.text else UiText(R.string.update_download_failed)
+            _state.value = UpdateState.Failed(release, reason)
         }
     }
 
@@ -124,11 +132,11 @@ class UpdateManager(
         UpdateState.Idle -> null
     }
 
-    private fun installError(status: Int, message: String): String = when {
-        status == PackageInstaller.STATUS_FAILURE_ABORTED -> "Installation was cancelled"
+    private fun installError(status: Int, message: String): UiText = when {
+        status == PackageInstaller.STATUS_FAILURE_ABORTED -> UiText(R.string.update_cancelled)
         message.contains("UPDATE_INCOMPATIBLE") || status == PackageInstaller.STATUS_FAILURE_INCOMPATIBLE ->
             SIGNATURE_MISMATCH
-        else -> "Installation failed: $message"
+        else -> UiText(R.string.update_install_failed, listOf(message))
     }
 
     fun installedVersion(): String =
@@ -137,8 +145,6 @@ class UpdateManager(
     private companion object {
         const val TAG = "UpdateManager"
         const val CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000L
-        const val SIGNATURE_MISMATCH = "This release is signed with a different key than the installed app. " +
-            "Uninstall the app once (this deletes local reminders) and install the release APK manually, " +
-            "after that updates will work."
+        val SIGNATURE_MISMATCH = UiText(R.string.update_signature)
     }
 }

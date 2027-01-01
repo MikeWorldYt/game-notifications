@@ -10,12 +10,14 @@ import android.net.Uri
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import com.gamenotif.app.R
 import com.gamenotif.app.data.NotificationPrefs
 import com.gamenotif.app.data.NotificationPrefsRepository
 import com.gamenotif.app.data.SnoozeSettings
+import com.gamenotif.app.l10n.localized
 import com.gamenotif.app.ui.MainActivity
 import com.gamenotif.app.ui.durationText
-import com.gamenotif.app.ui.label
+import com.gamenotif.app.ui.labelRes
 import com.gamenotif.core.Task
 import com.gamenotif.core.TaskType
 import java.time.Duration
@@ -29,11 +31,12 @@ class Notifier(
     private val imagePath: suspend (taskId: String) -> String?,
 ) {
     suspend fun show(task: Task) {
-        val builder = build(input(task, "now"), prefsFor(task.id), task.name, imageFor(task.id))
-            .addAction(0, "Claimed", actionIntent(task.id, ActionReceiver.ACTION_CLAIMED))
+        val text = context.localized()
+        val builder = build(input(text, task, text.getString(R.string.time_now)), prefsFor(task.id), task.name, imageFor(task.id))
+            .addAction(0, text.getString(R.string.notification_claimed), actionIntent(task.id, ActionReceiver.ACTION_CLAIMED))
         builder.addAction(
             0,
-            "Remind me in ${durationText(snoozeSettings.duration)}",
+            text.getString(R.string.notification_remind_in, durationText(text, snoozeSettings.duration)),
             actionIntent(task.id, ActionReceiver.ACTION_SNOOZE),
         )
         post(task.id.hashCode(), builder)
@@ -41,8 +44,10 @@ class Notifier(
 
     // Shares the task's notification id so the real reminder replaces this heads-up.
     suspend fun showPreAlert(task: Task, remaining: Duration) {
-        val inText = durationText(remaining)
-        val builder = build(input(task, inText), prefsFor(task.id), "${task.name} in $inText", imageFor(task.id))
+        val text = context.localized()
+        val inText = durationText(text, remaining)
+        val title = text.getString(R.string.notification_pre_alert_title, task.name, inText)
+        val builder = build(input(text, task, inText), prefsFor(task.id), title, imageFor(task.id))
         post(task.id.hashCode(), builder)
     }
 
@@ -69,8 +74,8 @@ class Notifier(
         null
     }
 
-    private fun input(task: Task, inText: String) =
-        TemplateInput(task.game, task.name, TaskType.of(task.params).label(), task.nextFireAt, inText)
+    private fun input(text: Context, task: Task, inText: String) =
+        TemplateInput(task.game, task.name, text.getString(TaskType.of(task.params).labelRes()), task.nextFireAt, inText)
 
     private fun build(
         input: TemplateInput,

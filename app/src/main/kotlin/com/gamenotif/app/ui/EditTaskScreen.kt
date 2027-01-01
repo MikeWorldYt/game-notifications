@@ -26,7 +26,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.gamenotif.app.R
 import com.gamenotif.app.data.ImageCrop
 import com.gamenotif.app.data.NotificationPrefs
 import com.gamenotif.core.TaskParams
@@ -84,10 +87,10 @@ fun EditTaskScreen(
     Column(modifier) {
         TopAppBar(
             windowInsets = WindowInsets(0),
-            title = { Text("Edit reminder") },
+            title = { Text(stringResource(R.string.edit_title)) },
             navigationIcon = {
                 IconButton(onClick = closeDiscarding) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                 }
             },
             actions = {
@@ -115,8 +118,10 @@ fun EditTaskScreen(
                             }
                         }
                     }
-                }) { Text(link.texts.sync) }
-                Text(link.status, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                }) { Text(stringResource(link.texts.sync)) }
+                val context = LocalContext.current
+                val status = if (link.busy) stringResource(link.texts.busy) else link.status?.resolve(context).orEmpty()
+                Text(status, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
             }
         }
         if (loaded) {

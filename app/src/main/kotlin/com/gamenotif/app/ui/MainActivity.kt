@@ -1,6 +1,7 @@
 // Single activity; hosts the Compose UI and owns the view models.
 package com.gamenotif.app.ui
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -8,6 +9,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.lifecycle.ViewModelProvider
 import com.gamenotif.app.GameNotifApp
+import com.gamenotif.app.l10n.localized
 import com.gamenotif.app.ui.theme.GameNotifTheme
 
 class MainActivity : ComponentActivity() {
@@ -17,6 +19,10 @@ class MainActivity : ComponentActivity() {
     // Both links share one class, so each needs its own key or the provider would hand back the same instance.
     private val hoyolabViewModel by lazy { linkViewModel("hoyolab", LinkViewModel.HoyolabFactory) }
     private val skportViewModel by lazy { linkViewModel("skport", LinkViewModel.SkportFactory) }
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase.localized())
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

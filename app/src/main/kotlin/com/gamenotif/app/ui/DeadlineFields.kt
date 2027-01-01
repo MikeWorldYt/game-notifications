@@ -13,6 +13,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.gamenotif.app.R
+import com.gamenotif.app.l10n.appLocale
 import com.gamenotif.core.TaskParams
 import java.time.DateTimeException
 import java.time.Instant
@@ -21,35 +25,37 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
-import java.util.Locale
 
-private val SHOWN_DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE d MMM yyyy", Locale.getDefault())
-private val SHOWN_MOMENT: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM HH:mm", Locale.getDefault())
 private val HOUR_MINUTE: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DeadlineFields(form: TaskForm, onChange: (TaskForm) -> Unit) {
+    val locale = LocalContext.current.appLocale
+    val shownDate = remember(locale) { DateTimeFormatter.ofPattern("EEE d MMM yyyy", locale) }
+    val shownMoment = remember(locale) { DateTimeFormatter.ofPattern("d MMM HH:mm", locale) }
+    fun Instant.shown(): String = atZone(ZoneId.systemDefault()).format(shownMoment)
     var pickingDate by remember { mutableStateOf(false) }
     var pickingTime by remember { mutableStateOf(false) }
     val date = parseDateOrNull(form.deadlineDate)
     val moment = deadlineMoment(form)
     val inPast = moment != null && !moment.isAfter(Instant.now())
 
-    val pastError = "Deadline is in the past".takeIf { inPast }
+    val pastError = if (inPast) stringResource(R.string.error_deadline_past) else null
     PickerField(
-        "Date",
-        date?.format(SHOWN_DATE) ?: form.deadlineDate,
-        error = dateError(form.deadlineDate) ?: pastError,
+        stringResource(R.string.field_date),
+        date?.format(shownDate) ?: form.deadlineDate,
+        error = dateError(form.deadlineDate)?.let { stringResource(it) } ?: pastError,
     ) { pickingDate = true }
-    PickerField("Time (24 h)", form.deadlineTime, error = timeError(form.deadlineTime) ?: pastError) {
+    val timeProblem = timeError(form.deadlineTime)?.let { stringResource(it) } ?: pastError
+    PickerField(stringResource(R.string.field_time), form.deadlineTime, error = timeProblem) {
         pickingTime = true
     }
     if (moment != null && !inPast) {
-        Text("Deadline: ${moment.format()}")
+        Text(stringResource(R.string.deadline_preview, moment.shown()))
         val lead = java.time.Duration.ofMinutes(form.preAlertMinutes)
         val alerts = TaskParams.Deadline.DEFAULT_ALERTS.let { if (lead.isZero || lead in it) it else it + lead }
-        Text("Alerts: " + alerts.joinToString(", ") { moment.minus(it).format() })
+        Text(stringResource(R.string.deadline_alerts, alerts.joinToString(", ") { moment.minus(it).shown() }))
     }
 
     if (pickingDate) {
@@ -71,9 +77,9 @@ fun DeadlineFields(form: TaskForm, onChange: (TaskForm) -> Unit) {
                         }
                         pickingDate = false
                     },
-                ) { Text("OK") }
+                ) { Text(stringResource(R.string.action_ok)) }
             },
-            dismissButton = { TextButton(onClick = { pickingDate = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { pickingDate = false }) { Text(stringResource(R.string.action_cancel)) } },
         ) { DatePicker(state = state) }
     }
     if (pickingTime) {
@@ -105,5 +111,3 @@ private fun parseDateOrNull(raw: String): LocalDate? = try {
 
 // DatePicker works in UTC midnight millis, regardless of the device zone.
 private fun LocalDate.toUtcMillis(): Long = atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
-
-private fun Instant.format(): String = atZone(ZoneId.systemDefault()).format(SHOWN_MOMENT)

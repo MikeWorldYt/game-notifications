@@ -11,7 +11,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import com.gamenotif.app.R
 
 @Composable
 fun RechargeValueDialog(
@@ -25,21 +27,21 @@ fun RechargeValueDialog(
     val value = text.toLongOrNull()?.takeIf { it in 0..cap }
     AlertDialog(
         onDismissRequest = onCancel,
-        title = { Text("Update $name") },
+        title = { Text(stringResource(R.string.recharge_dialog_title, name)) },
         text = {
             OutlinedTextField(
                 value = text,
                 onValueChange = { text = it.filter(Char::isDigit) },
-                label = { Text("Current value") },
-                supportingText = { Text(if (value == null) "Enter a value between 0 and $cap" else "Between 0 and $cap") },
+                label = { Text(stringResource(R.string.field_current_value)) },
+                supportingText = { Text(stringResource(if (value == null) R.string.recharge_dialog_invalid else R.string.recharge_dialog_range, cap)) },
                 isError = value == null,
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             )
         },
         confirmButton = {
-            TextButton(onClick = { value?.let(onDone) }, enabled = value != null) { Text("Done") }
+            TextButton(onClick = { value?.let(onDone) }, enabled = value != null) { Text(stringResource(R.string.action_done)) }
         },
-        dismissButton = { TextButton(onClick = onCancel) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.action_cancel)) } },
     )
 }

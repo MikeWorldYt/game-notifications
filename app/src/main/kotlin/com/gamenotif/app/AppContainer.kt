@@ -9,6 +9,8 @@ import com.gamenotif.app.alarm.NotificationChannels
 import com.gamenotif.app.alarm.Notifier
 import com.gamenotif.app.alarm.SnoozeStore
 import com.gamenotif.app.data.AppDatabase
+import com.gamenotif.app.data.AppLanguage
+import com.gamenotif.app.data.LanguageSettings
 import com.gamenotif.app.data.NotificationPrefsRepository
 import com.gamenotif.app.data.QuietHours
 import com.gamenotif.app.data.SnoozeSettings
@@ -37,6 +39,7 @@ class AppContainer(private val context: Context) {
     val quietHours = QuietHours(context)
     val snoozeSettings = SnoozeSettings(context)
     val zoneSettings = ZoneSettings(context)
+    val languageSettings = LanguageSettings(context)
     private val scheduler = AlarmScheduler(context, quietHours)
     private val database = AppDatabase.build(context)
     private val channels = NotificationChannels(context).also { it.ensureDefault() }
@@ -58,6 +61,11 @@ class AppContainer(private val context: Context) {
     val updateManager = UpdateManager(context, UpdateConfig(context), UpdateChecker(), ApkDownloader(), ApkInstaller(context))
     val alarmHandler = AlarmHandler(repository, notifier, quietHours)
     val notificationActions = NotificationActions(repository, scheduler, notifier, SnoozeStore(context), quietHours)
+
+    fun setLanguage(language: AppLanguage) {
+        languageSettings.language = language
+        channels.refreshNames()
+    }
 
     // Every armed alarm was placed with the old window, so all of them are rebuilt.
     suspend fun saveQuietHours(window: QuietWindow, now: Instant) {

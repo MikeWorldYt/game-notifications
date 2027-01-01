@@ -7,13 +7,15 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.gamenotif.app.AppContainer
 import com.gamenotif.app.GameNotifApp
+import com.gamenotif.app.R
+import com.gamenotif.app.l10n.UiText
 import com.gamenotif.app.sync.SyncResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 class SyncSettingsViewModel(private val container: AppContainer) : ViewModel() {
-    private val _syncStatus = MutableStateFlow("")
-    val syncStatus: StateFlow<String> = _syncStatus
+    private val _syncStatus = MutableStateFlow<UiText?>(null)
+    val syncStatus: StateFlow<UiText?> = _syncStatus
 
     val syncBaseUrl: String get() = container.syncConfig.baseUrl
     val syncToken: String get() = container.syncConfig.token
@@ -27,11 +29,11 @@ class SyncSettingsViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun syncNow() = launchLogged(TAG, "sync now") {
-        _syncStatus.value = "Syncing..."
+        _syncStatus.value = UiText(R.string.sync_running)
         _syncStatus.value = when (val result = container.syncEngine.sync()) {
-            is SyncResult.Success -> "Synced: ${result.pulled} pulled, ${result.pushed} pushed"
-            SyncResult.NotConfigured -> "Set the server URL and token first"
-            is SyncResult.Failure -> "Failed: ${result.message}"
+            is SyncResult.Success -> UiText(R.string.sync_success, listOf(result.pulled, result.pushed))
+            SyncResult.NotConfigured -> UiText(R.string.sync_not_configured)
+            is SyncResult.Failure -> result.message
         }
     }
 

@@ -1,6 +1,7 @@
 // Root composable: switches between list, create, edit, settings and account screens and refreshes permissions and alarms on every resume.
 package com.gamenotif.app.ui
 
+import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.padding
@@ -83,6 +84,11 @@ fun GameNotifScreen(
                 SettingsScreen(
                     snooze = (context.applicationContext as GameNotifApp).container.snoozeSettings,
                     zoneSettings = (context.applicationContext as GameNotifApp).container.zoneSettings,
+                    language = (context.applicationContext as GameNotifApp).container.languageSettings,
+                    onLanguageSelected = {
+                        (context.applicationContext as GameNotifApp).container.setLanguage(it)
+                        (context as? Activity)?.recreate()
+                    },
                     accountsSummary = accountsSummary(accounts),
                     syncViewModel = syncViewModel,
                     updateViewModel = updateViewModel,

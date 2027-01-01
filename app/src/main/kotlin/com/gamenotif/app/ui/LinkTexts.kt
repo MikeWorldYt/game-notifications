@@ -1,54 +1,48 @@
 // Wording of each account-link screen; every link must carry the credential and non-endorsement notice.
 package com.gamenotif.app.ui
 
+import androidx.annotation.StringRes
+import com.gamenotif.app.R
+
 data class LinkTexts(
     val title: String,
-    val toggle: String,
-    val description: String,
-    val notice: String,
-    val signInHint: String,
-    val secretLabel: String,
-    val pasteError: String,
-    val save: String,
-    val savedStatus: String,
-    val sync: String,
-    val busy: String,
+    @StringRes val toggle: Int,
+    @StringRes val description: Int,
+    @StringRes val notice: Int,
+    @StringRes val signInHint: Int,
+    @StringRes val secretLabel: Int,
+    @StringRes val pasteError: Int,
+    @StringRes val save: Int,
+    @StringRes val sync: Int,
+    @StringRes val busy: Int,
     // Whether a sync also rewrites the cap, so the edit screen refreshes that field too.
     val syncsCap: Boolean,
 )
 
-private const val SIGN_IN_HINT = "Google or Apple sign-in often does not work here; use your email or username and password."
-
 val HOYOLAB_TEXTS = LinkTexts(
     title = "HoYoLAB",
-    toggle = "Update automatically when the app opens",
-    description = "Keeps your Genshin Impact Original Resin and Zenless Zone Zero Battery Charge reminders matched to the " +
-        "real in-game value. It only reads your Real-Time Notes and never changes anything in your account.",
-    notice = "You sign in on the official HoYoLAB website. The app keeps only the login session, encrypted on this phone, " +
-        "and never sends it to the GameNotif server. This is not an official HoYoverse tool; use it at your own risk.",
-    signInHint = SIGN_IN_HINT,
-    secretLabel = "Cookies (ltuid_v2, ltoken_v2, ltmid_v2)",
-    pasteError = "Paste must contain ltuid_v2 and ltoken_v2",
-    save = "Save cookies",
-    savedStatus = "Account connected",
-    sync = "Sync from HoYoLAB",
-    busy = "Contacting HoYoLAB...",
+    toggle = R.string.link_auto_update,
+    description = R.string.hoyolab_description,
+    notice = R.string.hoyolab_notice,
+    signInHint = R.string.link_sign_in_hint,
+    secretLabel = R.string.hoyolab_secret_label,
+    pasteError = R.string.hoyolab_paste_error,
+    save = R.string.hoyolab_save,
+    sync = R.string.hoyolab_sync,
+    busy = R.string.hoyolab_busy,
     syncsCap = false,
 )
 
 val SKPORT_TEXTS = LinkTexts(
     title = "SKPORT",
-    toggle = "Update automatically when the app opens",
-    description = "Keeps your Arknights: Endfield Sanity reminders matched to the real in-game value and cap. It only " +
-        "reads your game card and never changes anything in your account.",
-    notice = "You sign in on the official SKPORT website. The app keeps only the login session, encrypted on this phone, " +
-        "and never sends it to the GameNotif server. This is not an official SKPORT or GRYPHLINE tool; use it at your own risk.",
-    signInHint = SIGN_IN_HINT,
-    secretLabel = "ACCOUNT_TOKEN (browser cookie on skport.com)",
-    pasteError = "Paste the ACCOUNT_TOKEN cookie value",
-    save = "Save token",
-    savedStatus = "Account connected",
-    sync = "Sync from SKPORT",
-    busy = "Contacting SKPORT...",
+    toggle = R.string.link_auto_update,
+    description = R.string.skport_description,
+    notice = R.string.skport_notice,
+    signInHint = R.string.link_sign_in_hint,
+    secretLabel = R.string.skport_secret_label,
+    pasteError = R.string.skport_paste_error,
+    save = R.string.skport_save,
+    sync = R.string.skport_sync,
+    busy = R.string.skport_busy,
     syncsCap = true,
 )
